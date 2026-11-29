@@ -1,5 +1,62 @@
 # tools
 
+**`literal_repeat_heldout.py`** extends independent #864 reproduction with the
+same frozen white-derived template on public PA200011 and two 128-KiB white
+windows starting at 1/2 MiB. The comparator is never fitted; original literal
+cost functions and absolute phase are reused. These are description costs,
+not camera syntax. Both public inputs are hash-gated against pinned identities.
+
+    python -I -B tools/literal_repeat_heldout.py --white PATH_WHITE --dark PATH_PA200011
+
+**`literal_repeat_probe.py`** fits 1..256-bit periodic majority templates on a
+fixed white-file window and charges the self-contained gamma-gap exception
+description on fixed disjoint windows, the whole strip and a dark comparator.
+Template bits and exception positions remain local. Exact costs are counted
+without constructing a real wire stream; synthetic round trips test the format.
+This descriptive literal-bit model does not identify sensor values or a codec.
+
+    python -I -B tools/literal_repeat_probe.py --phase discovery --sample PA210010.ORF PATH_WHITE
+    python -I -B tools/literal_repeat_probe.py --phase verification --sample PA210010.ORF PATH_WHITE --sample PA200010.ORF PATH_DARK
+    python -I -B tools/test_literal_repeat_probe.py
+
+**`equal_bit_coalescence.py`** preserves #781 anchor selection and compares
+the two candidate parses under common absolute bit ends at budgets 36, 60, 84
+and 156. It reports paired categories, per-parse word/q0 denominators and
+shared-word cancellation. Coalescence does not establish escape syntax or
+physical framing; the fixed 24-word selection guarantees budget eligibility.
+
+    python -I -B tools/equal_bit_coalescence.py --phase discovery --sample 5283 PATH5283 --sample 5286 PATH5286
+    python -I -B tools/test_equal_bit_coalescence.py
+
+**`bridge_scale_probe.py`** extends @mtakemoto's #64 suffix bridge statistic
+to five fixed scales on common 512-token escape-free superblocks. Its pooled
+exact permutation means are descriptive, not significance or physical rows;
+zero null energy and incomplete inputs are unknown.
+
+    python -I -B tools/bridge_scale_probe.py --phase discovery --sample 1993 PATH1993 --sample 5283 PATH5283
+    python -I -B tools/test_bridge_scale_probe.py
+
+**`phrase_match_probe.py`** compares non-overlapping two-suffix phrases in
+both phases at lags 2, W and 2W, using shared eligible support and the exact
+within-block phrase-permutation expectation. Nominal blocks are not physical
+rows; the expectation is not a p-value or evidence of dictionary coding.
+This extends @mtakemoto's single-suffix comparison in #31 and PR #89. Target
+and donor bounds are half-open envelopes, not lists of retained positions.
+Inputs and phases are fixed; short inputs and empty support are unknown.
+
+    python -I -B tools/phrase_match_probe.py --phase discovery --sample 3800 PATH3800 --sample 1331 PATH1331 --sample 3210 PATH3210
+    python -I -B tools/test_phrase_match_probe.py
+
+**`same_field_2w_probe.py`** compares local five-lag binary models against
+their fixed nominal 2W and 2W±128 same-field donors on disjoint candidate-token
+bands. Common support omits an escape at any declared endpoint; KT half-count
+losses and signed gains are descriptive, not significance or physical framing.
+The two phase cohorts and input hashes are fixed in the tool. Empty support and
+short or incompatible inputs are unknown. Outputs contain aggregate tables only.
+
+    python -I -B tools/same_field_2w_probe.py --phase discovery --sample 1993 PATH1993 --sample 5283 PATH5283
+    python -I -B tools/test_same_field_2w_probe.py
+
 **`capped15_contract_probe.py`** tests one post-hoc JP4468858B2-inspired
 D12/k5/A15 whole-strip candidate at fixed startup, site count and strict end.
 It reports completed-word endpoint separately from the rejected word start
@@ -1236,6 +1293,21 @@ the common support nor its contrast is a calibrated or causal camera claim.
     python -I -B tools/b4_common_q_support.py AGGREGATE_REPORT.json
     python -I -B tools/test_b4_common_q_support.py
 
+**`suffix_width_synthetic_controls.py`** reproduces synthetic endpoint
+controls for #29 item 1. For a fixed polarity, later start positions cannot
+move the next stop earlier, so a larger k strictly increases each common
+word-index endpoint. Equal counts can still leave different residual tails.
+Opposite polarities can produce the same count and exact end: eight repetitions
+of `0101010` do so for stop-1/k=5 and stop-0/k=6. The two bytes `0040`
+give equal counts at stop-1 with one residual bit for k=5 and none for k=6.
+Camera framing, width and the historical per-row measure remain open.
+Default discovery runs these two fixtures. Verification repeats them and adds
+`0111010` repeated 16 times plus `0041`; in the latter the final stop bit
+starts a truncated k=5 word. These fixtures have no camera input.
+
+    python -I -B tools/suffix_width_synthetic_controls.py
+    python -I -B tools/suffix_width_synthetic_controls.py --phase verification
+
 **`suffix_width_probe.py`** supports the committed candidate k-scan requested
 in V1 G8 and relates to lead #29 item 1. For each whole payload it reports
 all k=2..8 and both stop-bit conventions: q opposite bits, one stop bit,
@@ -1742,3 +1814,440 @@ printed in the publication. Emits aggregate JSON only.
     python -I -B tools/two_stage_residual_probe.py --synthetic [--tokens N] [--scene SCENE]
     python -I -B tools/two_stage_residual_probe.py --self-test
     python -I -B tools/test_two_stage_residual_probe.py
+
+# Synthetic periodic Rice phase orbits
+
+`python -I -B tools/periodic_rice_orbit.py --phase discovery` enumerates every
+six-bit template and start phase for literal stop-1 k=4 and k=5. Verification
+repeats period six and adds periods five and seven. Each synthetic trajectory
+contains the visited phases, quotient and word length, cycle entry, and cycle
+length in words and bits. The input is an infinite repetition; all-zero
+templates have no stop. These results do not establish any camera syntax.
+
+**`v0_window_envelope_probe.py`** compares the original #310 32x24 limits with
+separately regenerated limits on nested packed-16 V0 windows for #301 and V0
+Gap G8. It uses all five #325 mappings and checks each of the three public
+inputs against its embedded CC0 input hash. Discovery uses scales 1, 2 and 4.
+Verification repeats them and adds scale 8. Output contains aggregate training
+bound counts, measurements and classification of the toy construction labels.
+
+    python -I -B tools/v0_window_envelope_probe.py --phase discovery --sample 1800 E1_FILE --sample 2151 E400_FILE --sample 5424 E10_FILE
+    python -I -B tools/test_v0_window_envelope_probe.py
+
+**`suffix_table_cross_body_probe.py`** holds the #155 learned table fixed across
+named public bodies and reports its legacy score and four within-row shuffles.
+It compares nominal-width token blocks with quantized first-component preview DC.
+Verification repeats discovery and adds files 3801 and 5283.
+
+    python -I -B tools/suffix_table_cross_body_probe.py --phase discovery --train TRAIN1995 --sample 1997 FILE1997 --sample 3800 FILE3800 --sample 6343 FILE6343
+    python -I -B tools/test_suffix_table_cross_body_probe.py
+
+**`suffix_table_highres_probe.py`** holds the #155 table fixed for named
+normal and High Res inputs, reporting four token shuffles and all vertical
+circular-shift scores on the nominal preview grid. Verification repeats the
+discovery cohort and adds files 6346 and 3802.
+
+    python -I -B tools/suffix_table_highres_probe.py --phase discovery --train TRAIN1995 --sample 3801 FILE3801 --sample 3800 FILE3800 --sample 6343 FILE6343 --sample 6344 FILE6344 --sample 3803 FILE3803
+    python -I -B tools/test_suffix_table_highres_probe.py
+**`stride_fixed_support_probe.py`** compares nested 150/300/600-fold extents
+using a single full-prefix head/rest fit, synthetic realization and shuffle;
+the original per-extent refit is separately labeled. This tests a specified
+surrogate, not physical rows or a second period.
+
+    python -I -B tools/stride_fixed_support_probe.py --phase discovery --sample 7262 FILE7262
+    python -I -B tools/test_stride_fixed_support_probe.py
+**`suffix_profile_probe.py`** decomposes the fixed #155 table score into
+column-profile and vertically varying residual components for named inputs.
+It checks energy identities to 1e-12 relative and curve-mean and covariance
+identities to 1e-12 absolute. A zero residual variance is undefined; no
+weak-variance cutoff is used. Shuffled profiles are independently recomputed.
+
+    python -I -B tools/suffix_profile_probe.py --phase discovery --train TRAIN1995 --sample 3801 FILE3801 --sample 3803 FILE3803 --sample 6344 FILE6344
+    python -I -B tools/test_suffix_profile_probe.py
+
+**`suffix_cross_preview_probe.py`** reports an ordered matrix of fixed-table
+residual predictions against same-geometry previews; rows are source files and
+columns are targets. Four source shuffles are reused across every target. The
+criterion is descriptive and does not establish physical registration.
+
+    python -I -B tools/suffix_cross_preview_probe.py --phase discovery --train TRAIN1995 --sample 3800 FILE3800 --sample 3804 FILE3804
+    python -I -B tools/test_suffix_cross_preview_probe.py
+
+**`patent_tag_inventory.py`** inventories direct TIFF BYTE entries for one
+illustrative 8x8 full-image packaging in JP4493551B2 figures 9, 20 and 21. The
+scope is IFD0, next IFDs, SubIFDs, and standard Exif, GPS and Interoperability
+links. Private nested structures such as MakerNotes are outside scope. The
+output distinguishes candidates by structure from unresolved coverage.
+
+    python -I -B tools/patent_tag_inventory.py --phase discovery --sample 1993 FILE_1993 --sample 1994 FILE_1994
+    python -I -B tools/test_patent_tag_inventory.py
+
+Verification repeats those files and appends `--sample 1997 FILE_1997` and
+`--sample 7265 FILE_7265` with `--phase verification`. Each snapshot must match
+its fixed public hash and geometry. No value bytes or local paths are printed.
+
+**`preview_ifd_extent_probe.py`** compares the unchanged `jpeg_dc.find_preview`
+selection with scalar TIFF tags 513/514 in IFD0, next IFDs and SubIFDs. It
+reports declared offsets and lengths, marker-boundary checks and unknowns;
+private MakerNotes and JPEG-nested IFDs are outside scope. The marker check
+does not decode entropy or establish complete JPEG/TIFF conformance.
+An `other_declared_jpeg_only` result includes bounded declarations whose marker
+walk finds EOI even if their declared lengths include trailing bytes; each
+declaration reports its own marker status.
+
+    python -I -B tools/preview_ifd_extent_probe.py --phase discovery --sample 1994 FILE1994 --sample 1995 FILE1995 --sample 3800 FILE3800 --sample 3802 FILE3802
+    python -I -B tools/test_preview_ifd_extent_probe.py
+
+Verification repeats these and appends `--sample 1996 FILE1996 --sample 3804 FILE3804`.
+All files are fixed public CC0 identities checked by hash; establish retained
+licence and manifest provenance separately. No image or JPEG bytes are printed.
+
+**`preview_scalar_correspondence.py`** compares selected JPEG lengths and
+starts with scalar LONG values in IFD0 and two bounded sample-derived MakerNote
+paths. Shared length-matching tag identifiers are candidates, not established
+declarations. Each path can be unknown; no unrelated tag values are printed.
+Verification requires a saved discovery JSON via `--frozen`. It compares the
+original rows and candidate set before opening the extension files and evaluates
+the frozen candidates on those additions. The selector tie check makes one local
+in-memory copy of the input.
+The declared MakerNote envelope may contain the selected JPEG; signature search
+excludes that JPEG interval and inspected directory spans must be outside it.
+The reported envelope relation describes extents only, not tag semantics.
+
+    python -I -B tools/preview_scalar_correspondence.py --phase discovery --sample 1994 FILE1994 --sample 1995 FILE1995 --sample 3800 FILE3800 --sample 3802 FILE3802
+    python -I -B tools/test_preview_scalar_correspondence.py
+
+For verification, use `--phase verification --frozen DISCOVERY_JSON` and append
+`--sample 1998 FILE1998 --sample 3801 FILE3801` to the same sample list.
+
+**`preview_external_boundary.py`** derives the fixed MakerNote scalar interval
+and compares it with independently declared TIFF 513/514 extents and selected
+raw-strip boundaries. The graph walk is capped at 128 IFDs and each strip table
+at 65536 elements. Missing declarations, aliases, conflicts and unknowns are
+reported separately. Strip boundary comparisons are context, not proof of a
+preview declaration. No scanner or JPEG marker/entropy parsing is used.
+
+    python -I -B tools/preview_external_boundary.py --phase discovery --sample 792 FILE792 --sample 1432 FILE1432 --sample 1759 FILE1759
+    python -I -B tools/test_preview_external_boundary.py
+
+Verification uses `--phase verification --frozen DISCOVERY_JSON` and appends
+`--sample 2431 FILE2431`. Local paths and image bytes are not reported.
+
+**`preview_relative_locator.py`** searches only the observed 0x2020 directory
+for scalar LONG values equal to the scanner-selected preview start relative to
+the declared MakerNote value start. Absolute-start matches are a separate
+control; tag 0x0102 is the fixed length candidate from #912. Derived extents
+are checked against the envelope and marker structure before comparison with
+the scanner. Matches do not establish tag semantics or physical registration.
+Verification requires saved discovery JSON and freezes its candidates before
+opening the predeclared OM-5 and OM-1 extensions.
+
+    python -I -B tools/preview_relative_locator.py --phase discovery --sample 1994 FILE1994 --sample 1995 FILE1995 --sample 3800 FILE3800 --sample 3802 FILE3802
+    python -I -B tools/test_preview_relative_locator.py
+
+For verification, supply `--phase verification --frozen DISCOVERY_JSON` and
+append `--sample 6343 FILE6343 --sample 5283 FILE5283` to that sample list.
+
+**`preview_metadata_locator.py`** applies the fixed leading-header MakerNote
+locator before invoking the separately reported JPEG scanner. Only the bounded
+0x2020/0x0101/0x0102 path is tested, without signature search or alternate
+offset bases. Unknown layouts stay unknown; matching extents do not establish
+tag semantics or preview-to-raw registration. Verification compares the four
+saved original records before reading its two additional public inputs.
+
+    python -I -B tools/preview_metadata_locator.py --phase discovery --sample 1994 FILE1994 --sample 1995 FILE1995 --sample 3800 FILE3800 --sample 3802 FILE3802
+    python -I -B tools/test_preview_metadata_locator.py
+
+Verification uses `--phase verification --frozen DISCOVERY_JSON` and appends
+`--sample 1051 FILE1051 --sample 3588 FILE3588`.
+
+**`preview_locator_cohort.py`** applies the unchanged metadata-first locator to
+the fixed 104-file #438 public CC0 roster. Discovery excludes seven predeclared
+TG/XZ files; verification repeats its 97 records before reading those seven.
+The caller supplies previously verified CC0 inventory and local corpus paths;
+each available file is read once and checked against its public hash. Missing
+or unsupported files remain unknown. Counts retain candidate and scanner status
+separately; a valid candidate with an unknown scanner is not a mismatch.
+Retained standard `pixls_samples.py check --json` records need only ID, public
+name, hash and licence; when `local_name` is absent the downloader's filename
+sanitization is used. An explicitly supplied `local_name` is also validated.
+Already verified content needs no repeat catalogue check.
+
+    python -I -B tools/preview_locator_cohort.py --phase discovery --inventory RECORDS_JSON --corpus CORPUS_DIR --manifest samples/manifest.csv --roster findings/container/2026-10-27--radialmonster--capture-metadata-104-cohort.md
+    python -I -B tools/test_preview_locator_cohort.py
+
+Verification adds `--phase verification --frozen DISCOVERY_JSON` in place of
+the discovery phase. No local paths or image bytes are printed.
+
+### Literal MakerNote/prefix cross-check
+
+`makernote_prefix_audit.py` independently checks lead #949's literal metadata
+and initial payload zeros. It follows only declared TIFF/Exif directories and
+leading OLYMPUS or OM SYSTEM MakerNotes. Numeric values retain TIFF type/count;
+unsupported layouts stay unknown, distinct from a missing tag. The reader
+first copies the declared MakerNote envelope, which must not overlap raw
+strips, then excludes the identified scalar preview interval from subsequent
+scoped metadata field parsing. This does not infer tag meanings, codec
+parameters, image rows or a patent implementation.
+The retained public CC0 roster is `samples/makernote-prefix-949-records.json`;
+`original` distinguishes the 41 lead inputs from seven predeclared extensions.
+Every supplied file is checked against its full retained SHA-256.
+
+    python -I -B tools/makernote_prefix_audit.py --records samples/makernote-prefix-949-records.json --sample 7264 FILE7264 --sample 7798 FILE7798
+    python -I -B tools/test_makernote_prefix_audit.py
+
+### Six-field group versus literal border metadata
+
+`row_group_border_inventory.py` supports the remaining #951 comparison with
+IP 0x0612. It reuses #950's first-400-row pattern/longest-chain selection and
+nominal-width candidate columns, and inventories literal IP 0x0611..0x0615
+with the bounded MakerNote reader. Compare scalar 0x0612 directly, retaining
+unaligned heads, absent/vector/unsupported fields and all mismatches. No
+coordinate convention, physical border or tag meaning is inferred; no offset
+or scale is fitted. The reader's optional requested-path argument leaves the
+original #949 default unchanged.
+
+    python -I -B tools/row_group_border_inventory.py --records samples/om3-flat-338-provenance.json --sample PA200010.ORF FILE
+    python -I -B tools/test_row_group_border_inventory.py
+
+### Fixed capped-prefix count scope
+
+`capped_prefix_counts.py` supports #951 verification with a separate bounded
+candidate-word count. It reads the independently located declared strips and
+checks public CC0 input hashes against retained records. It reports #950's
+24-bit-remaining guard separately from the count of all complete candidate
+words, plus non-six-bit words, escapes, escape values below 384, a length
+histogram and the residual bit count. The grammar is fixed: q<12 plus five
+suffix bits, otherwise 12 zeros and 12 arbitrary raw bits. These counts do
+not establish the camera's grammar or physical rows. Generated controls show
+that a six-field group in otherwise six-bit data makes both proposed readings
+land exactly at the assumed pitch without any camera input.
+
+    python -I -B tools/capped_prefix_counts.py --controls
+    python -I -B tools/capped_prefix_counts.py --records samples/om3-flat-338-provenance.json --sample PA200012.ORF FILE
+    python -I -B tools/capped_prefix_counts.py --records samples/e-m5-mk-ii-dark-338-provenance.json --sample P1010017.ORF FILE
+    python -I -B tools/test_capped_prefix_counts.py
+
+### Legacy MakerNote top-directory inventory
+
+`legacy_maker_directory.py` supports #949's two older V0 inputs. It accepts
+only leading `OLYMP` plus NUL/version 1 or 2 headers and reads the complete
+bounded directory at relative byte 8 in the outer TIFF order. It reports
+numeric tag IDs/type/count, directory extent, next pointer and whether top
+entries 0x2040/0x2050 exist. It does not scan for signatures, traverse other
+numeric paths, parse metadata value blocks or infer global tag absence.
+Unknown headers remain unknown. Public identities are full-hash gated.
+
+    python -I -B tools/legacy_maker_directory.py --records RETAINED_CC0_JSON --sample 1800 FILE1800 --sample 1799 FILE1799
+    python -I -B tools/test_legacy_maker_directory.py
+
+### V0 declared geometry inventory
+
+`v0_declared_geometry.py` inventories literal TIFF and DNG-shaped geometry
+fields on the 17 public V0 conformance inputs. The fixed discovery phase uses
+14 files. Verification repeats those rows before opening reserved 2431, 2856
+and 5424. The inventory records explicit tag values and their structural
+status. ORF crop geometry and the relation to the camera preview remain open.
+The numeric-ID-ordered UTF-8 LF roster `id|name|sha256|packing|width|height`
+has SHA-256 `27bba849e69a0a73502448cdbbe550a2432c56cb80ee7792a4027703b25e0484`.
+Pass `--sample ID PATH` in this discovery order: 1800, 8609, 2151, 1799,
+3438, 1432, 2878, 792, 780, 3624, 5491, 2420, 2977 and 3540. Verification
+appends 2431, 2856 and 5424 and takes `--frozen DISCOVERY_JSON`. The DNG
+field types and ordering are documented on pages 28, 29 and 42. [Adobe DNG
+1.6 specification](https://paulbourke.net/dataformats/dng/dng_spec_1_6_0_0.pdf)
+
+    python -I -B tools/test_v0_declared_geometry.py
+
+**`value_field_independent_audit.py`** independently checks the fixed #961
+candidate-word statistics. It reads a hash-verified snapshot and the declared
+strip sequence, starts after the first one bit, and retains the historical
+24-bit guard. Rows 20–599 and columns 20–W-21 are nominal token coordinates,
+not physical rows. It reports the full histogram, moments, class counts and
+lag pair denominators. `--null` uses the n+W+1 partner. Missing input, short
+parses and zero-variance results are unknown. Compare means, class means and
+correlations at the issue's three decimal places and SD and skew at two.
+No candidate value is asserted to be a sensor value.
+
+    python -I -B tools/value_field_independent_audit.py --sample PUBLIC_NAME SHA256 FILE
+    python -I -B tools/value_field_independent_audit.py --null --sample PUBLIC_NAME SHA256 FILE
+    python -I -B tools/test_value_field_independent_audit.py
+
+**`value_field_q_accounting.py`** accounts for the fixed #961 candidate-word
+field by partner q=0 versus q=1..11. It retains the historical first-one start,
+24-bit guard and omission of pairs containing a q>=12 escape. The `original`
+window uses nominal rows 20..599 and `later` uses 620..1199, both with columns
+20..W-21. The output includes exact 32-bin histograms, six additive term sums,
+current/partner q cross-counts, and pooled rational moments. The pooled third
+central moment is split into within-stratum, variance-offset interaction and
+cubic mean-offset terms. Empty strata and zero-variance skew are explicit.
+The symmetric 800-minus-200 mean decomposition reports within-stratum
+and composition terms, or unknown if a stratum is empty. Each input is hash
+checked and all selected files must succeed before a pooled comparison. Group
+labels and nominal coordinates are accounting choices, not physical ISO causes,
+physical rows or a predictor. Freeze the file list before measurement.
+
+    python -I -B tools/value_field_q_accounting.py --window original --sample 200 PUBLIC_NAME SHA256 FILE --sample 800 PUBLIC_NAME SHA256 FILE
+    python -I -B tools/test_value_field_q_accounting.py
+
+**`motif_interior_probe.py`** selects all complete six-field `100xxxxx` motifs
+in the fixed first 400 assumed pitches and retains only mutually unique edges.
+For their interiors it compares literal and capped k=4/5 candidate parses,
+including exact endpoint, target count, overrun reasons, escapes and paired
+four-grammar success masks. A zero-edge result is sparse, not a rejection.
+These are candidate indices and do not establish physical rows or a codec.
+The discovery CLI accepts the three hash-pinned #339 public OM-3 inputs.
+The optional `--cohort om3-repeat` accepts PA200011 and PA200015, and
+`--cohort em5-repeat` accepts P1010009/11/13/17/18/19. The retained CC0
+provenance records pin each full filename and hash.
+
+    python -I -B tools/motif_interior_probe.py --sample PA210010.ORF FILE --sample PA200010.ORF FILE --sample PA200012.ORF FILE
+    python -I -B tools/test_motif_interior_probe.py
+
+**`legacy_block_shape.py`** tests file-absolute and MakerNote-relative extent
+bases for the two declared type-7 legacy blocks. Only a uniquely bounded common
+base is tested for a nonempty TIFF-shaped directory at block byte zero, with
+block-relative value offsets. Shape match is not tag semantics or a codec.
+Discovery accepts 1800, 2878, 1799 and 780. `--cohort reserved` permits 3540.
+Hashes are pinned and unsupported, ambiguous and absent scopes remain distinct.
+
+    python -I -B tools/legacy_block_shape.py --sample 1800 FILE --sample 2878 FILE --sample 1799 FILE --sample 780 FILE
+    python -I -B tools/test_legacy_block_shape.py
+
+**`stride_head_sensitivity.py`** compares the fixed heads 8, 16, 32, 64 and
+128 on the nine historical #144 public samples. One q-capped-at-40 candidate
+parse supplies the original 300-row W..W+1200 stride scan and fixed scores at
+candidate rows 1000..1299. Each head's prefix winner and the head-32 winner
+are evaluated later without a new search. Prefix ties use the original tuple
+ordering and exact z ties are listed. Nonfinite prefix scores, incomplete
+bands and zero-variance later scores have explicit statuses. Z scores and
+selection margins are descriptive, not calibrated significance or evidence of
+physical row boundaries. Hashes are checked before parsing.
+
+    python -I -B tools/stride_head_sensitivity.py --sample ID PUBLIC_NAME SHA256 FILE
+    python -I -B tools/test_stride_head_sensitivity.py
+
+### Legacy exterior declaration audit
+
+`legacy_exterior_declarations.py --sample 1800 PATH --sample 2878 PATH` checks
+only the two frozen exterior intervals from #982. It checks each complete input
+against the retained public SHA-256, then follows bounded IFD0, next, SubIFD and
+standard Exif links. It reports intersecting directory, typed out-of-line value,
+JPEG interchange and strip declarations and the union of their intersections.
+The MakerNote value itself is excluded. It does not interpret the target bytes,
+follow private directories, or establish ownership of an otherwise undeclared
+interval. An inaccessible or malformed branch makes coverage unknown while
+preserving earlier intersections. The limits are 128 directories and 65,536
+values per consulted pointer array. Output contains no local paths or image data.
+
+For the separately frozen E-500 3540 extension, use
+`python -I -B tools/legacy_exterior_declarations.py --extension --sample 3540 PATH`.
+The fixed exterior is [3982,4018), from #993. The extension flag permits only
+3540; the default remains the original 1800 and 2878 cohort.
+
+### White-file all-edge motif comparison
+
+`python -I -B tools/white_motif_all_edges.py --sample PATH` uses only the pinned
+PA210010 white file and requires the historical 791 motifs and 1,568 directed
+edges before parsing. `--repeat` selects the adjacent disjoint 400-pitch window,
+without a discovery-count expectation. Each grammar scores every edge between
+literal motifs. Degree and gap strata report edge counts by paired success mask;
+source all/some/none counts include only motifs with at least one outgoing edge.
+Edges share motifs and do not establish independent physical rows or a codec.
+
+### Literal zero-run support for fixed motif edges
+
+`python -I -B tools/motif_escape_support.py --sample PATH` uses the pinned
+public E-M1 Mark II 1993 file. The same literal all-edge selector is applied
+before either candidate grammar, and only intervals enclosing a raw run of at
+least 12 zero bits and both flanking ones are tested. Support, paired endpoints
+and required word-count successes, overrun reasons and completed escapes are
+aggregates. A raw run is not an escape and sparse support does not adjudicate
+the grammar. `--repeat` accepts only the separately pinned 1997 file.
+
+For the fixed E-M5 Mark II support comparison, `--em5 --sample FILE0019`
+uses [40+620P,40+1200P), P=6W+12 at W=4640. `--em5 --repeat --sample
+FILE0017` selects the separately reserved public file. The cap-only success
+count requires a completed capped escape at a supported run on the same edge.
+The `escape_support` status alone only means a capped escape completed on a
+run-bearing edge, even if it did not coincide with any qualifying run.
+Neither the nominal interval nor the literal motif establishes physical rows.
+
+### Candidate-field partner permutation accounting
+
+`value_field_partner_null.py --sample NAME PATH` accepts each of the six fixed
+OM-3 dark files in frozen order. `--cohort repeat` selects the six separately
+reserved E-M5 Mark II darks. The fixed original token band is unchanged from
+#972. Exact row-by-partner-q permutation expectations preserve both current-sign
+and partner-value marginals. The reported pairing remainder is the observed
+partner contribution minus that expectation. Results are descriptive, not
+physical predictions. Run the generated controls with
+`python -I -B tools/test_value_field_partner_null.py`.
+
+### Candidate residual free-seed range test
+
+`value_field_predictor_range.py --sample NAME PATH` repeated for the six frozen
+OM-3 darks tests exact unwrapped H lag-2 and V lag-2W chain spans in the fixed
+#972 candidate rectangle. `--cohort repeat` selects the separately reserved
+E-M5 II files. Two fixed row-and-parity shuffles preserve omissions. Passing
+this range necessity does not establish a physical predictor or coordinates.
+
+### Candidate-field order-sensitive H bridge
+
+`value_field_order_bridge.py --sample NAME PATH` takes the six fixed OM-3 darks
+in frozen order. `--cohort repeat` selects the reserved E-M5 II cohort. It pools
+centered H bridges at nominal row-plus-two, matching the same column parity.
+Two fixed shuffles preserve full blocks of 32 residuals and the terminal tail.
+Run `python -I -B tools/test_value_field_order_bridge.py` for generated controls.
+These candidate coordinates and null comparisons do not establish a predictor.
+
+### Literal fixed-pitch motif lattice
+
+`literal_motif_lattice.py --sample NAME PATH` takes the fixed white and dark
+OM-3 discovery files in order; `--cohort repeat` selects the reserved two darks.
+All complete literal motifs are counted in two fixed windows. Pitch and phase
+are tested as exact bit-position lattices, without parsing candidate tokens.
+The best first-window pair is carried into the next window without refitting.
+Run `python -I -B tools/test_literal_motif_lattice.py` for the generated controls.
+A missing lattice does not rule out variable-length rows or another marker.
+
+### Fixed motif edge bit budget
+
+`fixed_motif_edge_budget.py --sample NAME PATH` takes the frozen white/dark
+OM-3 discovery files. `--cohort repeat` selects the separately reserved dark.
+Only adjacent present motifs at frozen phases are scored. A missing motif is
+not bridged. The stride-six stop-bit check audits k5 exact-count equality
+without establishing a codec. Run `python -I -B tools/test_fixed_motif_edge_budget.py`
+for generated controls.
+
+### Fixed motif phase continuity
+
+`fixed_motif_phase_continuity.py --sample NAME PATH` takes the fixed white and
+dark OM-3 discovery inputs. `--cohort repeat` selects the reserved dark. It
+gates the prior two windows before checking farther nominal positions, reports
+literal motif coverage and terminal fit, and does not parse candidate words.
+Discovery order is `--sample PA210010.ORF PATH --sample PA200010.ORF PATH`.
+The fixed identity and phase pins are in `tools/fixed_motif_edge_budget.py`.
+Run generated checks with `python -I -B tools/test_fixed_motif_phase_continuity.py`.
+
+### Alternate literal motif phase
+
+`alternate_motif_phase.py --sample PA200010.ORF PATH --sample PA210010.ORF PATH`
+uses the frozen dark/white order. `--cohort repeat --sample PA200011.ORF PATH`
+uses the reserved file. A fit-window phase is held fixed for both score windows;
+all six fields must fit the declared strip, including across a tile boundary.
+Run generated checks with `python -I -B tools/test_alternate_motif_phase.py`.
+
+### Candidate byte-phase tables
+
+`candidate_byte_phase.py --sample 1993 PATH --sample 1997 PATH` computes the
+fixed continuous candidate-token start phases and deterministic rotations.
+`--cohort repeat --sample 1998 PATH` selects the reserved file. The test does
+not establish physical byte alignment or escape syntax.
+Run generated checks with `python -I -B tools/test_candidate_byte_phase.py`.
+
+### Common-support donor signs
+
+`common_support_donor.py --sample 1993 PATH --sample 5283 PATH` compares fixed
+candidate b2 donor lags on a common target mask. `--cohort repeat --sample 6343
+PATH` selects the reserved file. The nominal parity and signs are not physical
+rows, CFA interpretation or a predictor.
