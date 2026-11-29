@@ -2,9 +2,10 @@
 """Map stride and phase landscapes across disjoint payload bands.
 
 Part of #296 (Builds on #144, #29, #30). Standard library CPU only.
-Evaluates candidate row-stride stability, drift, and phase across sequential
-disjoint bands from complete payloads. Compares a fixed-stride model, a
-slowly-varying drift model, and a whole-search block-permutation null.
+Uses a bounded literal k=5 candidate-token prefix, capped q statistics and
+disjoint full bands. Selects stride at phase zero, then profiles phase only
+at that stride. The local shuffle null covers the phase-zero stride search
+only. Fixed and linear drift predictions use training bands only.
 
 Outputs aggregate JSON only; no raw pixels, images, or token dumps are logged.
 """
@@ -16,11 +17,12 @@ import json
 import math
 import os
 import random
+import statistics
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import orf_tokens as T  # noqa: E402
-from orf_signature import Tiff  # noqa: E402
+from strip_start_audit import independent_strips  # noqa: E402
 
 
 def compute_stride_scores_for_band(q_tokens, s_min, s_max, head=32, min_rows=10):
@@ -29,7 +31,7 @@ def compute_stride_scores_for_band(q_tokens, s_min, s_max, head=32, min_rows=10)
     Returns dict mapping stride S to {'z': float, 'elevation': float, 'rows': int}.
     """
     n = len(q_tokens)
-    prefix = array.array("I", itertools.accumulate(q_tokens, initial=0))
+    prefix = array.array("Q", itertools.accumulate(q_tokens, initial=0))
     scores = {}
 
     for s in range(s_min, s_max + 1):
@@ -79,7 +81,8 @@ def compute_phase_profile(q_tokens, stride, head=32):
     n = len(q_tokens)
     nrow = (n - stride) // stride
     if nrow < 5:
-        return 0, 0.0
+        return None, None
+    prefix = array.array("Q", itertools.accumulate(q_tokens, initial=0))
 
     best_p = 0
     best_score = -1e9
@@ -87,8 +90,8 @@ def compute_phase_profile(q_tokens, stride, head=32):
         elev_sum = 0.0
         for i in range(nrow):
             start = i * stride + p
-            head_sum = sum(q_tokens[start:start + head])
-            tail_sum = sum(q_tokens[start + head:start + stride])
+            head_sum = prefix[start + head] - prefix[start]
+            tail_sum = prefix[start + stride] - prefix[start + head]
             elev_sum += (head_sum / head) - (tail_sum / (stride - head))
         avg_elev = elev_sum / nrow
         if avg_elev > best_score:
@@ -107,6 +110,35 @@ def shuffle_token_blocks(tokens, block_size, rng):
         out[start:end] = array.array("B", blk)
     return out
 
+
+
+def linear_fit(values):
+    """Least-squares intercept and slope for equally spaced band indices."""
+    center = (len(values) - 1) / 2
+    mean = sum(values) / len(values)
+    denom = sum((i - center) ** 2 for i in range(len(values)))
+    slope = (sum((i - center) * (v - mean) for i, v in enumerate(values)) / denom
+             if denom else 0.0)
+    return mean - slope * center, slope
+
+
+def held_out_prediction(scores, winners):
+    """Predict the final band without fitting on its scores or winner."""
+    if len(scores) < 2:
+        return {"status": "no_holdout", "fixed": None, "linear_drift": None}
+    train = scores[:-1]
+    fixed = max(sorted(train[0]), key=lambda s: sum(b[s]["z"] for b in train))
+    actual = winners[-1]
+
+    def prediction(value):
+        return {"predicted_stride": value, "absolute_error_tokens": abs(actual - value)}
+
+    drift = None
+    if len(train) >= 2:
+        intercept, slope = linear_fit(winners[:-1])
+        drift = prediction(intercept + slope * len(train))
+    return {"status": "ok", "training_bands": len(train), "actual_stride": actual,
+            "fixed": prediction(fixed), "linear_drift": drift}
 
 def analyze_landscape(
     buf,
@@ -130,22 +162,13 @@ def analyze_landscape(
     if s_min > s_max or s_min <= head + 1:
         raise ValueError("Invalid stride range")
 
-    # Parse full token stream with orf_tokens
+    if min(band_tokens, max_bands, head) < 1 or null_replicates < 0:
+        raise ValueError("invalid_band_or_null_parameters")
+    # Literal stop-1 k=5, no escape skip, q clipped at 31 for this statistic.
     q_all = array.array("B")
-    s_all = array.array("B")
-    esc_pos = []
-    esc_counts = collections.defaultdict(int) if "collections" in globals() else {}
     max_req_tokens = band_tokens * max_bands
-    marks, bits_used = T.scan(
-        buf,
-        max_req_tokens,
-        nominal_w,
-        esc_extra=0,
-        esc_pos=esc_pos,
-        qs=q_all,
-        ss=s_all,
-        cap=31,
-    )
+    _, bits_used = T.scan(buf, max_req_tokens, 0, esc_extra=0, esc_pos=None,
+                          qs=q_all, ss=array.array("B"), cap=31)
 
     total_tokens = len(q_all)
     if total_tokens < band_tokens:
@@ -163,17 +186,17 @@ def analyze_landscape(
         t_end = t_start + band_tokens
         q_band = q_all[t_start:t_end]
 
-        # Escape accounting
-        # esc_pos entries are (bit_pos, q)
-        # Approximate bit extents from marks or linear ratio
         b_scores = compute_stride_scores_for_band(q_band, s_min, s_max, head=head)
         all_band_scores.append(b_scores)
         w = find_band_winner(b_scores, s_min, s_max)
 
+        if w["best_stride"] is None:
+            raise ValueError("no_stride_has_10_complete_rows")
+
         # Candidate phase at winning stride
         phase, phase_score = compute_phase_profile(q_band, w["best_stride"], head=head)
 
-        # Whole-search null maximum over local block shuffle
+        # Phase-zero stride-search maximum under local within-block shuffle
         null_max_zs = []
         for _ in range(null_replicates):
             shuffled = shuffle_token_blocks(q_band, block_size=128, rng=rng)
@@ -191,9 +214,9 @@ def analyze_landscape(
             "ties": w["ties"],
             "range_boundary": w["range_boundary"],
             "best_phase": phase,
-            "phase_score": round(phase_score, 4),
-            "null_max_z_median": round(sorted(null_max_zs)[len(null_max_zs) // 2], 4)
-            if null_max_zs else 0.0,
+            "phase_mean_elevation": round(phase_score, 4) if phase_score is not None else None,
+            "phase_zero_null_max_z_median": round(statistics.median(null_max_zs), 4)
+            if null_max_zs else None,
         })
 
     # Model comparisons across bands
@@ -206,34 +229,9 @@ def analyze_landscape(
     fixed_stride = max(cum_z, key=cum_z.get)
     fixed_model_mean_z = cum_z[fixed_stride] / num_bands
 
-    # 2. Candidate drift: linear slope of best_stride vs band_index
+    # Descriptive all-band slope, distinct from the training-only prediction.
     best_strides = [b["best_stride"] for b in bands]
-    if num_bands >= 2:
-        mean_b = (num_bands - 1) / 2.0
-        mean_s = sum(best_strides) / num_bands
-        denom = sum((i - mean_b) ** 2 for i in range(num_bands))
-        drift_slope = (
-            sum((i - mean_b) * (best_strides[i] - mean_s) for i in range(num_bands)) / denom
-            if denom > 0 else 0.0
-        )
-    else:
-        drift_slope = 0.0
-
-    # 3. Prediction test on held-out last band
-    # Fit fixed stride on bands 0..N-2, test on band N-1
-    if num_bands >= 2:
-        train_cum_z = {
-            s: sum(all_band_scores[b][s]["z"] for b in range(num_bands - 1) if s in all_band_scores[b])
-            for s in stride_candidates
-        }
-        train_predicted_stride = max(train_cum_z, key=train_cum_z.get)
-        actual_last_stride = bands[-1]["best_stride"]
-        prediction_residual = abs(actual_last_stride - train_predicted_stride)
-        prediction_match = (actual_last_stride == train_predicted_stride)
-    else:
-        train_predicted_stride = best_strides[0]
-        prediction_residual = 0
-        prediction_match = True
+    _, drift_slope = linear_fit(best_strides)
 
     # Check stability: fraction of bands where best_stride matches fixed_stride
     matching_bands = sum(1 for s in best_strides if s == fixed_stride)
@@ -246,16 +244,18 @@ def analyze_landscape(
         "bands_analyzed": num_bands,
         "total_tokens_read": total_tokens,
         "total_bits_read": bits_used,
+        "payload_bits": 8 * len(buf),
+        "bits_left_after_parse": 8 * len(buf) - bits_used,
+        "tokens_not_in_full_bands": total_tokens - num_bands * band_tokens,
+        "token_limit": max_req_tokens,
+        "token_limit_reached": total_tokens == max_req_tokens,
+        "stride_search_phase": 0,
+        "null_replicates": null_replicates,
         "fixed_model_stride": fixed_stride,
         "fixed_model_mean_z": round(fixed_model_mean_z, 4),
         "stability_fraction": round(stability_fraction, 4),
         "drift_slope_per_band": round(drift_slope, 5),
-        "held_out_prediction": {
-            "predicted_stride": train_predicted_stride,
-            "actual_stride": best_strides[-1],
-            "residual_tokens": prediction_residual,
-            "match": prediction_match,
-        },
+        "held_out_prediction": held_out_prediction(all_band_scores, best_strides),
         "bands": bands,
     }
 
@@ -314,13 +314,13 @@ def self_test():
         f"Expected fixed stride {nominal_stride}, got {res['fixed_model_stride']}"
     )
     assert res["stability_fraction"] == 1.0, f"Expected 1.0 stability, got {res['stability_fraction']}"
-    assert res["held_out_prediction"]["match"] is True, "Expected prediction match on stationary synthetic stream"
+    assert res["held_out_prediction"]["fixed"]["absolute_error_tokens"] == 0, "Expected prediction match on stationary synthetic stream"
     assert res["drift_slope_per_band"] == 0.0, "Expected zero drift slope on stationary synthetic stream"
 
     for b in res["bands"]:
         assert b["best_stride"] == nominal_stride
         assert b["best_z"] > 5.0, f"Expected strong z-score (>5), got {b['best_z']}"
-        assert b["best_z"] > b["null_max_z_median"], "Observed z must exceed shuffle null"
+        assert b["best_z"] > b["phase_zero_null_max_z_median"], "Observed z must exceed shuffle null"
         assert b["range_boundary"] is False, "True optimum should not be on range boundary"
 
     # Verify range boundary detection when grid intentionally misses the true stride
@@ -340,7 +340,7 @@ def self_test():
     print("self-test ok: multi-band stride landscape and prediction benchmark verified.")
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Map stride and phase landscapes across disjoint payload bands (#296)"
     )
@@ -353,7 +353,7 @@ def main():
     parser.add_argument("--max-bands", type=int, default=16, help="Maximum bands to evaluate (default: 16)")
     parser.add_argument("--head", type=int, default=32, help="Row head length (default: 32)")
     parser.add_argument("--null-replicates", type=int, default=5, help="Shuffle null replicates per band (default: 5)")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if args.self_test:
         self_test()
@@ -362,33 +362,32 @@ def main():
     if not args.file:
         parser.error("file is required unless --self-test is passed")
 
-    with open(args.file, "rb") as f:
-        data = f.read()
+    try:
+        with open(args.file, "rb") as f:
+            data = f.read()
+        actual_hash = hashlib.sha256(data).hexdigest()
+        if args.sha256 and actual_hash != args.sha256.lower():
+            raise ValueError("sha256_mismatch")
 
-    actual_hash = hashlib.sha256(data).hexdigest()
-    if args.sha256 and actual_hash.lower() != args.sha256.lower():
-        sys.exit(f"SHA-256 mismatch: expected {args.sha256}, got {actual_hash}")
-
-    tiff = Tiff(data)
-    nominal_w = args.stride or tiff.width
-    offset, length = tiff.strip_offsets[0], tiff.strip_byte_counts[0]
-    payload = data[offset:offset + length]
-
-    result = analyze_landscape(
-        payload,
-        nominal_w=nominal_w,
-        delta_s=args.delta_s,
-        band_tokens=args.band_tokens,
-        head=args.head,
-        max_bands=args.max_bands,
-        null_replicates=args.null_replicates,
-    )
+        geometry, payload = independent_strips(data)
+        nominal_w = geometry["width"] if args.stride is None else args.stride
+        result = analyze_landscape(
+            payload, nominal_w=nominal_w, delta_s=args.delta_s,
+            band_tokens=args.band_tokens, head=args.head, max_bands=args.max_bands,
+            null_replicates=args.null_replicates,
+        )
+    except (OSError, ValueError, TypeError, IndexError, KeyError) as exc:
+        print(json.dumps({"status": "unknown", "reason": (
+            str(exc) if isinstance(exc, ValueError) else type(exc).__name__)}))
+        return 1
     result["file_sha256"] = actual_hash
-    result["payload_offset"] = offset
-    result["payload_bytes"] = length
-
+    result["declared_width"] = geometry["width"]
+    result["strip_count"] = geometry["strip_count"]
+    result["payload_bytes"] = len(payload)
+    result["status"] = "ok"
     print(json.dumps(result, indent=2))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
