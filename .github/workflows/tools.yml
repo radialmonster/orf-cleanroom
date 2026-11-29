@@ -128,6 +128,11 @@ jobs:
       - name: Synthetic framing and anchor synchronization tests
         run: |
           python -I -B tools/test_suffix_table_shift_probe.py
+          python -I -B tools/test_suffix_table_cross_body_probe.py
+          python -I -B tools/test_suffix_table_highres_probe.py
+          python -I -B tools/test_suffix_profile_probe.py
+          python -I -B tools/test_suffix_cross_preview_probe.py
+          python -I -B tools/test_patent_tag_inventory.py
           python -I -B tools/test_token_framing_probe.py
           python -I -B tools/test_token_anchor_sync_probe.py
           python -I -B tools/test_patent_capped_prefix_probe.py
@@ -157,6 +162,7 @@ jobs:
           python -I -B tools/test_token_band_profile.py
           python -I -B tools/test_token_row_stride.py
           python -I -B tools/test_stride_harmonics.py
+          python -I -B tools/test_stride_fixed_support_probe.py
       - name: Synthetic stride, width context, and tail distribution tests
         run: |
           python -I -B tools/test_token_head_stride_probe.py
@@ -234,6 +240,18 @@ jobs:
           python -I -B tools/test_suffix_balance_windows.py
           python -I -B tools/test_suffix_conditional_order.py
           python -I -B tools/test_suffix_width_probe.py
+          python -I -B tools/test_equal_bit_coalescence.py
+          python -I -B tools/test_literal_repeat_probe.py
+          python -I -B tools/test_periodic_rice_orbit.py
+          python -I -B tools/test_phrase_match_probe.py
+          python -I -B tools/test_bridge_scale_probe.py
+          python -I -B tools/test_same_field_2w_probe.py
+          python -I -B tools/test_preview_ifd_extent_probe.py
+          python -I -B tools/test_preview_scalar_correspondence.py
+          python -I -B tools/test_preview_relative_locator.py
+          python -I -B tools/test_preview_metadata_locator.py
+          python -I -B tools/test_preview_locator_cohort.py
+          python -I -B tools/test_preview_external_boundary.py
       - name: Synthetic packed-16 neighbour arithmetic tests
         run: |
           python -I -B tools/test_e400_high12_probe.py
@@ -253,6 +271,7 @@ jobs:
           python -I -B tools/test_v0_sensor_controls.py
           python -I -B tools/test_sensor_rejection_controls.py
           python -I -B tools/test_sensor_window_scale_probe.py
+          python -I -B tools/test_v0_window_envelope_probe.py
       - name: Synthetic packed-16 boundary and exception tests
         run: |
           python -I -B tools/test_e400_boundary_probe.py
