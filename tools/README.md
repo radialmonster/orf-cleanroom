@@ -1094,9 +1094,21 @@ tool reports aggregates only; no previews, payloads or images.
     python -I -B tools/capture_pair_calibration.py --screen screen.jsonl FILE ...
     python -I -B tools/test_capture_pair_calibration.py
 
-**`preview_pair_payload_contrast.py`** supports #295 by measuring bitstream payload feature contrast across candidate image pairs (such as High-Res composite ORFs and companion ORIs, or burst exposures). It computes preview DC thumbnail Pearson correlation $r$, exposure parameter matches, payload bytes, nominal uncompressed bpp (bits-per-pixel), Rice-token zero quotient $q_0$, and composite fractional distance between pair files without committing or logging raw pixel values.
+**`preview_pair_payload_contrast.py`** supports #295 with a descriptive
+comparison of two identified, SHA-256-checked files. Verify CC0 separately.
+It compares declared payload bits per reported sample and candidate-token
+statistics over the reported prefix span from payload bit zero. All complete
+literal stop-1 k=5 candidate tokens in the prefix are in the fraction
+denominator, including q >= 17 labels: those take the same five suffix bits
+and skip nothing. Lag Pearson uses paired slices of `32*min(q,17)+suffix`;
+constant or insufficient pairs are undefined. The composite is the L2 norm
+of the four fraction differences and two lag-correlation differences, or
+undefined if either lag difference is absent. Preview Pearson uses only
+compatible baseline JPEG first-component grids of the same pixel size and
+sampling; constant grids are undefined. Capture time and exposure tags
+remain distinct as matched, mismatched or unknown. No pixel data are output.
 
-    python -I -B tools/preview_pair_payload_contrast.py FILE_A FILE_B
+    python -I -B tools/preview_pair_payload_contrast.py --sample ID_A HASH_A FILE_A --sample ID_B HASH_B FILE_B
     python -I -B tools/preview_pair_payload_contrast.py --self-test
     python -I -B tools/test_preview_pair_payload_contrast.py
 
