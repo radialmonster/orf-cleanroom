@@ -2,10 +2,11 @@
 """Local bit perturbation and parser state resynchronization benchmark (#300).
 
 Supports #300 (Builds on #197, #30, #87). Standard library CPU only.
-Evaluates boundary recovery, consumed bits, value error propagation, and right
-censoring under controlled 1-bit perturbations (flip, insert, delete) at frozen
-anchor coordinates. Compares candidate camera grammar (lead #11: stop-1 Rice k=5)
-against alternative candidate grammars (Rice k=4, fixed 5-bit).
+Evaluates boundary recovery, consumed bits and right censoring under controlled
+1-bit edits at frozen bit coordinates in a supplied stream. Compares literal
+stop-1 Rice k=5, Rice k=4 and fixed 5-bit candidate readings. In literal k=5,
+q >= 17 is a label only: the parser still reads five suffix bits and skips
+nothing. No camera escape syntax or sample-value propagation is inferred.
 
 Outputs aggregate JSON only; no raw pixels, images, or token dumps are logged.
 """
@@ -17,7 +18,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from orf_signature import Tiff  # noqa: E402
+from strip_start_audit import independent_strips  # noqa: E402
 
 GRAMMARS = ("orf_rice5", "rice4", "fixed5")
 OPERATIONS = ("flip", "insert", "delete")
@@ -89,7 +90,7 @@ def forward_coord(coordinate, anchor, operation):
 
 
 def measure_trial(bits, grammar, anchor, operation, window=DEFAULT_WINDOW, run=DEFAULT_RUN):
-    """Measure recovery and value agreement for one perturbation trial."""
+    """Measure boundary agreement strictly after the edit."""
     if window < 1 or run < 1:
         raise ValueError("Positive window and run required")
     limit = min(len(bits), anchor + window)
@@ -102,7 +103,7 @@ def measure_trial(bits, grammar, anchor, operation, window=DEFAULT_WINDOW, run=D
     changed_tokens, changed_tail = parse_tokens(changed_stream[:changed_limit], grammar)
 
     # Index changed tokens by span (start, end)
-    changed_spans = {(s, e): (q, v) for s, e, q, v, _ in changed_tokens}
+    changed_spans = {(s, e) for s, e, _, _, _ in changed_tokens}
     changed_boundaries = {0} | {e for _, e, _, _, _ in changed_tokens}
 
     # Common boundaries strictly after edit
@@ -112,19 +113,15 @@ def measure_trial(bits, grammar, anchor, operation, window=DEFAULT_WINDOW, run=D
     ]
 
     # Evaluate sustained boundary recovery (run consecutive matching spans)
-    eligible = [(s, e, q, v) for s, e, q, v, _ in orig_tokens if s > anchor]
+    eligible = [(s, e) for s, e, _, _, _ in orig_tokens if s > anchor]
     consecutive = 0
     recovery_dist = None
-    mismatches = 0
     comparable_spans = 0
 
-    for idx, (s, e, q, v) in enumerate(eligible):
+    for idx, (s, e) in enumerate(eligible):
         mapped_span = (forward_coord(s, anchor, operation), forward_coord(e, anchor, operation))
         if mapped_span in changed_spans:
             comparable_spans += 1
-            ch_q, ch_v = changed_spans[mapped_span]
-            if v != ch_v:
-                mismatches += 1
             consecutive += 1
             if consecutive == run and recovery_dist is None:
                 # Sustained recovery point is the start of the first span in the run
@@ -143,7 +140,7 @@ def measure_trial(bits, grammar, anchor, operation, window=DEFAULT_WINDOW, run=D
         "sustained_recovery_bits": recovery_dist,
         "right_censored": recovery_dist is None,
         "comparable_spans": comparable_spans,
-        "value_mismatches": mismatches,
+        "eligible_post_edit_spans": len(eligible),
         "orig_tokens_count": len(orig_tokens),
         "changed_tokens_count": len(changed_tokens),
         "orig_consumed_bits": limit - orig_tail,
@@ -155,13 +152,17 @@ def run_benchmark(bits, grammars=GRAMMARS, operations=OPERATIONS, anchors=DEFAUL
                   window=DEFAULT_WINDOW, run=DEFAULT_RUN):
     """Run full matrix of trials and aggregate statistics."""
     trials = []
+    skipped = [
+        {"anchor": a, "reason": "outside_stream" if not 0 <= a < len(bits)
+         else "at_most_32_bits_remaining"}
+        for a in anchors if not 0 <= a < len(bits) or len(bits) - a <= 32
+    ]
+    eligible = [a for a in anchors if 0 <= a < len(bits) and len(bits) - a > 32]
     for g in grammars:
         for op in operations:
-            for anc in anchors:
-                if anc + 32 < len(bits):
-                    res = measure_trial(bits, grammar=g, anchor=anc, operation=op,
-                                        window=window, run=run)
-                    trials.append(res)
+            for anc in eligible:
+                trials.append(measure_trial(bits, grammar=g, anchor=anc, operation=op,
+                                            window=window, run=run))
 
     # Aggregate summaries by grammar and operation
     grammar_summary = {}
@@ -178,7 +179,6 @@ def run_benchmark(bits, grammars=GRAMMARS, operations=OPERATIONS, anchors=DEFAUL
             "recovery_rate": round(len(rec) / len(g_trials), 4) if g_trials else 0.0,
             "mean_recovery_bits": round(sum(rec) / len(rec), 2) if rec else None,
             "median_recovery_bits": sorted(rec)[len(rec) // 2] if rec else None,
-            "total_value_mismatches": sum(t["value_mismatches"] for t in g_trials),
         }
 
     op_summary = {}
@@ -201,6 +201,7 @@ def run_benchmark(bits, grammars=GRAMMARS, operations=OPERATIONS, anchors=DEFAUL
         "grammars": list(grammars),
         "operations": list(operations),
         "anchors": list(anchors),
+        "skipped_anchors": skipped,
         "window_bits": window,
         "sustained_run_tokens": run,
         "by_grammar": grammar_summary,
@@ -257,7 +258,7 @@ def self_test():
     print("self-test ok: coordinate-aware perturbation and resync benchmark verified.")
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Local bit perturbation and parser state resynchronization benchmark (#300)"
     )
@@ -268,7 +269,7 @@ def main():
     parser.add_argument("--window", type=int, default=DEFAULT_WINDOW, help="Observation window bits (default: 1024)")
     parser.add_argument("--run", type=int, default=DEFAULT_RUN, help="Sustained recovery run tokens (default: 3)")
     parser.add_argument("--anchors", type=int, nargs="+", default=DEFAULT_ANCHORS, help="Anchor bit coordinates")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if args.self_test:
         self_test()
@@ -277,18 +278,23 @@ def main():
     if not args.file:
         parser.error("file is required unless --self-test is passed")
 
-    with open(args.file, "rb") as f:
-        data = f.read()
-
-    actual_hash = hashlib.sha256(data).hexdigest()
-    if args.sha256 and actual_hash.lower() != args.sha256.lower():
-        sys.exit(f"SHA-256 mismatch: expected {args.sha256}, got {actual_hash}")
-
-    tiff = Tiff(data)
-    offset, length = tiff.strip_offsets[0], tiff.strip_byte_counts[0]
-    payload_bytes = min(length, (args.max_bits + 7) // 8)
-    raw_payload = data[offset:offset + payload_bytes]
-    stream_bits = bytes_to_bits(raw_payload)[:args.max_bits]
+    if not args.sha256 or len(args.sha256) != 64 or any(
+            c not in "0123456789abcdef" for c in args.sha256.lower()):
+        parser.error("file mode requires --sha256 with the expected full-file digest")
+    if min(args.max_bits, args.window, args.run) <= 0:
+        parser.error("max-bits, window and run must be positive")
+    try:
+        with open(args.file, "rb") as f:
+            data = f.read()
+        actual_hash = hashlib.sha256(data).hexdigest()
+        if actual_hash != args.sha256.lower():
+            raise ValueError("sha256_mismatch")
+        geometry, payload = independent_strips(data)
+    except (OSError, ValueError, TypeError, IndexError, KeyError) as exc:
+        print(json.dumps({"status": "unknown", "reason": (
+            str(exc) if isinstance(exc, ValueError) else type(exc).__name__)}))
+        return 1
+    stream_bits = bytes_to_bits(payload[:(args.max_bits + 7) // 8])[:args.max_bits]
 
     result = run_benchmark(
         stream_bits,
@@ -299,10 +305,14 @@ def main():
         run=args.run,
     )
     result["file_sha256"] = actual_hash
-    result["payload_offset"] = offset
+    result["payload_bytes"] = len(payload)
+    result["strip_count"] = geometry["strip_count"]
+    result["payload_bit_span"] = [0, len(stream_bits)]
+    result["status"] = "ok"
 
     print(json.dumps(result, indent=2))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
