@@ -31,9 +31,10 @@ are not a measured row pitch.
 
 From each selected start both readings are parsed for W words: plain k=5, and
 six k=7 words followed by k=5 (the head rule). An interval is exact under a
-reading when those W words end on the next selected start. One and the same
-group reads as six k=7 fields at bit b and as six k=5 words at bit b+6, with
-the same length and end, so this framing does not choose between them.
+reading when those W words end on the next selected start. The group values
+also show the candidate k=5 reading shifted six bits from the k=7 reading,
+where a complete 8-bit group word with prefix 001 is available. Agreement
+on an interval shared by both readings does not choose between them.
 
 Whole-payload word counts after the marker (capped_prefix_counts.count):
 guard24 is the historical loop that starts a word only while 24 bits remain;
@@ -112,12 +113,17 @@ def analyse_payload(payload, width, height, nrows):
     #    offset of each selected start inside its block
     wanted, at, seen = set(head_at), {}, {}
     pos = marker
-    while wanted and pos is not None and pos < head_at[-1]:
+    while wanted and pos is not None and pos <= head_at[-1]:
         block = pos
         for c in range(width):
+            if pos > head_at[-1]:
+                break
             if pos in wanted:
+                wanted.remove(pos)
                 at[pos] = (c, pos - block)
                 seen[pos] = bits[pos:pos + NB]
+                if not wanted:
+                    break
             pos = word_end(bits, pos, K)
             if pos is None:
                 break
@@ -142,7 +148,7 @@ def analyse_payload(payload, width, height, nrows):
         shared = len(with_modal)
         k7 = ",".join(str(int(fields[8 * i + 1:8 * i + 8], 2)) for i in range(HN))
         after = seen[with_modal[0]][6:]          # the plain k=5 reading starts 6 bits in
-        k5 = ",".join(str(int(t[3:], 2)) if t[:3] == "001" else "-"
+        k5 = ",".join(str(int(t[3:], 2)) if len(t) == 8 and t[:3] == "001" else "-"
                       for t in (after[8 * i:8 * i + 8] for i in range(HN)))
     return out + [
         ("status", "ok"), ("marker", marker), ("pitch", pitch), ("tolerance", band),

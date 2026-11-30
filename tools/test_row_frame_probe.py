@@ -86,6 +86,13 @@ class PayloadTests(unittest.TestCase):
         # the 24-bit guard stops before the last words: guarded and complete differ
         self.assertNotEqual(r["guard24_k5_minus_wh"], r["complete_k5_minus_wh"])
 
+    def test_group_summary_includes_last_selected_block_start(self):
+        r = as_dict(analyse_payload(to_bytes(rows(2)), W, 2, 10))
+        self.assertEqual(r["selected_starts"], 2)
+        self.assertEqual(r["group_starts"], 2)
+        self.assertEqual((r["group_col"], r["group_bit"]), ("0", "0"))
+        self.assertEqual(r["intervals_exact_k5"], 1)
+
     def test_empty_and_all_zero_payloads(self):
         for payload in (b"", b"\0" * 64):
             r = as_dict(analyse_payload(payload, W, 5, 10))
