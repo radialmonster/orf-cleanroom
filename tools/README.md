@@ -2329,6 +2329,46 @@ candidate b2 donor lags on a common target mask. `--cohort repeat --sample 6343
 PATH` selects the reserved file. The nominal parity and signs are not physical
 rows, CFA interpretation or a predictor.
 
+### Row-frame probe
+
+**`row_frame_probe.py`** selects candidate row starts from the six-field
+pattern alone, with no word parse, and tests two readings from each selected
+start: plain k=5, and six k=7 words then k=5. The payload is the declared strip
+sequence read by `strip_start_audit.independent_strips` (separated strips joined
+in table order; tied, overlapping or mismatched tables reported as unknown).
+
+Selected positions: every match of `(?:100[01]{5}){6}` (six 8-bit fields
+`100xxxxx`) from the end of the literal leading-zeros marker to
+marker + `--rows` x pitch bits, pitch = 6W+12 (assumed), tolerance = max(64,
+pitch // 100) (313 bits at W = 5220). Selection is greedy, one pass in bit
+order: a match closer than the tolerance to the last kept match of the current
+run is skipped, a match pitch +/- tolerance after it extends the run, and any
+other match starts a new run. The run with the most matches is kept (the first
+on a tie). This is not a longest-chain search: matches [0, 936, 1000, 2064] at
+pitch 1000 and tolerance 64 keep [0, 936], although [0, 1000, 2064] also chains
+within tolerance. `pitch` and `tolerance` are printed. `selected_starts` and `selected_intervals` count that
+chain; `intervals_exact_k5` / `intervals_exact_head` count intervals whose W
+words, parsed from one selected start, end exactly on the next. This agreement
+is measured only at the selected positions: it is not a measured row pitch and
+does not show physical row starts. If both readings agree on an interval,
+that result does not choose between them. The group values report a candidate
+k=5 reading shifted six bits from the k=7 reading, where complete group
+words with prefix 001 are available. `group_bit` and `group_col` report the
+bit offsets and word columns of selected starts on candidate word boundaries
+through the final selected start, using W-word blocks from the marker.
+
+Word ends are bounded by the payload (`capped_prefix_counts.word_end`): an
+incomplete word ends a parse and is never counted. Whole-payload counts:
+`guard24_k5_minus_wh` is the historical loop that starts a word only while 24
+bits remain (the number earlier reported as the whole-payload count);
+`complete_k5_minus_wh` counts every complete word, with `residual_bits` left
+over, as in #955. An empty or all-zero payload prints `status=no_marker`.
+Nothing here establishes a codec, an escape meaning, physical alignment or a
+decode.
+
+    python -I -B tools/row_frame_probe.py [--rows N] FILE [FILE ...]
+    python -I -B tools/test_row_frame_probe.py
+
 ### Motif block walk
 
 **`motif_block_walk.py`** parses W*H candidate words of the #951 grammar from
