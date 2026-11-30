@@ -1094,6 +1094,24 @@ tool reports aggregates only; no previews, payloads or images.
     python -I -B tools/capture_pair_calibration.py --screen screen.jsonl FILE ...
     python -I -B tools/test_capture_pair_calibration.py
 
+**`preview_pair_payload_contrast.py`** supports #295 with a descriptive
+comparison of two identified, SHA-256-checked files. Verify CC0 separately.
+It compares declared payload bits per reported sample and candidate-token
+statistics over the reported prefix span from payload bit zero. All complete
+literal stop-1 k=5 candidate tokens in the prefix are in the fraction
+denominator, including q >= 17 labels: those take the same five suffix bits
+and skip nothing. Lag Pearson uses paired slices of `32*min(q,17)+suffix`;
+constant or insufficient pairs are undefined. The composite is the L2 norm
+of the four fraction differences and two lag-correlation differences, or
+undefined if either lag difference is absent. Preview Pearson uses only
+compatible baseline JPEG first-component grids of the same pixel size and
+sampling; constant grids are undefined. Capture time and exposure tags
+remain distinct as matched, mismatched or unknown. No pixel data are output.
+
+    python -I -B tools/preview_pair_payload_contrast.py --sample ID_A HASH_A FILE_A --sample ID_B HASH_B FILE_B
+    python -I -B tools/preview_pair_payload_contrast.py --self-test
+    python -I -B tools/test_preview_pair_payload_contrast.py
+
 **`paired_covariance_probe.py`** supports #302 Campaign B with an exploratory
 candidate-index difference covariance diagnostic. Raw mode subtracts an assumed
 zigzag mapping of literal stop-1 k=5 tokens at equal candidate indices. The
@@ -1610,6 +1628,22 @@ identity, not licence. Stdlib CPU only; aggregate JSON and sanitized failures.
     python -I -B tools/payload_band_lag.py FILE --sha256 HASH --sample-id ID --sample-name PUBLIC_NAME --offset OFFSET --length LENGTH --starts 0 START2 START3 --window-bytes 65536 --lag-min 32768 --lag-max 65536 --lag-step 1024
     python -I -B tools/test_payload_band_lag.py
 
+**`payload_stride_landscape_probe.py`** supports #296. It reads declared
+strips in table order, without gaps, and scans a prefix of literal stop-1 k=5
+candidate tokens (q capped at 31 for scoring; no escape skip). It reports
+consumed bits, full payload bits and parsed tokens outside complete bands.
+The default budget is 2,097,152 tokens. In each full disjoint band it searches
+stride at **phase zero** by head-minus-tail q elevation z-score, then profiles
+mean elevation by phase only at the chosen stride. The within-128-token-block
+shuffle null covers the phase-zero search only. The final-band winner is held
+out of both fits: the fixed predictor requires one training band, and linear
+drift requires two. This comparison does not establish physical rows.
+
+    python -I -B tools/payload_stride_landscape_probe.py FILE --sha256 HASH
+    python -I -B tools/payload_stride_landscape_probe.py --self-test
+    python -I -B tools/test_payload_stride_landscape_probe.py
+
+
 **`sensor_rejection_controls.py`** is a synthetic-only rejection-control
 baseline for research plan #301. It prints exact aggregate range, lag-2,
 coordinate-parity-lane and fixed-central-seam counts, with scalar features.
@@ -1686,6 +1720,22 @@ generator classifier or matched null is supplied.
 
     python -I -B tools/synthetic_adaptive_resync.py --self-test
     python -I -B tools/synthetic_adaptive_resync.py
+
+**`payload_perturbation_resync.py`** supports #300 with single-bit edits at
+fixed offsets in the declared strip sequence (table order, excluding gaps).
+The file-mode digest checks identity, not licence. Measurements use the first
+reported payload bit span, without discarding a startup marker. Literal
+stop-1 k=5 and k=4 and fixed 5-bit are candidate readings, not camera syntax.
+In k=5, q >= 17 is only a label; five suffix bits are read and nothing is
+skipped. The report measures mapped boundary agreement and a sustained run of
+matching spans. Anchors outside the stream or with at most 32 bits remaining
+are skipped and listed apart from right-censored trials. No value-error
+propagation is measured.
+
+    python -I -B tools/payload_perturbation_resync.py FILE --sha256 HASH --max-bits 16384
+    python -I -B tools/payload_perturbation_resync.py --self-test
+    python -I -B tools/test_payload_perturbation_resync.py
+
 
 **`v0_sensor_controls.py`** supports #301/#325 with fixed packed-16 V0 windows
 and the unchanged synthetic rejection envelope. Stored words are separate and
@@ -2055,15 +2105,19 @@ field types and ordering are documented on pages 28, 29 and 42. [Adobe DNG
 **`value_field_independent_audit.py`** independently checks the fixed #961
 candidate-word statistics. It reads a hash-verified snapshot and the declared
 strip sequence, starts after the first one bit, and retains the historical
-24-bit guard. Rows 20–599 and columns 20–W-21 are nominal token coordinates,
-not physical rows. It reports the full histogram, moments, class counts and
-lag pair denominators. `--null` uses the n+W+1 partner. Missing input, short
+24-bit guard. Rows 20–599 (or 20 through `--rows N` minus one) and columns
+20–W-21 are nominal token coordinates, not physical rows. It reports the full
+histogram, moments, exact histograms for each checkerboard class and lag pair
+denominators. The class histograms distinguish an exact constant from a
+nonconstant field with the same mean, as needed for #961's clipped-white test.
+`--null` uses the n+W+1 partner. Missing input, short
 parses and zero-variance results are unknown. Compare means, class means and
 correlations at the issue's three decimal places and SD and skew at two.
 No candidate value is asserted to be a sensor value.
 
     python -I -B tools/value_field_independent_audit.py --sample PUBLIC_NAME SHA256 FILE
     python -I -B tools/value_field_independent_audit.py --null --sample PUBLIC_NAME SHA256 FILE
+    python -I -B tools/value_field_independent_audit.py --rows 1200 --sample PUBLIC_NAME SHA256 FILE
     python -I -B tools/test_value_field_independent_audit.py
 
 **`value_field_q_accounting.py`** accounts for the fixed #961 candidate-word
@@ -2166,6 +2220,12 @@ The `escape_support` status alone only means a capped escape completed on a
 run-bearing edge, even if it did not coincide with any qualifying run.
 Neither the nominal interval nor the literal motif establishes physical rows.
 
+For independent #1007 extension, `--em5 --em5-file P1010018.ORF --sample
+FILE0018` applies the identical window, selection and scoring to a third
+hash-pinned public ISO-800 capture. The explicit identity option also accepts
+P1010017/P1010019; it requires `--em5` and cannot be combined with `--repeat`.
+Existing default discovery and repeat invocations are unchanged.
+
 ### Candidate-field partner permutation accounting
 
 `value_field_partner_null.py --sample NAME PATH` accepts each of the six fixed
@@ -2245,3 +2305,27 @@ Run generated checks with `python -I -B tools/test_candidate_byte_phase.py`.
 candidate b2 donor lags on a common target mask. `--cohort repeat --sample 6343
 PATH` selects the reserved file. The nominal parity and signs are not physical
 rows, CFA interpretation or a predictor.
+
+### Motif block walk
+
+**`motif_block_walk.py`** parses W*H candidate words of the #951 grammar from
+`start_bit`, the bit after the literal marker's 1 (capped k=5, 24-bit escapes,
+word ends bounded by the payload end), in blocks of W words. In each block it
+records the length and the first word start below `--max-col` (default 24, never
+past the block's W words) where the six fields `100xxxxx` of #950/#1031 begin;
+only word starts are checked and only the first match is kept. A block is a
+fixed count of candidate words, not a physical row. It prints block lengths
+against 6W+12 (extending #1031's fixed 31332-bit pitch at W = 5220 to any W; a
+comparison value only), the motif-column histogram (`none` = no match at those
+word starts, `outside` = fewer than 48 payload bits left), maximal column runs
+of at least `--min-run` blocks, and the bits left after W*H words. `body_blocks`
+counts the complete blocks from block 2, which the histograms, runs and
+`first_block_off_reference` (null when all are 6W+12) cover. Status is `ok`,
+`no_marker` (empty or all-zero payload), `incomplete` (complete blocks reported)
+or `unknown` (unsupported container or file over 128 MiB; the reason is the
+reader's message, an exception class name, or `file_over_128_MiB`; the run
+continues). `--per-block` adds one record per block: block, start bit, bits,
+motif column, motif bit.
+
+    python -I -B tools/motif_block_walk.py [--max-col N] [--min-run N] [--per-block] FILE [FILE ...]
+    python -I -B tools/test_motif_block_walk.py
