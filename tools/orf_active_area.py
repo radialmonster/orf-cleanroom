@@ -26,6 +26,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from orf_signature import Tiff, TYPE_SIZES  # noqa: E402
 
 
+def ifd_entries_fit(blob, e, off):
+    """Check the count field and all declared entries, not out-of-line values."""
+    if not 0 <= off <= len(blob) - 2:
+        return False
+    n = struct.unpack_from(e + "H", blob, off)[0]
+    return off + 2 + 12 * n <= len(blob)
+
+
 def read_ifd(blob, e, off):
     """Return {tag: (type, count, raw_bytes, value)} for a small IFD."""
     if off < 0 or off + 2 > len(blob):
@@ -97,6 +105,8 @@ def olympus_top(blob):
     if blob[base:base + 2] not in (b"II", b"MM"):
         return None
     e = "<" if blob[base:base + 2] == b"II" else ">"
+    if not ifd_entries_fit(blob, e, base + 4):
+        return None
     return layout, e, read_ifd(blob, e, base + 4)
 
 

@@ -115,6 +115,33 @@ class MakerNoteTests(unittest.TestCase):
         self.assertEqual(r["directories"]["2040"], "unsupported")
         self.assertEqual(r["tags"]["2040/0611"], "unknown")
 
+    def test_outside_directory_pointer_is_unknown(self):
+        blob = bytearray(note(b"OM SYSTEM" + bytes(3)))
+        struct.pack_into("<I", blob, 26, 65535)
+        r = measure(container([bytes([1])], maker=bytes(blob)))
+        self.assertEqual(r["directories"]["2040"], "unknown")
+        self.assertEqual(r["tags"]["2040/0611"], "unknown")
+
+    def test_partial_directory_is_unknown_even_if_one_entry_fits(self):
+        blob = bytearray(note(b"OM SYSTEM" + bytes(3)))
+        struct.pack_into("<H", blob, 34, 2)
+        r = measure(container([bytes([1])], maker=bytes(blob)))
+        self.assertEqual(r["directories"]["2040"], "unknown")
+        self.assertEqual(r["tags"]["2040/0611"], "unknown")
+        self.assertEqual(r["tags"]["2040/0620"], "unknown")
+
+    def test_readable_empty_directory_is_ok(self):
+        blob = note(b"OM SYSTEM" + bytes(3))[:34] + ifd([])
+        r = measure(container([bytes([1])], maker=blob))
+        self.assertEqual(r["directories"]["2040"], "ok")
+        self.assertIsNone(r["tags"]["2040/0611"])
+
+    def test_truncated_top_directory_is_not_reported_as_empty(self):
+        blob = note(b"OM SYSTEM" + bytes(3))[:18]
+        r = measure(container([bytes([1])], maker=blob))
+        self.assertEqual(r["makernote"], "unsupported")
+        self.assertEqual(set(r["directories"].values()), {"unknown"})
+
     def test_present_unsupported_value_is_unknown_not_absent(self):
         # 0x0611 present as RATIONAL; 0x0620 not in the directory.
         r = measure(container([b"\x01"], maker=note(b"OM SYSTEM\0\0\0",

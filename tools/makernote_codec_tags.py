@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Print fixed MakerNote tag values beside each payload's leading zero-bit count.
 
-Reads, by hex ID only, MakerNote 0x2040 tags 0x0611, 0x0620 and 0x0640..0x0654
+Reads, by hex ID only, MakerNote 0x2040 tags 0x0611, 0x0620 and 0x0640..0x0649, 0x0650..0x0654
 and 0x2050 tag 0x1800 (via orf_active_area.olympus_top: a leading OM SYSTEM or
 OLYMPUS header first), the payload width and height, and the number of zero
 bits before the first one bit of the payload. The payload is the declared strip
@@ -13,7 +13,8 @@ rejected.
 Absent and unknown stay distinct. "makernote" is the header layout read
 (OM SYSTEM, OLYMPUS, OLYMPUS embedded), or "none" / "unsupported". "directories"
 gives 0x2040 and 0x2050 as "ok", "absent" (no entry in the top IFD) or
-"unsupported" (entry present but not an IFD pointer, e.g. a byte block). A tag
+"unsupported" (entry present but not an IFD pointer, e.g. a byte block), or
+"unknown" (unreadable directory). A tag
 prints null only when its directory was read and the tag is not in it; it
 prints "unknown" when its directory was not read, or when the tag is present
 but its value is unsupported (not SHORT x 1..8, LONG x 1 or IFD x 1) or its
@@ -34,7 +35,7 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from orf_active_area import maker_note, olympus_top, read_ifd  # noqa: E402
+from orf_active_area import ifd_entries_fit, maker_note, olympus_top, read_ifd  # noqa: E402
 from strip_start_audit import independent_strips, startup_zeros  # noqa: E402
 
 TAGS = {0x2040: [0x0611, 0x0620] + list(range(0x0640, 0x064A)) + list(range(0x0650, 0x0655)),
@@ -70,6 +71,8 @@ def makernote_tags(data):
             status = "absent"
         elif entry[0] != 13 or entry[3] is None:
             status = "unsupported"
+        elif not ifd_entries_fit(blob, found[1], entry[3]):
+            status = "unknown"
         else:
             status = "ok"
         sub = read_ifd(blob, found[1], entry[3]) if status == "ok" else None
