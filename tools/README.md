@@ -2255,3 +2255,27 @@ Run generated checks with `python -I -B tools/test_candidate_byte_phase.py`.
 candidate b2 donor lags on a common target mask. `--cohort repeat --sample 6343
 PATH` selects the reserved file. The nominal parity and signs are not physical
 rows, CFA interpretation or a predictor.
+
+### Motif block walk
+
+**`motif_block_walk.py`** parses W*H candidate words of the #951 grammar from
+`start_bit`, the bit after the literal marker's 1 (capped k=5, 24-bit escapes,
+word ends bounded by the payload end), in blocks of W words. In each block it
+records the length and the first word start below `--max-col` (default 24, never
+past the block's W words) where the six fields `100xxxxx` of #950/#1031 begin;
+only word starts are checked and only the first match is kept. A block is a
+fixed count of candidate words, not a physical row. It prints block lengths
+against 6W+12 (extending #1031's fixed 31332-bit pitch at W = 5220 to any W; a
+comparison value only), the motif-column histogram (`none` = no match at those
+word starts, `outside` = fewer than 48 payload bits left), maximal column runs
+of at least `--min-run` blocks, and the bits left after W*H words. `body_blocks`
+counts the complete blocks from block 2, which the histograms, runs and
+`first_block_off_reference` (null when all are 6W+12) cover. Status is `ok`,
+`no_marker` (empty or all-zero payload), `incomplete` (complete blocks reported)
+or `unknown` (unsupported container or file over 128 MiB; the reason is the
+reader's message, an exception class name, or `file_over_128_MiB`; the run
+continues). `--per-block` adds one record per block: block, start bit, bits,
+motif column, motif bit.
+
+    python -I -B tools/motif_block_walk.py [--max-col N] [--min-run N] [--per-block] FILE [FILE ...]
+    python -I -B tools/test_motif_block_walk.py
