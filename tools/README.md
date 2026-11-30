@@ -1721,6 +1721,22 @@ generator classifier or matched null is supplied.
     python -I -B tools/synthetic_adaptive_resync.py --self-test
     python -I -B tools/synthetic_adaptive_resync.py
 
+**`payload_perturbation_resync.py`** supports #300 with single-bit edits at
+fixed offsets in the declared strip sequence (table order, excluding gaps).
+The file-mode digest checks identity, not licence. Measurements use the first
+reported payload bit span, without discarding a startup marker. Literal
+stop-1 k=5 and k=4 and fixed 5-bit are candidate readings, not camera syntax.
+In k=5, q >= 17 is only a label; five suffix bits are read and nothing is
+skipped. The report measures mapped boundary agreement and a sustained run of
+matching spans. Anchors outside the stream or with at most 32 bits remaining
+are skipped and listed apart from right-censored trials. No value-error
+propagation is measured.
+
+    python -I -B tools/payload_perturbation_resync.py FILE --sha256 HASH --max-bits 16384
+    python -I -B tools/payload_perturbation_resync.py --self-test
+    python -I -B tools/test_payload_perturbation_resync.py
+
+
 **`v0_sensor_controls.py`** supports #301/#325 with fixed packed-16 V0 windows
 and the unchanged synthetic rejection envelope. Stored words are separate and
 unclassified; floor(word/16) is an explicit diagnostic scale assumption. Both
