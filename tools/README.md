@@ -1628,6 +1628,22 @@ identity, not licence. Stdlib CPU only; aggregate JSON and sanitized failures.
     python -I -B tools/payload_band_lag.py FILE --sha256 HASH --sample-id ID --sample-name PUBLIC_NAME --offset OFFSET --length LENGTH --starts 0 START2 START3 --window-bytes 65536 --lag-min 32768 --lag-max 65536 --lag-step 1024
     python -I -B tools/test_payload_band_lag.py
 
+**`payload_stride_landscape_probe.py`** supports #296. It reads declared
+strips in table order, without gaps, and scans a prefix of literal stop-1 k=5
+candidate tokens (q capped at 31 for scoring; no escape skip). It reports
+consumed bits, full payload bits and parsed tokens outside complete bands.
+The default budget is 2,097,152 tokens. In each full disjoint band it searches
+stride at **phase zero** by head-minus-tail q elevation z-score, then profiles
+mean elevation by phase only at the chosen stride. The within-128-token-block
+shuffle null covers the phase-zero search only. The final-band winner is held
+out of both fits: the fixed predictor requires one training band, and linear
+drift requires two. This comparison does not establish physical rows.
+
+    python -I -B tools/payload_stride_landscape_probe.py FILE --sha256 HASH
+    python -I -B tools/payload_stride_landscape_probe.py --self-test
+    python -I -B tools/test_payload_stride_landscape_probe.py
+
+
 **`sensor_rejection_controls.py`** is a synthetic-only rejection-control
 baseline for research plan #301. It prints exact aggregate range, lag-2,
 coordinate-parity-lane and fixed-central-seam counts, with scalar features.
