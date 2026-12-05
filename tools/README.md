@@ -1,5 +1,15 @@
 # tools
 
+**`motif_wide_alignment.py`** extends #1051's search to every candidate word
+column and every bit position. It separates early aligned, later aligned and
+off-word literal motif starts, before/after an explicitly supplied block cut.
+The fixed 64-KiB byte-shuffle control preserves startup and local byte counts.
+Region denominators use complete candidate blocks only; neither literal
+matches nor a single descriptive control establish framing or a codec.
+
+    python -I -B tools/motif_wide_alignment.py --sample PUBLIC_NAME SHA256 CUT FILE
+    python -I -B tools/test_motif_wide_alignment.py
+
 **`literal_repeat_heldout.py`** extends independent #864 reproduction with the
 same frozen white-derived template on public PA200011 and two 128-KiB white
 windows starting at 1/2 MiB. The comparator is never fitted; original literal
