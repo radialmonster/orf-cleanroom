@@ -2392,3 +2392,21 @@ motif column, motif bit.
 
     python -I -B tools/motif_block_walk.py [--max-col N] [--min-run N] [--per-block] FILE [FILE ...]
     python -I -B tools/test_motif_block_walk.py
+
+**`high_res_bit_depth_audit.py`** compares labelled 12/14-bit High Res ORFs
+and their ORI companions for the controlled-capture question in #949. It
+cross-checks supported MakerNote fields with two original readers, compares
+the entire declared payload with a second TIFF extraction, and reports
+payload sizes, literal leading zeros, stored/active dimensions and exposure
+metadata. Input labels are printed; paths, hashes, times, serials and GPS are
+not. A pair's context equality covers the reported fields only; focus,
+lighting, motion and processing still require capture records. ORI companions
+are separate captures, not identical sensor-array ground truth. These checks
+do not establish a codec, physical sample boundary or universal tag semantics.
+File release/CC0 permission and variant classification remain separate.
+`--records` checks each full input SHA-256 against retained, caller-verified
+public CC0 provenance before measurement; matching is by hash, not local name.
+
+    python -I -B tools/high_res_bit_depth_audit.py --pair pair1 LOW_ORF HIGH_ORF LOW_ORI HIGH_ORI
+    python -I -B tools/high_res_bit_depth_audit.py --records PROVENANCE_JSON --pair pair1 LOW_ORF HIGH_ORF LOW_ORI HIGH_ORI
+    python -I -B tools/test_high_res_bit_depth_audit.py
