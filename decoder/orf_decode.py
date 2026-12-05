@@ -516,6 +516,18 @@ def decode_file(path, order=None, layout=None):
         # flat candidate endpoints reproduce on two bodies, with wider-chain
         # misses/column changes and an explicit three-word tail-count scope.
         # Neither reading establishes physical rows or values (V1 S1.23/G3).
+        # 2026-12-05--mszyndel--wide-motif-alignment (#1063, self-verified):
+        # later aligned/off-word literal motifs occur outside the narrow search.
+        # The original walker agrees; incomplete one-shuffle controls have
+        # explicit denominators. Physical motif identity/framing stay open
+        # (V1 S1.23/G3/G11).
+        # 2026-12-05--Hrt-Htk--motif-block-independent-reproduction
+        # (independently verified by @mszyndel, Partial #1051): 22 original
+        # numerical tables reproduce; the unchanged E-M5 II/OM-5 extension
+        # has file-dependent motif coverage and residual-bit counts.
+        # Equal word columns do not ensure equal within-block bit offsets;
+        # the general phase identity has three PA200010 counterexamples.
+        # Physical rows, tail semantics and grammar remain open (V1 S1.23/G3).
         # 2026-11-25--radialmonster--motif-interior-width-reproduction (#976):
         # selected interiors favor the tested k=5 counts on named dark files.
         # The white file has no selected pairs and no capped escapes complete.
@@ -532,6 +544,11 @@ def decode_file(path, order=None, layout=None):
         # whole-strip fixed-phase coverage differs across named captures.
         # Nominal bit positions are not physical rows (V1 S1.23/G3).
         # 2026-11-25--radialmonster--fixed-motif-edge-reproduction (#1027):
+        # Independently reproduced by @mszyndel in
+        # 2026-12-05--radialmonster--fixed-motif-edge-independent-reproduction.
+        # Wider/farther windows preserve the available-edge equivalence;
+        # a new-body frozen-phase control has no available edge. Missing
+        # anchors are unavailable, not grammar failures (V1 S1.23/G3/G11).
         # fixed available interiors meet an equivalent six-bit budget predicate.
         # Physical framing and escape syntax remain open (V1 S1.23/G3/G11).
         # 2026-11-25--radialmonster--fixed-motif-lattice-reproduction (#1023):
@@ -571,6 +588,20 @@ def decode_file(path, order=None, layout=None):
         # 43 variable-size public inputs match 8*IP[0x0653]-1 initial zeros.
         # Literal metadata associations specify no tag meanings, framing,
         # value assembly or variant assignment (V2 S1.7/G4).
+        # 2026-12-05--mszyndel--controlled-highres-k6-budget (#1060,
+        # self-verified): twelve controlled raws lack the minimum seven bits
+        # per reported site for fixed k6, one-word-per-site coding with
+        # twelve-zero escapes carrying 12/14 raw bits. The conditional bound
+        # specifies neither actual k, adaptation, physical mapping nor a codec
+        # (V2 S1.8/G1/G3/G4; V1 G6).
+        # 2026-12-05--mszyndel--controlled-field-0654-variation (#1065,
+        # self-verified): literal 0x0654 varies within each recorded bit-depth
+        # group; all twelve ORF/ORI values differ. Its role and causation
+        # remain unknown (V2 S1.7/G4).
+        # 2026-12-05--Hrt-Htk--controlled-highres-bit-depth-prefix (Partial #949):
+        # twelve new controlled public raws repeat the literal relations;
+        # three 14-bit-setting ORFs have 47 zeros below 6.967 bits/stored site.
+        # Stored width changes too. No codec or causal tag meaning follows.
         # 2026-11-25--radialmonster--legacy-exterior-declarations-reproduction
         # (#984): reached outer declarations do not overlap three fixed legacy
         # exterior intervals. Ownership and private layout remain unknown.
@@ -683,7 +714,7 @@ def decode_file(path, order=None, layout=None):
         # physical registration remains open (V1 S1.11/G3).
         # 2026-11-20--radialmonster--synthetic-suffix-width-closure-ambiguity (#844):
         # synthetic count and endpoint ties leave camera polarity and width open (V1 G8/G9).
-        r.update(variant="compressed", status="not yet specified (framing and value assembly remain open; unassigned #338/#561 dark offsets, independently reproduced #734 fixed-period control and #757 local suffix balance and #765 conditional ordering and #777 free-anchor constraints and #781 matched boundaries and #788 origin sensitivity and #792 common phase and independently reproduced #799 whole-strip contracts and #803 table shifts and #807 A15 candidate and independently reproduced #829 declared-strip audit and #840 horizontal shifts and #844 synthetic width controls and #848 nominal 2W gains and #852 two-suffix phrase phases and #856 bridge scale ratios and #860 common-end coalescence and independently reproduced #864 white literal repeat description and #868 synthetic width ambiguity and #876 cross-body table transfer and #880 High Res vertical comparison and #886 fixed-support side-peak control and #892 suffix profile comparison and #896 cross-preview specificity and #900 direct BYTE tag inventory and #903 literal MakerNote values and #907 outer preview declaration audit and #912 MakerNote preview length correspondence and #916 MakerNote JPEG locator and #920 independently reproduced metadata-first JPEG locator and #924 locator cohort and #928 external boundary audit and #938 leading OM SYSTEM preview locator and #946 combined preview cohort and #933 V0 geometry inventory and #944 V0 MakerNote geometry and independently reproduced #949 literal prefix correlations and #951 flat selected-boundary limits and #958 literal group-border fields and #964 legacy top blocks with #977 identity correction and #982 legacy base tests and #984 exterior declaration audit and #961 dark/calm field statistics and exact white constant class and #972 q-stratum accounting and #1011 partner permutation and #1015 predictor-range controls and #1019 H-bridge comparisons and #976 motif-interior comparisons and #988 white all-edge outcomes and #990 escape-support limits and independently reproduced #1007 E-M5 escape comparison and #1023 motif lattices and #1039 candidate byte phases and #1035 alternate phase limits and #1031 fixed phase limits and #1027 fixed edge budgets and #974 stride-head sensitivity and #980 OM-1 Mark II shifts specify no codec or physical rows)")
+        r.update(variant="compressed", status="not yet specified (framing and value assembly remain open; unassigned #338/#561 dark offsets, independently reproduced #734 fixed-period control and #757 local suffix balance and #765 conditional ordering and #777 free-anchor constraints and #781 matched boundaries and #788 origin sensitivity and #792 common phase and independently reproduced #799 whole-strip contracts and #803 table shifts and #807 A15 candidate and independently reproduced #829 declared-strip audit and #840 horizontal shifts and #844 synthetic width controls and #848 nominal 2W gains and #852 two-suffix phrase phases and #856 bridge scale ratios and #860 common-end coalescence and independently reproduced #864 white literal repeat description and #868 synthetic width ambiguity and #876 cross-body table transfer and #880 High Res vertical comparison and #886 fixed-support side-peak control and #892 suffix profile comparison and #896 cross-preview specificity and #900 direct BYTE tag inventory and #903 literal MakerNote values and #907 outer preview declaration audit and #912 MakerNote preview length correspondence and #916 MakerNote JPEG locator and #920 independently reproduced metadata-first JPEG locator and #924 locator cohort and #928 external boundary audit and #938 leading OM SYSTEM preview locator and #946 combined preview cohort and #933 V0 geometry inventory and #944 V0 MakerNote geometry and independently reproduced #949 literal prefix correlations with controlled bit-depth captures and #1065 controlled literal field variation and #1060 conditional fixed-k6 minimum-bit-budget exclusion and #951 flat selected-boundary limits and #958 literal group-border fields and #964 legacy top blocks with #977 identity correction and #982 legacy base tests and #984 exterior declaration audit and #961 dark/calm field statistics and exact white constant class and #972 q-stratum accounting and #1011 partner permutation and #1015 predictor-range controls and #1019 H-bridge comparisons and #976 motif-interior comparisons and #988 white all-edge outcomes and #990 escape-support limits and independently reproduced #1007 E-M5 escape comparison and #1023 motif lattices and #1063 wider literal motif alignment and independently reproduced #1051 motif-block tables (Partial; same-column phase identity excluded) and #1039 candidate byte phases and #1035 alternate phase limits and #1031 fixed phase limits and independently reproduced #1027 fixed edge budgets and #974 stride-head sensitivity and #980 OM-1 Mark II shifts specify no codec or physical rows)")
         r["notes"].append("compressed payload (%s bits per pixel); no decoder or padding rule is specified yet; suffix associations do not specify values, see specs/V1.md S1.1-S1.2, S1.7-S1.24, S2.3, G2, specs/V2.md S1.1-S1.2 and ROADMAP.md" % sig["bpp"])
         return r
     packing = sc
