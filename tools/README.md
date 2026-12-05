@@ -1,5 +1,13 @@
 # tools
 
+**`fixed_motif_edge_transfer.py`** applies #1027's unchanged fixed-lattice
+analysis to explicitly declared windows and hash-gated public inputs. Phase
+is supplied in advance; no fitting or missing-anchor bridging is performed.
+No available edge means no grammar comparison. Wider/new-file checks do not
+establish physical rows or distinguish escapes in minimum-length interiors.
+
+    python -I -B tools/fixed_motif_edge_transfer.py --first 400 --count 800 --sample PUBLIC_NAME SHA256 PHASE FILE
+
 **`literal_repeat_heldout.py`** extends independent #864 reproduction with the
 same frozen white-derived template on public PA200011 and two 128-KiB white
 windows starting at 1/2 MiB. The comparator is never fitted; original literal
