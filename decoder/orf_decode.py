@@ -52,6 +52,8 @@ F_TOY = "2026-10-26--radialmonster--packed16-toy-envelope-reproduction"
 F_TOY_SCALE = "2026-11-20--radialmonster--packed16-window-envelope-sensitivity"
 F_FIXED = "2026-10-19--radialmonster--fixed-size-payloads-exact-else-compressed"
 F_ROWLAYOUT = "2026-10-21--radialmonster--two-field-row-layout-reproduction"
+# Whole-width continuity on the same six IIRS files, Partial #77.
+F_ROWLAYOUT_FULL_WIDTH = "2026-12-11--radialmonster--full-width-two-field-continuity"
 F_ENDPOINT = "2026-10-21--radialmonster--token-end-and-final-run"
 F_NULL_BPP = "2026-10-21--radialmonster--null-distance-tracks-bpp-within-body"
 F_NULL_BPP_2 = "2026-10-21--radialmonster--remaining-om1-family-null-distance"
@@ -814,7 +816,7 @@ def decode_file(path, order=None, layout=None):
     else:
         r["notes"].append("pixel order inside a two-pixel unit is undecided by the evidence")
     if layout == "two-field":
-        r["notes"].append("rows are stored as two fields (even image rows, then odd rows); cohort evidence verified (%s, partial); general layout selection remains UNVERIFIED" % F_ROWLAYOUT)
+        r["notes"].append("rows are stored as two fields (even image rows, then odd rows); cohort evidence verified (%s and %s, partial); general layout selection remains UNVERIFIED" % (F_ROWLAYOUT, F_ROWLAYOUT_FULL_WIDTH))
     if packing == "packed-16":
         r["notes"].append("values are the stored 16-bit words (not shifted); out_of_range counts words with a low-4-bit set")
     return r
