@@ -1,5 +1,15 @@
 # tools
 
+**`motif_tail_boundary_probe.py`** compares literal and capped k=4/5 words
+in the tail after the fixed #1051 W*H candidate-word walk. The two endpoints
+are the declared strip end and the start of its maximal terminal-one run.
+An empty or unchanged shortened interval is unscored. Hash-gated public
+inputs and aggregate diagnostics only. Exact endpoints do not establish
+padding, physical framing, or an identified tail grammar.
+
+    python -I -B tools/motif_tail_boundary_probe.py --sample PUBLIC_NAME SHA256 FILE
+    python -I -B tools/test_motif_tail_boundary_probe.py
+
 **`bit_depth_grammar_probe.py`** compares the fixed (suffix width, raw escape
 width) pairs (5,12), (5,14), (6,12), (6,14) after the literal initial zeros
 and one. It counts complete words in a declared payload prefix, checks the
