@@ -724,11 +724,16 @@ def decode_file(path, order=None, layout=None):
         # physical registration remains open (V1 S1.11/G3).
         # 2026-11-20--radialmonster--synthetic-suffix-width-closure-ambiguity (#844):
         # synthetic count and endpoint ties leave camera polarity and width open (V1 G8/G9).
+        # Independently reproduced by @mszyndel in
+        # 2026-12-10--radialmonster--synthetic-width-independent-reproduction:
+        # all original endpoints, q counts and tails match; longer repeats
+        # and two new byte strings extend the same synthetic examples.
+        # Camera framing and the historical row measure remain open.
         r.update(variant="compressed", status=(
             'not yet specified (framing and value assembly remain open; unassigned #338/#561 dark offsets, independently reproduced #734 fixed-period control and #757 local suffix balance and #765 conditional ordering and #777 free-anchor constraints and #781 matched boundaries and #788 origin sensitivity and #792 common phase and independently reproduced #799 whole-strip contracts and #803 table shifts and '
             '#807 A15 candidate and #1079 previous-coded-value contract'
             ' and independently reproduced #829 declared-strip audit and #840 horizontal shifts and '
-            '#844 synthetic width controls'
+            'independently reproduced #844 synthetic width controls'
             ' and #848 nominal 2W gains and #852 two-suffix phrase phases and #856 bridge scale ratios and #860 common-end coalescence and independently reproduced #864 white literal repeat description and '
             '#868 synthetic width ambiguity'
             ' and #876 cross-body table transfer and #880 High Res vertical comparison and #886 fixed-support side-peak control and #892 suffix profile comparison and #896 cross-preview specificity and #900 direct BYTE tag inventory and #903 literal MakerNote values and #907 outer preview declaration audit and #912 MakerNote preview length correspondence and #916 MakerNote JPEG locator and #920 independently reproduced metadata-first JPEG locator and #924 locator cohort and #928 external boundary audit and #938 leading OM SYSTEM preview locator and #946 combined preview cohort and #933 V0 geometry inventory and #944 V0 MakerNote geometry and independently reproduced #949 literal prefix correlations with controlled bit-depth captures and #1065 controlled literal field variation and #1060 conditional fixed-k6 minimum-bit-budget exclusion and #951 flat selected-boundary limits and #958 literal group-border fields and #964 legacy top blocks with #977 identity correction and #982 legacy base tests and #984 exterior declaration audit and #961 dark/calm field statistics and exact white constant class and #972 q-stratum accounting and #1011 partner permutation and #1015 predictor-range controls and #1019 H-bridge comparisons and '
