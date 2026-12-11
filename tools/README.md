@@ -1,5 +1,17 @@
 # tools
 
+**`bit_depth_grammar_probe.py`** compares the fixed (suffix width, raw escape
+width) pairs (5,12), (5,14), (6,12), (6,14) after the literal initial zeros
+and one. It counts complete words in a declared payload prefix, checks the
+strict escape-value floor separately, and reports whole-payload minimum bit
+budgets for an assumed one word per stored site. Optional active dimensions
+are supplied explicitly from an independent report. This controlled #949/#951
+comparison does not fit parameters or establish a codec or pixel mapping.
+Inputs must be verified public CC0 files matched by complete SHA-256.
+
+    python -I -B tools/bit_depth_grammar_probe.py --prefix-bytes 1048576 --active 10368 7776 --sample PUBLIC_NAME SHA256 FILE
+    python -I -B tools/test_bit_depth_grammar_probe.py
+
 **`literal_repeat_heldout.py`** extends independent #864 reproduction with the
 same frozen white-derived template on public PA200011 and two 128-KiB white
 windows starting at 1/2 MiB. The comparator is never fitted; original literal
