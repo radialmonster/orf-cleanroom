@@ -1,12 +1,16 @@
 # tools
 
-**`fixed_motif_edge_transfer.py`** applies #1027's unchanged fixed-lattice
-analysis to explicitly declared windows and hash-gated public inputs. Phase
-is supplied in advance; no fitting or missing-anchor bridging is performed.
-No available edge means no grammar comparison. Wider/new-file checks do not
-establish physical rows or distinguish escapes in minimum-length interiors.
+**`bit_depth_grammar_probe.py`** compares the fixed (suffix width, raw escape
+width) pairs (5,12), (5,14), (6,12), (6,14) after the literal initial zeros
+and one. It counts complete words in a declared payload prefix, checks the
+strict escape-value floor separately, and reports whole-payload minimum bit
+budgets for an assumed one word per stored site. Optional active dimensions
+are supplied explicitly from an independent report. This controlled #949/#951
+comparison does not fit parameters or establish a codec or pixel mapping.
+Inputs must be verified public CC0 files matched by complete SHA-256.
 
-    python -I -B tools/fixed_motif_edge_transfer.py --first 400 --count 800 --sample PUBLIC_NAME SHA256 PHASE FILE
+    python -I -B tools/bit_depth_grammar_probe.py --prefix-bytes 1048576 --active 10368 7776 --sample PUBLIC_NAME SHA256 FILE
+    python -I -B tools/test_bit_depth_grammar_probe.py
 
 **`literal_repeat_heldout.py`** extends independent #864 reproduction with the
 same frozen white-derived template on public PA200011 and two 128-KiB white
@@ -2168,6 +2172,14 @@ physical rows or a predictor. Freeze the file list before measurement.
     python -I -B tools/value_field_q_accounting.py --window original --sample 200 PUBLIC_NAME SHA256 FILE --sample 800 PUBLIC_NAME SHA256 FILE
     python -I -B tools/test_value_field_q_accounting.py
 
+**`fixed_motif_edge_transfer.py`** applies #1027's unchanged fixed-lattice
+analysis to explicitly declared windows and hash-gated public inputs. Phase
+is supplied in advance; no fitting or missing-anchor bridging is performed.
+No available edge means no grammar comparison. Wider/new-file checks do not
+establish physical rows or distinguish escapes in minimum-length interiors.
+
+    python -I -B tools/fixed_motif_edge_transfer.py --first 400 --count 800 --sample PUBLIC_NAME SHA256 PHASE FILE
+
 **`motif_interior_probe.py`** selects all complete six-field `100xxxxx` motifs
 in the fixed first 400 assumed pitches and retains only mutually unique edges.
 For their interiors it compares literal and capped k=4/5 candidate parses,
@@ -2400,3 +2412,21 @@ motif column, motif bit.
 
     python -I -B tools/motif_block_walk.py [--max-col N] [--min-run N] [--per-block] FILE [FILE ...]
     python -I -B tools/test_motif_block_walk.py
+
+**`high_res_bit_depth_audit.py`** compares labelled 12/14-bit High Res ORFs
+and their ORI companions for the controlled-capture question in #949. It
+cross-checks supported MakerNote fields with two original readers, compares
+the entire declared payload with a second TIFF extraction, and reports
+payload sizes, literal leading zeros, stored/active dimensions and exposure
+metadata. Input labels are printed; paths, hashes, times, serials and GPS are
+not. A pair's context equality covers the reported fields only; focus,
+lighting, motion and processing still require capture records. ORI companions
+are separate captures, not identical sensor-array ground truth. These checks
+do not establish a codec, physical sample boundary or universal tag semantics.
+File release/CC0 permission and variant classification remain separate.
+`--records` checks each full input SHA-256 against retained, caller-verified
+public CC0 provenance before measurement; matching is by hash, not local name.
+
+    python -I -B tools/high_res_bit_depth_audit.py --pair pair1 LOW_ORF HIGH_ORF LOW_ORI HIGH_ORI
+    python -I -B tools/high_res_bit_depth_audit.py --records PROVENANCE_JSON --pair pair1 LOW_ORF HIGH_ORF LOW_ORI HIGH_ORI
+    python -I -B tools/test_high_res_bit_depth_audit.py
