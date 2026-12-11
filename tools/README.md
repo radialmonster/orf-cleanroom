@@ -1,14 +1,16 @@
 # tools
 
-**`motif_wide_alignment.py`** extends #1051's search to every candidate word
-column and every bit position. It separates early aligned, later aligned and
-off-word literal motif starts, before/after an explicitly supplied block cut.
-The fixed 64-KiB byte-shuffle control preserves startup and local byte counts.
-Region denominators use complete candidate blocks only; neither literal
-matches nor a single descriptive control establish framing or a codec.
+**`bit_depth_grammar_probe.py`** compares the fixed (suffix width, raw escape
+width) pairs (5,12), (5,14), (6,12), (6,14) after the literal initial zeros
+and one. It counts complete words in a declared payload prefix, checks the
+strict escape-value floor separately, and reports whole-payload minimum bit
+budgets for an assumed one word per stored site. Optional active dimensions
+are supplied explicitly from an independent report. This controlled #949/#951
+comparison does not fit parameters or establish a codec or pixel mapping.
+Inputs must be verified public CC0 files matched by complete SHA-256.
 
-    python -I -B tools/motif_wide_alignment.py --sample PUBLIC_NAME SHA256 CUT FILE
-    python -I -B tools/test_motif_wide_alignment.py
+    python -I -B tools/bit_depth_grammar_probe.py --prefix-bytes 1048576 --active 10368 7776 --sample PUBLIC_NAME SHA256 FILE
+    python -I -B tools/test_bit_depth_grammar_probe.py
 
 **`literal_repeat_heldout.py`** extends independent #864 reproduction with the
 same frozen white-derived template on public PA200011 and two 128-KiB white
@@ -2379,6 +2381,18 @@ decode.
     python -I -B tools/row_frame_probe.py [--rows N] FILE [FILE ...]
     python -I -B tools/test_row_frame_probe.py
 
+### Wide motif alignment
+
+**`motif_wide_alignment.py`** extends #1051's search to every candidate word
+column and every bit position. It separates early aligned, later aligned and
+off-word literal motif starts, before/after an explicitly supplied block cut.
+The fixed 64-KiB byte-shuffle control preserves startup and local byte counts.
+Region denominators use complete candidate blocks only; neither literal
+matches nor a single descriptive control establish framing or a codec.
+
+    python -I -B tools/motif_wide_alignment.py --sample PUBLIC_NAME SHA256 CUT FILE
+    python -I -B tools/test_motif_wide_alignment.py
+
 ### Motif block walk
 
 **`motif_block_walk.py`** parses W*H candidate words of the #951 grammar from
@@ -2402,3 +2416,21 @@ motif column, motif bit.
 
     python -I -B tools/motif_block_walk.py [--max-col N] [--min-run N] [--per-block] FILE [FILE ...]
     python -I -B tools/test_motif_block_walk.py
+
+**`high_res_bit_depth_audit.py`** compares labelled 12/14-bit High Res ORFs
+and their ORI companions for the controlled-capture question in #949. It
+cross-checks supported MakerNote fields with two original readers, compares
+the entire declared payload with a second TIFF extraction, and reports
+payload sizes, literal leading zeros, stored/active dimensions and exposure
+metadata. Input labels are printed; paths, hashes, times, serials and GPS are
+not. A pair's context equality covers the reported fields only; focus,
+lighting, motion and processing still require capture records. ORI companions
+are separate captures, not identical sensor-array ground truth. These checks
+do not establish a codec, physical sample boundary or universal tag semantics.
+File release/CC0 permission and variant classification remain separate.
+`--records` checks each full input SHA-256 against retained, caller-verified
+public CC0 provenance before measurement; matching is by hash, not local name.
+
+    python -I -B tools/high_res_bit_depth_audit.py --pair pair1 LOW_ORF HIGH_ORF LOW_ORI HIGH_ORI
+    python -I -B tools/high_res_bit_depth_audit.py --records PROVENANCE_JSON --pair pair1 LOW_ORF HIGH_ORF LOW_ORI HIGH_ORI
+    python -I -B tools/test_high_res_bit_depth_audit.py
