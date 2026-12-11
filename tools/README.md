@@ -2381,6 +2381,18 @@ decode.
     python -I -B tools/row_frame_probe.py [--rows N] FILE [FILE ...]
     python -I -B tools/test_row_frame_probe.py
 
+### Wide motif alignment
+
+**`motif_wide_alignment.py`** extends #1051's search to every candidate word
+column and every bit position. It separates early aligned, later aligned and
+off-word literal motif starts, before/after an explicitly supplied block cut.
+The fixed 64-KiB byte-shuffle control preserves startup and local byte counts.
+Region denominators use complete candidate blocks only; neither literal
+matches nor a single descriptive control establish framing or a codec.
+
+    python -I -B tools/motif_wide_alignment.py --sample PUBLIC_NAME SHA256 CUT FILE
+    python -I -B tools/test_motif_wide_alignment.py
+
 ### Motif block walk
 
 **`motif_block_walk.py`** parses W*H candidate words of the #951 grammar from
