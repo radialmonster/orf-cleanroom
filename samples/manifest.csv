@@ -577,3 +577,5 @@ public-cc0,,PB040039.ORF,48775195def2ce068e5446ef7304a889c696eb51b7de49104848e9e
 public-cc0,,PB040041.ORF,49fe546414c5d7f940a8d9f5a0f59d4d2cb931981c79efaa014d6acb49e2d28f,CC0,OM Digital Solutions,OM-3,normal,5220,3912,6.101,variable,1,,,,unassigned,@radialmonster tools/orf_signature.py 9f748fd
 public-cc0,,PB040042.ORF,3e882c41da14e270e8ae3520d0912918eade461b350e40fa77909e50e8ecb993,CC0,OM Digital Solutions,OM-3,hires,8180,6132,6.001,variable,1,,,,unassigned,@radialmonster tools/orf_signature.py 9f748fd
 public-cc0,,PB040043.ORF,d9ce9fa84d04f9771b6bccd3f6e593184f7705d44db1d4fb88d1b4f9f039d5ea,CC0,OM Digital Solutions,OM-3,hires,8180,6132,6.014,variable,1,,,,unassigned,@radialmonster tools/orf_signature.py 9f748fd
+public-cc0,,PB040042.ORI,739aba0cd4722517f7e08a3e00ab558b6ac8d06127960831ed03ae82af10106a,CC0,OM Digital Solutions,OM-3,normal,5220,3912,6.112,variable,1,,,,unassigned,@radialmonster tools/orf_signature.py 9f748fd
+public-cc0,,PB040043.ORI,479e26df0901c13ee02543182db337015a2d7037f92aa0aa881f9477935fc24f,CC0,OM Digital Solutions,OM-3,normal,5220,3912,6.330,variable,1,,,,unassigned,@radialmonster tools/orf_signature.py 9f748fd
