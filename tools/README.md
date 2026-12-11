@@ -2172,6 +2172,14 @@ physical rows or a predictor. Freeze the file list before measurement.
     python -I -B tools/value_field_q_accounting.py --window original --sample 200 PUBLIC_NAME SHA256 FILE --sample 800 PUBLIC_NAME SHA256 FILE
     python -I -B tools/test_value_field_q_accounting.py
 
+**`fixed_motif_edge_transfer.py`** applies #1027's unchanged fixed-lattice
+analysis to explicitly declared windows and hash-gated public inputs. Phase
+is supplied in advance; no fitting or missing-anchor bridging is performed.
+No available edge means no grammar comparison. Wider/new-file checks do not
+establish physical rows or distinguish escapes in minimum-length interiors.
+
+    python -I -B tools/fixed_motif_edge_transfer.py --first 400 --count 800 --sample PUBLIC_NAME SHA256 PHASE FILE
+
 **`motif_interior_probe.py`** selects all complete six-field `100xxxxx` motifs
 in the fixed first 400 assumed pitches and retains only mutually unique edges.
 For their interiors it compares literal and capped k=4/5 candidate parses,
