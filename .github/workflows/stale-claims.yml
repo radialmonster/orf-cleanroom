@@ -1,13 +1,12 @@
 name: stale-claims
-# Frees a lead whose assignee has been quiet for 14 days, so claims do not
-# block the work. It uses the issue's updated_at (any comment or linked PR activity
-# moves it). No code is checked out.
+# Release inactive assignees without closing the lead.
 on:
   schedule:
     - cron: "17 5 * * *"
   workflow_dispatch:
 permissions:
   issues: write
+  pull-requests: read
 jobs:
   free:
     runs-on: ubuntu-latest
@@ -18,21 +17,70 @@ jobs:
       - name: Unassign stale claims
         run: |
           python3 - <<'PY'
-          import datetime, json, os, subprocess
+          import datetime, json, os, re, subprocess
 
-          DAYS = 14
+          DAYS = 3
+          STATUS = re.compile(r"^[ \t]*(?:#+[ \t]+)?(?:\*\*)?status\b", re.I | re.M)
 
 
-          def stale(issues, now):
-              """Issues with an assignee and no activity for DAYS days."""
-              out = []
-              for i in issues:
-                  if not i.get("assignees"):
+          def timestamp(value):
+              return datetime.datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
+          def login(user):
+              return (user or {}).get("login", "").lower()
+
+
+          def pages(path):
+              output = gh("api", path + "?per_page=100", "--paginate", "--slurp")
+              return [item for page in json.loads(output) for item in page]
+
+
+          def stale_assignees(issue, timeline, cutoff, repo, commits):
+              if issue["state"] != "open" or not any(l["name"] == "lead" for l in issue["labels"]):
+                  return []
+              people = {login(a): a["login"] for a in issue["assignees"]}
+              fresh, known = set(), set()
+              for e in timeline:
+                  if e["event"] == "assigned":
+                      who = login(e.get("assignee"))
+                      known.add(who)
+                      if timestamp(e["created_at"]) >= cutoff:
+                          fresh.add(who)
+                  elif e["event"] == "commented" and STATUS.search(e.get("body") or ""):
+                      if timestamp(e["created_at"]) >= cutoff:
+                          fresh.add(login(e.get("user")))
+
+              outdated = (set(people) & known) - fresh
+              checked = set()
+              for e in timeline:
+                  if not outdated:
+                      break
+                  if e["event"] != "cross-referenced":
                       continue
-                  t = datetime.datetime.strptime(i["updatedAt"], "%Y-%m-%dT%H:%M:%SZ")
-                  if now - t > datetime.timedelta(days=DAYS):
-                      out.append(i)
-              return out
+                  pr = (e.get("source") or {}).get("issue") or {}
+                  who = login(pr.get("user"))
+                  if (who not in outdated or not pr.get("pull_request")
+                          or login(e.get("actor")) != who
+                          or ((pr.get("repository") or {}).get("full_name", "").lower()
+                              != repo.lower())):
+                      continue
+                  if timestamp(e["created_at"]) >= cutoff:
+                      outdated.discard(who)
+                      continue
+                  number = pr["number"]
+                  if (number in checked or pr["state"] != "open"
+                          or timestamp(pr["updated_at"]) < cutoff):
+                      continue
+                  checked.add(number)
+                  for c in commits(number):
+                      at = (c["commit"].get("committer") or {}).get("date")
+                      if login(c.get("committer")) == who and at and timestamp(at) >= cutoff:
+                          outdated.discard(who)
+                          break
+
+              # Missing assignment history does not prove a claim is stale.
+              return [name for who, name in people.items() if who in outdated]
 
 
           def gh(*args):
@@ -42,23 +90,35 @@ jobs:
 
           def main():
               repo = os.environ["REPO"]
-              seen = {}
-              for label in ("lead",):
-                  data = json.loads(gh("issue", "list", "--repo", repo, "--label", label, "--state", "open",
-                                       "--limit", "500", "--json", "number,assignees,updatedAt,labels"))
-                  for i in data:
-                      seen[i["number"]] = i
-              now = datetime.datetime.utcnow()
-              for i in stale(list(seen.values()), now):
-                  num = str(i["number"])
-                  names = [a["login"] for a in i["assignees"]]
-                  cmd = ["issue", "edit", num, "--repo", repo, "--remove-assignee", ",".join(names)]
-                  if any(l["name"] == "claimed" for l in i["labels"]):
-                      cmd += ["--remove-label", "claimed"]
-                  gh(*cmd)
+              cutoff = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=DAYS)
+              issues = json.loads(gh("issue", "list", "--repo", repo, "--label", "lead",
+                                    "--state", "open", "--limit", "500", "--json",
+                                    "number,assignees"))
+              for issue in issues:
+                  if not issue["assignees"]:
+                      continue
+                  num = str(issue["number"])
+                  path = f"repos/{repo}/issues/{num}"
+
+                  def current_stale():
+                      current = json.loads(gh("api", path))
+                      return stale_assignees(current, pages(path + "/timeline"), cutoff, repo,
+                                             lambda n: pages(f"repos/{repo}/pulls/{n}/commits"))
+
+                  if not current_stale():
+                      continue
+                  # Recheck before mutating in case the claim was just renewed or reassigned.
+                  names = current_stale()
+                  if not names:
+                      continue
+                  gh("issue", "edit", num, "--repo", repo, "--remove-assignee", ",".join(names))
+                  remaining = json.loads(gh("api", path))
+                  if not remaining["assignees"] and any(l["name"] == "claimed" for l in remaining["labels"]):
+                      gh("issue", "edit", num, "--repo", repo, "--remove-label", "claimed")
                   gh("issue", "comment", num, "--repo", repo, "--body",
-                     "This lead had no activity for %d days, so it is free again (%s unassigned). "
-                     "Anyone can take it by commenting \"Taking this\"." % (DAYS, ", ".join("@" + n for n in names)))
+                     "No qualifying progress for %d days. Released: %s. "
+                     "If unassigned, anyone can take this lead by commenting \"Taking this\"."
+                     % (DAYS, ", ".join("@" + n for n in names)))
 
 
           if __name__ == "__main__":
