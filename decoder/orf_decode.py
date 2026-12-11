@@ -448,6 +448,11 @@ def decode_file(path, order=None, layout=None):
         # 2026-11-17--radialmonster--fixed-a15-capped-prefix-contract (#807):
         # the fixed A15 candidate hits an invalid escape before N on three strips.
         # Startup, control placement and termination remain open (V1 G11).
+        # 2026-12-10--mszyndel--previous-value-contract-rejection (#1079):
+        # a frozen previous-coded-value adaptive-k interpretation stops
+        # before N on six public OM-3 strips. This rejects its full contract,
+        # not a particular clause or adaptive coding generally. Exact source
+        # method and independent boundary/state evidence remain open (V1 G11).
         # 2026-10-29--radialmonster--literal-long-zero-runs: literal run
         # counts and byte-shuffle controls do not identify marker syntax.
         # 2026-11-17--radialmonster--matched-boundary-coalescence:
@@ -721,7 +726,7 @@ def decode_file(path, order=None, layout=None):
         # synthetic count and endpoint ties leave camera polarity and width open (V1 G8/G9).
         r.update(variant="compressed", status=(
             'not yet specified (framing and value assembly remain open; unassigned #338/#561 dark offsets, independently reproduced #734 fixed-period control and #757 local suffix balance and #765 conditional ordering and #777 free-anchor constraints and #781 matched boundaries and #788 origin sensitivity and #792 common phase and independently reproduced #799 whole-strip contracts and #803 table shifts and '
-            '#807 A15 candidate'
+            '#807 A15 candidate and #1079 previous-coded-value contract'
             ' and independently reproduced #829 declared-strip audit and #840 horizontal shifts and '
             '#844 synthetic width controls'
             ' and #848 nominal 2W gains and #852 two-suffix phrase phases and #856 bridge scale ratios and #860 common-end coalescence and independently reproduced #864 white literal repeat description and '
