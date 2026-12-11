@@ -672,6 +672,11 @@ def decode_file(path, order=None, layout=None):
         # charged six-bit repeat description covers a white strip (V1 S1.8).
         # 2026-11-20--radialmonster--six-bit-repeat-width-ambiguity:
         # both literal widths fit the ideal repeat at different phases.
+        # Independently reproduced by @mszyndel in
+        # 2026-12-09--radialmonster--six-bit-width-independent-reproduction:
+        # a separate literal parser matches all 2880 original trajectories;
+        # exhaustive length-eight templates extend synthetic cycle counts.
+        # Shared grammar assumptions establish no camera syntax (V1 S1.8).
         # 2026-10-27--mtakemoto--controlled-flat-family-counts (Partial for
         # #339): candidate counts reproduce on three public controlled files;
         # the separate 7797 extension is busy, not a flat or a codec result.
@@ -735,7 +740,7 @@ def decode_file(path, order=None, layout=None):
             ' and independently reproduced #829 declared-strip audit and #840 horizontal shifts and '
             'independently reproduced #844 synthetic width controls'
             ' and #848 nominal 2W gains and #852 two-suffix phrase phases and #856 bridge scale ratios and #860 common-end coalescence and independently reproduced #864 white literal repeat description and '
-            '#868 synthetic width ambiguity'
+            'independently reproduced #868 synthetic width ambiguity'
             ' and #876 cross-body table transfer and #880 High Res vertical comparison and #886 fixed-support side-peak control and #892 suffix profile comparison and #896 cross-preview specificity and #900 direct BYTE tag inventory and #903 literal MakerNote values and #907 outer preview declaration audit and #912 MakerNote preview length correspondence and #916 MakerNote JPEG locator and #920 independently reproduced metadata-first JPEG locator and #924 locator cohort and #928 external boundary audit and #938 leading OM SYSTEM preview locator and #946 combined preview cohort and #933 V0 geometry inventory and #944 V0 MakerNote geometry and independently reproduced #949 literal prefix correlations with controlled bit-depth captures and #1065 controlled literal field variation and #1060 conditional fixed-k6 minimum-bit-budget exclusion and #951 flat selected-boundary limits and #958 literal group-border fields and #964 legacy top blocks with #977 identity correction and #982 legacy base tests and #984 exterior declaration audit and #961 dark/calm field statistics and exact white constant class and #972 q-stratum accounting and #1011 partner permutation and #1015 predictor-range controls and #1019 H-bridge comparisons and '
             'independently reproduced #976 motif-interior comparisons'
             ' and #988 white all-edge outcomes and #990 escape-support limits and independently reproduced #1007 E-M5 escape comparison and #1023 motif lattices and #1063 wider literal motif alignment and independently reproduced #1051 motif-block tables (Partial; same-column phase identity excluded) and #1039 candidate byte phases and #1035 alternate phase limits and #1031 fixed phase limits and independently reproduced #1027 fixed edge budgets and #974 stride-head sensitivity and #980 OM-1 Mark II shifts specify no codec or physical rows)'
