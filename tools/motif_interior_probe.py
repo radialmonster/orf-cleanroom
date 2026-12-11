@@ -2,6 +2,8 @@
 
 Motifs are selected from bits alone. Candidate words and intervals do not
 establish physical rows, token values, a codec, or calibrated significance.
+--start-block shifts the 400-pitch scan by a declared number of nominal
+6W+12-bit blocks for the adjacent-window verification of #976.
 """
 import argparse
 import bisect
@@ -100,17 +102,18 @@ def interior(payload, start, end, k, capped, escape_starts=None):
     return {'endpoint': True, 'reason': 'exact_end', 'words': words, 'escapes': escapes}
 
 
-def measure(payload, width):
+def measure(payload, width, start_block=0):
     if width < 7:
         raise ValueError('unsupported_width')
     pitch = 6*width + 12
     tolerance = max(64, pitch//100)
     if pitch - tolerance < 48:
         raise ValueError('overlapping_motif_range')
-    end = min(len(payload)*8, 40 + 400*pitch)
-    if end < 40:
+    start = 40 + start_block*pitch
+    end = min(len(payload)*8, start + 400*pitch)
+    if start < 40 or end < start:
         raise ValueError('short_payload')
-    positions = motif_positions(payload, 40, end)
+    positions = motif_positions(payload, start, end)
     eligible = sum(bisect.bisect_right(positions, p+pitch+tolerance) -
                    bisect.bisect_left(positions, p+pitch-tolerance) for p in positions)
     edges = unique_edges(positions, pitch, tolerance)
@@ -134,7 +137,7 @@ def measure(payload, width):
             cell['completed_words'] += result['words']
             cell['completed_escapes'] += result['escapes']
         joint[mask] += 1
-    return {'status': 'ok' if edges else 'sparse_no_edges', 'window_start': 40,
+    return {'status': 'ok' if edges else 'sparse_no_edges', 'window_start': start,
             'window_end': end, 'pitch': pitch, 'tolerance': tolerance,
             'motifs': len(positions), 'eligible_directed_edges': eligible,
             'mutual_unique_edges': len(edges),
@@ -150,6 +153,8 @@ class SafeParser(argparse.ArgumentParser):
 def main():
     parser = SafeParser(description=__doc__)
     parser.add_argument('--cohort', choices=tuple(COHORTS), default='discovery')
+    parser.add_argument('--start-block', type=int, default=0,
+                        help='nominal pitch blocks to skip before the 400-block scan (default: 0)')
     parser.add_argument('--sample', action='append', nargs=2, required=True, metavar=('NAME', 'PATH'))
     args = parser.parse_args()
     if any(name not in COHORTS[args.cohort] for name, _ in args.sample) or len({s[0] for s in args.sample}) != len(args.sample):
@@ -164,7 +169,7 @@ def main():
                 raise ValueError('size_or_hash')
             geometry, payload = independent_strips(data)
             row.update(status='ok', width=geometry['width'], height=geometry['height'],
-                       payload_bytes=len(payload), result=measure(payload, geometry['width']))
+                       payload_bytes=len(payload), result=measure(payload, geometry['width'], args.start_block))
         except (OSError, ValueError, IndexError, KeyError, TypeError) as exc:
             row.update(status='unknown', reason=type(exc).__name__)
         rows.append(row)
