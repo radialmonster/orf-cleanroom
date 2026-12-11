@@ -57,6 +57,19 @@ For `public-cc0`, leave `pixls_id` empty and put the owner's public filename in 
 
 **Columns you haven't measured stay blank** (except `variant`, which is then `unassigned`). Don't guess them. 
 
+Controlled OM-1 Mark II High Res inputs from [Zenodo record 24859879](https://zenodo.org/records/24859879)
+are retained in `om1ii-high-res-bit-depth-24859879-provenance.json`: six ORFs
+with alternating 12/14-bit menu selection and their six ORI companions.
+The record declares CC0, tripod High Res, fixed settings/focus/light, remote
+release and 80M Fine JPEG. On 2026-12-05 all eighteen published source sizes
+and MD5 checksums matched the originals; the JSON retains full raw SHA-256
+identities and individual public source URLs. The JPGs are not manifest rows
+or repository images. `high_res_setting_bits` describes the acquisition's
+High Res selection; every ORI has first(0x0611)=12. Their manifest `normal`
+label is the existing width-derived proxy, not a claim of standalone normal
+acquisition. All twelve variable-size payloads remain `unassigned`. Measurement:
+`2026-12-05--Hrt-Htk--controlled-highres-bit-depth-prefix` (Partial #949).
+
 **Rows are append-only.** Existing rows are never edited or removed; CI requires the old file to be an exact prefix of the new one. To fill bitstream columns for a file already listed, add a new row for the same `sha256` with your handle and script in `measured_by`. A file may have several rows, and a second row from a different person is welcome as an independent measurement. To see CC0 files not yet listed: `python tools/pixls_samples.py list --missing samples/manifest.csv`. No claim or announcement is needed; pick files at random so people spread out. Each new row must have every column; `source` `pixls` needs licence `CC0` and a numeric `pixls_id`, `source` `own` needs licence `not-shared` and an empty `pixls_id`, and `source` `public-cc0` needs licence `CC0`, an empty `pixls_id` and a public name; `measured_by` must start with `@yourhandle `. Eligible PRs appending only `pixls` or `own` rows under your own handle merge automatically; `public-cc0` rows require maintainer review.
 
 **A file that fails to parse is a lead, not a bad file.** The container readers are strict on purpose: `tools/orf_signature.py` (and so `manifest_rows.py`) stops on a file with an IFD offset outside the file, a width or height tag with more than one value, overlapping or out-of-file strips, or missing strip tables, and prints `FILE: reason` with exit status 1. `tools/capture_pair_calibration.py` treats a file whose EXIF pointer (tag 0x8769) is not exactly one LONG as having no capture metadata, without an error. All 104 local CC0 files of 2026-10-27 pass, so a failure on a new file, above all one from a body or firmware not yet in the manifest, more likely means an unusual container than a broken download. Check the hash first (a truncated or corrupt copy is the common case). If the file is intact, don't loosen the check, skip the file or edit around it: record the error reason, body, firmware and file size. For unshared files, use an anonymous input label and omit paths, serial numbers and other owner identifiers. Open a lead with `Variant: container` so the layout gets measured.

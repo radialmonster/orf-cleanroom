@@ -68,6 +68,22 @@ class Tests(unittest.TestCase):
         self.assertEqual(report['eligible_directed_edges'], 1)
         self.assertTrue(all(c['candidate_edges'] == 1 for c in report['grammars'].values()))
 
+    def test_adjacent_window_selects_separate_planted_edges(self):
+        width, pitch = 100, 612
+        bits = list('1' * (40 + 800*pitch))
+        motif = '10000000' * 6
+        for block in (0, 1, 400, 401):
+            start = 40 + block*pitch
+            bits[start:start+48] = motif
+        payload = bits_bytes(''.join(bits))
+        for block in (0, 400):
+            report = p.measure(payload, width, start_block=block)
+            self.assertEqual(report['motifs'], 2)
+            self.assertEqual(report['mutual_unique_edges'], 1)
+            self.assertEqual(report['joint_success_masks'], {'0101': 1})
+            self.assertEqual(report['window_start'], 40 + block*pitch)
+            self.assertEqual(report['window_end'], 40 + (block+400)*pitch)
+
 
 if __name__ == '__main__':
     unittest.main()
