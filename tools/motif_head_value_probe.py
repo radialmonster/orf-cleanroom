@@ -40,15 +40,15 @@ def ordinary_suffixes(bits, start, words):
     return suffixes
 
 
-def paired_suffix_windows(bits, source):
+def paired_suffix_windows(bits, source, window_values=WINDOW_VALUES):
     forced_end = source + 48
     forced = [int(bits[at + 3:at + 8], 2) for at in range(source, forced_end, 8)]
-    forced += ordinary_suffixes(bits, forced_end, 1)
-    ordinary = ordinary_suffixes(bits, source, CONTROL_ORDINAL + WINDOW_VALUES + 1)
+    forced += ordinary_suffixes(bits, forced_end, window_values + 1 - len(forced))
+    ordinary = ordinary_suffixes(bits, source, CONTROL_ORDINAL + window_values + 1)
     control = ordinary[CONTROL_ORDINAL:]
-    windows = {"forced_head": forced, "ordinary_head": ordinary[:WINDOW_VALUES + 1],
+    windows = {"forced_head": forced, "ordinary_head": ordinary[:window_values + 1],
                "later_control": control}
-    if any(len(values) != WINDOW_VALUES + 1 or None in values for values in windows.values()):
+    if any(len(values) != window_values + 1 or None in values for values in windows.values()):
         return None
     return windows
 
@@ -79,16 +79,14 @@ def shifted_partners(windows):
     return controls
 
 
-def measure(payload, width, origin, partner_controls=False):
-    pitch, limit = 6 * width + 12, 8 * len(payload)
+def shared_early_receivers(payload, width, origin, bits):
+    """Return the eligible source count and lazy iterator of matching receiver edges."""
+    pitch = 6 * width + 12
+    limit = 8 * len(payload)
     anchors = motif_positions(payload, origin, limit)
     receivers = set(anchors)
-    bits = "".join(OCTETS[byte] for byte in payload)
+    eligible = [source for source in anchors if source + pitch <= limit]
     pattern = prescribed_counts(width)
-    totals = Counter()
-    histograms = {name: [Counter() for _ in range(WINDOW_VALUES)]
-                  for name in ("forced_head", "ordinary_head", "later_control")}
-    collected = {name: [] for name in histograms}
 
     def tile(pos):
         return (pos - origin) // pitch
@@ -97,21 +95,30 @@ def measure(payload, width, origin, partner_controls=False):
         match = pattern.match(bits, start)
         return match.end(2) if match is not None else -1
 
-    for source in anchors:
-        if source + pitch > limit:
-            continue
-        totals["eligible_sources"] += 1
-        forced_head = source + 48
-        forced = endpoint(forced_head)
-        if not consecutive_hit(source, forced, tile, receivers):
-            continue
-        ordinary_head = ordinary_head_end(bits, source)
-        if ordinary_head is None or endpoint(ordinary_head) != forced:
-            continue
-        if first_equal_end(bits, ordinary_head, forced_head, FOLLOWING_WORD_LIMIT) is None:
-            continue
-        totals["shared_early_receivers"] += 1
+    def shared():
+        for source in eligible:
+            forced_head = source + 48
+            forced = endpoint(forced_head)
+            if not consecutive_hit(source, forced, tile, receivers):
+                continue
+            ordinary_head = ordinary_head_end(bits, source)
+            if ordinary_head is None or endpoint(ordinary_head) != forced:
+                continue
+            if first_equal_end(bits, ordinary_head, forced_head, FOLLOWING_WORD_LIMIT) is not None:
+                yield source, forced
 
+    return len(eligible), shared()
+
+
+def measure(payload, width, origin, partner_controls=False):
+    bits = "".join(OCTETS[byte] for byte in payload)
+    eligible, edges = shared_early_receivers(payload, width, origin, bits)
+    totals = Counter()
+    histograms = {name: [Counter() for _ in range(WINDOW_VALUES)]
+                  for name in ("forced_head", "ordinary_head", "later_control")}
+    collected = {name: [] for name in histograms}
+    for source, _ in edges:
+        totals["shared_early_receivers"] += 1
         windows = paired_suffix_windows(bits, source)
         if windows is None:
             continue
@@ -129,7 +136,7 @@ def measure(payload, width, origin, partner_controls=False):
             combined.update(slot)
         results[label] = {**summarize(combined), "slots": [summarize(slot) for slot in slots]}
     report = {
-        "eligible_sources": totals["eligible_sources"],
+        "eligible_sources": eligible,
         "shared_early_receivers": totals["shared_early_receivers"],
         "complete_paired_windows": totals["complete_paired_windows"],
         "control_ordinal": CONTROL_ORDINAL,
