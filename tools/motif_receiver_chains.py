@@ -5,7 +5,8 @@ next start from a fixed number of words. Score raw motif membership only
 afterward. Adjacent nominal tile hits form a directed graph. Compare direct
 hits, a one-bit allowance on either side, neighboring prescribed counts,
 fixed pitch and a raw-only unique pitch-window control. Optionally compare
-byte-phase-preserving endpoint shifts over a common set of eligible sources.
+byte-phase-preserving endpoint shifts over a common set of eligible sources,
+with an optional comparison against a grid translated by half a tile.
 """
 import argparse
 from bisect import bisect_left, bisect_right
@@ -54,15 +55,12 @@ def consecutive_hit(a, b, tile, positions):
     return b in positions and tile(b) == tile(a) + 1
 
 
-def shifted_endpoint_summary(predictions, tile, positions, limit):
-    """Use the same complete next-tile opportunities for every offset."""
+def score_shifts(predictions, tile, positions):
+    """Every offset is scored on the supplied source cohort."""
     shifts = range(-SHIFT_SPAN, SHIFT_SPAN + 1, SHIFT_STEP)
     hits = {shift: {} for shift in shifts}
     opportunities = 0
     for source, end in predictions:
-        lo, hi = end - SHIFT_SPAN, end + SHIFT_SPAN
-        if tile(lo) != tile(source) + 1 or tile(hi) != tile(lo) or hi + 48 > limit:
-            continue
         opportunities += 1
         for shift in shifts:
             receiver = end + shift
@@ -74,7 +72,51 @@ def shifted_endpoint_summary(predictions, tile, positions, limit):
     }
 
 
-def predict(payload, width, origin, shifted_control=False):
+def fits_next_tile(source, lo, hi, tile):
+    return tile(lo) == tile(hi) == tile(source) + 1
+
+
+def shifted_endpoint_summary(predictions, tile, positions, limit):
+    """Use the same complete next-tile opportunities for every offset."""
+    eligible = ((source, end) for source, end in predictions
+                if end + SHIFT_SPAN + 48 <= limit
+                and fits_next_tile(source, end - SHIFT_SPAN, end + SHIFT_SPAN, tile))
+    return score_shifts(eligible, tile, positions)
+
+
+def midpoint_endpoint_summary(predictions, tile, positions, limit, origin, pitch):
+    """Compare the frozen grid phases while keeping zero-offset adjacency fixed."""
+    def midpoint_tile(pos):
+        return (pos - origin - pitch // 2) // pitch
+
+    cohorts = {name: [] for name in ("original", "midpoint", "both", "union")}
+    exclusions = dict.fromkeys(("zero_not_original_adjacent", "no_strip_support",
+                                "original_cross_lower", "original_cross_upper"), 0)
+    for source, end in predictions:
+        target = tile(end)
+        if target != tile(source) + 1:
+            exclusions["zero_not_original_adjacent"] += 1
+            continue
+        lo, hi = end - SHIFT_SPAN, end + SHIFT_SPAN
+        if lo <= source or hi + 48 > limit:
+            exclusions["no_strip_support"] += 1
+            continue
+        exclusions["original_cross_lower"] += tile(lo) < target
+        exclusions["original_cross_upper"] += tile(hi) > target
+        original = fits_next_tile(source, lo, hi, tile)
+        midpoint = fits_next_tile(source, lo, hi, midpoint_tile)
+        for name, eligible in (("original", original), ("midpoint", midpoint),
+                               ("both", original and midpoint), ("union", original or midpoint)):
+            if eligible:
+                cohorts[name].append((source, end))
+    return {
+        "predictions": len(predictions),
+        **exclusions,
+        "panels": {name: score_shifts(sources, tile, positions) for name, sources in cohorts.items()},
+    }
+
+
+def predict(payload, width, origin, shifted_control=False, midpoint_control=False):
     pitch = 6 * width + 12
     limit = len(payload) * 8
     anchors = motif_positions(payload, origin, limit)
@@ -113,7 +155,7 @@ def predict(payload, width, origin, shifted_control=False):
         predicted = match.end(2)
         if predicted < 0:
             continue
-        if shifted_control:
+        if shifted_control or midpoint_control:
             predictions.append((a, predicted))
         metrics["fixed_count_reached"] += 1
         metrics["exact_literal_receivers"] += predicted in positions
@@ -132,6 +174,9 @@ def predict(payload, width, origin, shifted_control=False):
     }
     if shifted_control:
         result["shifted_control"] = shifted_endpoint_summary(predictions, tile, positions, limit)
+    if midpoint_control:
+        result["midpoint_control"] = midpoint_endpoint_summary(
+            predictions, tile, positions, limit, origin, pitch)
     return result
 
 
@@ -141,6 +186,8 @@ def main():
     parser.add_argument("--sample", action="append", nargs=2, required=True, metavar=("NAME", "FILE"))
     parser.add_argument("--shifted-control", action="store_true",
                         help="score offsets -1024 to 1024 in 64-bit steps on common next-tile support")
+    parser.add_argument("--midpoint-control", action="store_true",
+                        help="compare common shift support using original and half-tile grids")
     args = parser.parse_args()
     records = {r["name"]: r for r in json.loads(args.provenance.read_text(encoding="utf-8"))}
     for name, filename in args.sample:
@@ -156,7 +203,8 @@ def main():
         zeros = startup_zeros(payload)
         if width <= 6 or zeros not in (39, 47):
             raise ValueError("unexpected width or literal marker")
-        result = predict(payload, width, zeros + 1, shifted_control=args.shifted_control)
+        result = predict(payload, width, zeros + 1, shifted_control=args.shifted_control,
+                         midpoint_control=args.midpoint_control)
         print(json.dumps({"sample": name, "sha256": digest, "width": width, **result},
                          sort_keys=True), flush=True)
     return 0

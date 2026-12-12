@@ -4,7 +4,9 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from motif_receiver_chains import chain_summary, prescribed_counts, shifted_endpoint_summary
+from motif_receiver_chains import (
+    chain_summary, midpoint_endpoint_summary, prescribed_counts, shifted_endpoint_summary,
+)
 
 
 class MotifReceiverChains(unittest.TestCase):
@@ -21,6 +23,19 @@ class MotifReceiverChains(unittest.TestCase):
         self.assertEqual(summary["chains"][0]["longest_chain"], 2)
         self.assertEqual(summary["chains"][64]["edges"], 1)
         self.assertEqual(summary["chains"][-64]["edges"], 0)
+
+    def test_midpoint_control_recovers_boundary_sources(self):
+        predictions = [(100, 4196), (2100, 6196), (300, 500)]
+        positions = {4196, 4260, 6196}
+        summary = midpoint_endpoint_summary(predictions, lambda p: p // 4096,
+                                            positions, 12288, 0, 4096)
+        self.assertEqual(summary["original_cross_lower"], 1)
+        self.assertEqual(summary["zero_not_original_adjacent"], 1)
+        panels = summary["panels"]
+        self.assertEqual({name: panel["opportunities"] for name, panel in panels.items()},
+                         {"original": 1, "midpoint": 1, "both": 0, "union": 2})
+        self.assertEqual(panels["union"]["chains"][0]["edges"], 2)
+        self.assertEqual(panels["midpoint"]["chains"][64]["edges"], 1)
 
     def test_chain_does_not_bridge_missing_edge(self):
         summary = chain_summary({10: 20, 20: 30, 40: 50}, lambda p: p // 10)
