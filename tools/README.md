@@ -2495,3 +2495,13 @@ and the same complete blocks.
 
     python -I -B tools/nominal_grid_bias_transfer.py samples/om3-flat-338-provenance.json --pair PA200013.ORF DONOR_FILE PA200012.ORF RECIPIENT_FILE
     python -I -B tools/test_nominal_grid_bias_transfer.py
+
+**`motif_closure_failure_recurrence.py`** compares counts of exact closure,
+one remaining bit after the expected ordinary final word, and other
+closure failures across four public CC0 captures. It uses the same nominal
+motif anchors and bounded words as the ordinal repeat and width repair tools.
+Every pairwise or two-of-three comparison requires the donor to be
+eligible at every fixed even offset. Reports use aggregate tile counts.
+
+    python -I -B tools/motif_closure_failure_recurrence.py samples/om3-flat-338-provenance.json --sample PA200012.ORF FILE12 --sample PA200013.ORF FILE13 --sample PA200014.ORF FILE14 --sample PA200015.ORF FILE15
+    python -I -B tools/test_motif_closure_failure_recurrence.py
