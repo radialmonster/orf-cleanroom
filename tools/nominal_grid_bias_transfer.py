@@ -48,7 +48,16 @@ def fit_means(bits, chain):
     raise ValueError("no complete donor fit block in first 256 chain nodes")
 
 
-def compare_recipient(bits, chain, parity_sums, parity_count):
+def score_block(block, models):
+    report = {}
+    for label, offsets in models.items():
+        centered = [[value - offsets[x % 2] for x, value in enumerate(row)]
+                    for row in block]
+        report[label] = summarize(reconstruct(centered, predict_unrounded_mean))
+    return report
+
+
+def compare_recipient(bits, chain, parity_sums, parity_count, rotate_row_order=False):
     pooled = sum(parity_sums) / (2 * parity_count)
     parity = tuple(value / parity_count for value in parity_sums)
     models = {"uncentered": (0, 0), "pooled": (pooled, pooled), "parity": parity}
@@ -61,11 +70,11 @@ def compare_recipient(bits, chain, parity_sums, parity_count):
             block = candidate_block(bits, chain[start:start + rows])
             if block is None:
                 continue
-            report = {"chain_node": start}
-            for label, offsets in models.items():
-                centered = [[value - offsets[x % 2] for x, value in enumerate(row)]
-                            for row in block]
-                report[label] = summarize(reconstruct(centered, predict_unrounded_mean))
+            report = {"chain_node": start, **score_block(block, models)}
+            if rotate_row_order:
+                shift = rows // 2
+                rotated = block[shift:] + block[:shift]
+                report["row_rotated"] = score_block(rotated, models)
             supports.append(report)
         reports[rows] = {"proposed_blocks": proposed, "complete_blocks": len(supports),
                          "blocks": supports}
@@ -77,6 +86,8 @@ def main():
     parser.add_argument("provenance", type=Path)
     parser.add_argument("--pair", nargs=4, required=True, action="append",
                         metavar=("DONOR_NAME", "DONOR_FILE", "RECIPIENT_NAME", "RECIPIENT_FILE"))
+    parser.add_argument("--rotate-row-order", action="store_true",
+                        help="also score a fixed half-block row rotation on matched support")
     args = parser.parse_args()
     records = {r["name"]: r for r in json.loads(args.provenance.read_text(encoding="utf-8"))}
     for donor, donor_path, recipient, recipient_path in args.pair:
@@ -87,7 +98,7 @@ def main():
         start, sums, count = fit_means(bits, chain)
         del bits, chain
         recipient_hash, bits, chain = load_chain(records, recipient, recipient_path)
-        reports = compare_recipient(bits, chain, sums, count)
+        reports = compare_recipient(bits, chain, sums, count, args.rotate_row_order)
         print(json.dumps({"donor": donor, "donor_sha256": donor_hash, "fit_chain_node": start,
                           "donor_parity_sums": sums, "donor_per_parity_count": count,
                           "recipient": recipient, "recipient_sha256": recipient_hash,
