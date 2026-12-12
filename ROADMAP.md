@@ -217,6 +217,8 @@ On the same 17 files, the selected raw IFD is IFD0. Its Orientation is 1 on 16 f
 - **Verify a decoder independently.** Write a second implementation without reading the first, or have a different person run the same decoder, then run `tools/conformance.py` on the CC0 files. Matching output hashes on every file is the evidence. Mismatches are leads: say which file and which value differ.
 - **Add compressed variants.** Same path: leads, then findings, then a spec section (stubs `specs/V1.md` and `specs/V2.md` exist; fill them in), then decoder support, then a `conformance-V1.csv`.
 
+OM-3 ImageProcessing tags `0x0600` and `0x0606` satisfy floor division by four on 48/48 stored components across twelve public captures (`2026-12-12--radialmonster--om3-imageprocessing-level-tag-relation`, self-verified #1118, V1 S1.25). Independent dark-frame calibration and CFA registration are still needed.
+
 ## Compressed work: decoder contracts
 
 Reproducible statistics about the candidate k=5 parse are not, on their own, getting the compressed variants closer to a decoder: many of them share the same parser and locator, so they are not independent votes for it, and several V1 G3 follow-ups end at the same missing piece (independent framing). For compressed work, aim at one complete, testable hypothesis at a time.
