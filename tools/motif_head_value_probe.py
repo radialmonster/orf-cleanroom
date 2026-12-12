@@ -5,6 +5,7 @@ under the forced eight-bit fields and six ordinary capped-k5 words. Pair each
 with a six-value window starting at ordinal 64. Include only sources that have
 the same independently enumerated next-tile receiver under both readings and
 an equal-ordinal rejoin within 32 following words. Report aggregate values.
+Optionally exchange the second suffix across a fixed circular source shift.
 """
 import argparse
 from collections import Counter
@@ -25,6 +26,7 @@ from value_field_independent_audit import assembled
 CONTROL_ORDINAL = 64
 WINDOW_VALUES = 6
 LARGE_VALUE = 8
+PARTNER_SHIFTS = (-127, -1, 0, 1, 127)
 
 
 def ordinary_suffixes(bits, start, words):
@@ -38,7 +40,7 @@ def ordinary_suffixes(bits, start, words):
     return suffixes
 
 
-def paired_windows(bits, source):
+def paired_suffix_windows(bits, source):
     forced_end = source + 48
     forced = [int(bits[at + 3:at + 8], 2) for at in range(source, forced_end, 8)]
     forced += ordinary_suffixes(bits, forced_end, 1)
@@ -48,8 +50,11 @@ def paired_windows(bits, source):
                "later_control": control}
     if any(len(values) != WINDOW_VALUES + 1 or None in values for values in windows.values()):
         return None
-    return {key: [assembled(a, b) for a, b in zip(values, values[1:])]
-            for key, values in windows.items()}
+    return windows
+
+
+def assemble_window(left, right):
+    return [assembled(a, b) for a, b in zip(left, right[1:])]
 
 
 def summarize(histogram):
@@ -62,7 +67,19 @@ def summarize(histogram):
     }
 
 
-def measure(payload, width, origin):
+def shifted_partners(windows):
+    size = len(windows)
+    controls = {}
+    for shift in PARTNER_SHIFTS:
+        counts = Counter()
+        for index, left in enumerate(windows):
+            right = windows[(index + shift) % size]
+            counts.update(assemble_window(left, right))
+        controls[shift] = {**summarize(counts), "effective_shift": shift % size if size else None}
+    return controls
+
+
+def measure(payload, width, origin, partner_controls=False):
     pitch, limit = 6 * width + 12, 8 * len(payload)
     anchors = motif_positions(payload, origin, limit)
     receivers = set(anchors)
@@ -71,6 +88,7 @@ def measure(payload, width, origin):
     totals = Counter()
     histograms = {name: [Counter() for _ in range(WINDOW_VALUES)]
                   for name in ("forced_head", "ordinary_head", "later_control")}
+    collected = {name: [] for name in histograms}
 
     def tile(pos):
         return (pos - origin) // pitch
@@ -94,13 +112,15 @@ def measure(payload, width, origin):
             continue
         totals["shared_early_receivers"] += 1
 
-        windows = paired_windows(bits, source)
+        windows = paired_suffix_windows(bits, source)
         if windows is None:
             continue
         totals["complete_paired_windows"] += 1
-        for label, values in windows.items():
-            for histogram, value in zip(histograms[label], values):
+        for label, suffixes in windows.items():
+            for histogram, value in zip(histograms[label], assemble_window(suffixes, suffixes)):
                 histogram[value] += 1
+            if partner_controls:
+                collected[label].append(suffixes)
 
     results = {}
     for label, slots in histograms.items():
@@ -108,7 +128,7 @@ def measure(payload, width, origin):
         for slot in slots:
             combined.update(slot)
         results[label] = {**summarize(combined), "slots": [summarize(slot) for slot in slots]}
-    return {
+    report = {
         "eligible_sources": totals["eligible_sources"],
         "shared_early_receivers": totals["shared_early_receivers"],
         "complete_paired_windows": totals["complete_paired_windows"],
@@ -118,10 +138,18 @@ def measure(payload, width, origin):
     }
 
 
+    if partner_controls:
+        report["partner_controls"] = {name: shifted_partners(windows)
+                                      for name, windows in collected.items()}
+    return report
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("provenance", type=Path)
     parser.add_argument("--sample", action="append", nargs=2, required=True, metavar=("NAME", "FILE"))
+    parser.add_argument("--partner-controls", action="store_true",
+                        help="compare circular source-rank partner shifts 0, ±1 and ±127")
     args = parser.parse_args()
     records = {r["name"]: r for r in json.loads(args.provenance.read_text(encoding="utf-8"))}
     for name, path in args.sample:
@@ -136,7 +164,7 @@ def main():
         width, zeros = geometry["width"], startup_zeros(payload)
         if width <= CONTROL_ORDINAL + WINDOW_VALUES or zeros not in (39, 47):
             raise ValueError("unexpected width or literal marker")
-        result = measure(payload, width, zeros + 1)
+        result = measure(payload, width, zeros + 1, partner_controls=args.partner_controls)
         print(json.dumps({"sample": name, "sha256": digest, "width": width, **result},
                          sort_keys=True), flush=True)
     return 0
