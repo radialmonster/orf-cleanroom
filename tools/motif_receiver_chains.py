@@ -78,6 +78,7 @@ def continuous_chain_support(bits, origin, chain, width, height):
     words = 0
     target = width * height
     target_end = None
+    beyond_target_lengths = Counter()
     while at < len(bits):
         while index < len(chain) and chain[index] <= at:
             if chain[index] == at:
@@ -86,10 +87,12 @@ def continuous_chain_support(bits, origin, chain, width, height):
         end = word_end(bits, at)
         if end is None:
             break
-        at = end
         words += 1
         if words == target:
-            target_end = at
+            target_end = end
+        elif words > target:
+            beyond_target_lengths[end - at] += 1
+        at = end
 
     adjacent_word_counts = Counter(
         count_b - count_a for (index_a, count_a), (index_b, count_b) in zip(matched, matched[1:])
@@ -106,7 +109,10 @@ def continuous_chain_support(bits, origin, chain, width, height):
         "complete_words": words,
         "complete_words_minus_geometry": words - target,
         "bits_after_geometry_count": None if target_end is None else len(bits) - target_end,
+        "one_bits_after_geometry_count": None if target_end is None else bits.count("1", target_end),
+        "post_geometry_word_lengths": dict(beyond_target_lengths),
         "residual_bits": len(bits) - at,
+        "residual_one_bits": bits.count("1", at),
     }
 
 

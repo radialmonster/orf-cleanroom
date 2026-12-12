@@ -45,7 +45,10 @@ class MotifReceiverChains(unittest.TestCase):
         self.assertEqual(summary["adjacent_matching_word_counts"], {1: 2})
         self.assertEqual(summary["complete_words_minus_geometry"], 1)
         self.assertEqual(summary["bits_after_geometry_count"], 9)
+        self.assertEqual(summary["post_geometry_word_lengths"], {6: 1})
+        self.assertEqual(summary["one_bits_after_geometry_count"], 1)
         self.assertEqual(summary["residual_bits"], 3)
+        self.assertEqual(summary["residual_one_bits"], 0)
 
     def test_longest_chain_uses_earliest_origin_on_ties(self):
         self.assertEqual(earliest_longest_chain({10: 20, 30: 40}), [10, 20])
