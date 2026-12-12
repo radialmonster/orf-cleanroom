@@ -2517,6 +2517,9 @@ beyond an incomplete final word are reported separately through the
 reached counts. The tool requires retained public CC0 hashes.
 Use `--compare-widths` to score the same queries under fixed k4 and k6
 walks with the literal startup and 24-bit cap held constant.
+Use `--audit-gaps` to report the bracketing k5 boundaries for missed
+earliest motifs and count adjacent intervals of exactly one stored width
+after projecting to the nearest candidate boundary, with earlier ties.
 
     python -I -B tools/motif_overlap_boundary_audit.py samples/om3-flat-338-provenance.json --sample PA200012.ORF FILE
     python -I -B tools/test_motif_overlap_boundary_audit.py
