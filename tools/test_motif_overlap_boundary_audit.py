@@ -1,0 +1,30 @@
+"""Check the continuous candidate walk and overlap accounting."""
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import motif_overlap_boundary_audit as audit
+
+
+class TestOverlapBoundaries(unittest.TestCase):
+    def test_fast_walk_preserves_hits_and_truncation(self):
+        bits = "100000" * 148 + "0" * 24 + "0100000" + "101"
+        probes = (0, 1, 383, 384, 385, 768, 888, 900, 912, 919, 922)
+        faster = audit.boundary_locations(bits, 0, probes)
+        slower = audit.boundary_locations(bits, 0, probes, fast=False)
+        self.assertEqual(faster, slower)
+        self.assertEqual(faster, ({0, 384, 768, 888, 912, 919}, 919))
+
+    def test_complete_overlapping_motifs(self):
+        bits = "0" * 39 + "1" + "10000111" * 8
+        payload = int(bits, 2).to_bytes(len(bits) // 8, "big")
+        report = audit.measure(payload, 16, 1, 40)
+        self.assertEqual(report["last_displacements"], {16: 1})
+        self.assertEqual(report["changed_first"]["on_boundary"], 1)
+        self.assertEqual(set(report["alternatives_by_displacement"]), {8, 16})
+        self.assertEqual(report["changed_last"]["reached"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
