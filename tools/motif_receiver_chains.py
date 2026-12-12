@@ -4,7 +4,8 @@ Each complete source motif defines the start of a capped-k5 walk. Predict the
 next start from a fixed number of words. Score raw motif membership only
 afterward. Adjacent nominal tile hits form a directed graph. Compare direct
 hits, a one-bit allowance on either side, neighboring prescribed counts,
-fixed pitch and a raw-only unique pitch-window control.
+fixed pitch and a raw-only unique pitch-window control. Optionally compare
+byte-phase-preserving endpoint shifts over a common set of eligible sources.
 """
 import argparse
 from bisect import bisect_left, bisect_right
@@ -20,6 +21,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from capped_prefix_counts import OCTETS
 from motif_interior_probe import motif_positions
 from strip_start_audit import independent_strips, startup_zeros
+
+
+SHIFT_STEP = 64
+SHIFT_SPAN = 1024
 
 
 @lru_cache(maxsize=None)
@@ -49,7 +54,27 @@ def consecutive_hit(a, b, tile, positions):
     return b in positions and tile(b) == tile(a) + 1
 
 
-def predict(payload, width, origin):
+def shifted_endpoint_summary(predictions, tile, positions, limit):
+    """Use the same complete next-tile opportunities for every offset."""
+    shifts = range(-SHIFT_SPAN, SHIFT_SPAN + 1, SHIFT_STEP)
+    hits = {shift: {} for shift in shifts}
+    opportunities = 0
+    for source, end in predictions:
+        lo, hi = end - SHIFT_SPAN, end + SHIFT_SPAN
+        if tile(lo) != tile(source) + 1 or tile(hi) != tile(lo) or hi + 48 > limit:
+            continue
+        opportunities += 1
+        for shift in shifts:
+            receiver = end + shift
+            if receiver in positions:
+                hits[shift][source] = receiver
+    return {
+        "opportunities": opportunities,
+        "chains": {shift: chain_summary(edges, tile) for shift, edges in hits.items()},
+    }
+
+
+def predict(payload, width, origin, shifted_control=False):
     pitch = 6 * width + 12
     limit = len(payload) * 8
     anchors = motif_positions(payload, origin, limit)
@@ -57,6 +82,7 @@ def predict(payload, width, origin):
     bits = "".join(OCTETS[b] for b in payload)
     planned = prescribed_counts(width)
     metrics = Counter()
+    predictions = []
     graphs = {name: {} for name in ("exact", "plus_one", "minus_one", "count_minus_one",
                                      "count_plus_one", "pitch", "pitch_within_four_unique")}
 
@@ -87,6 +113,8 @@ def predict(payload, width, origin):
         predicted = match.end(2)
         if predicted < 0:
             continue
+        if shifted_control:
+            predictions.append((a, predicted))
         metrics["fixed_count_reached"] += 1
         metrics["exact_literal_receivers"] += predicted in positions
         if consecutive_hit(a, predicted, tile, positions):
@@ -98,16 +126,21 @@ def predict(payload, width, origin):
                 if consecutive_hit(a, shifted, tile, positions):
                     graphs[name][a] = shifted
 
-    return {
+    result = {
         "pitch": pitch, "motifs": len(anchors), **metrics,
         "chains": {key: chain_summary(edges, tile) for key, edges in graphs.items()},
     }
+    if shifted_control:
+        result["shifted_control"] = shifted_endpoint_summary(predictions, tile, positions, limit)
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("provenance", type=Path)
     parser.add_argument("--sample", action="append", nargs=2, required=True, metavar=("NAME", "FILE"))
+    parser.add_argument("--shifted-control", action="store_true",
+                        help="score offsets -1024 to 1024 in 64-bit steps on common next-tile support")
     args = parser.parse_args()
     records = {r["name"]: r for r in json.loads(args.provenance.read_text(encoding="utf-8"))}
     for name, filename in args.sample:
@@ -123,8 +156,9 @@ def main():
         zeros = startup_zeros(payload)
         if width <= 6 or zeros not in (39, 47):
             raise ValueError("unexpected width or literal marker")
-        print(json.dumps({"sample": name, "sha256": digest, "width": width,
-                          **predict(payload, width, zeros + 1)}, sort_keys=True), flush=True)
+        result = predict(payload, width, zeros + 1, shifted_control=args.shifted_control)
+        print(json.dumps({"sample": name, "sha256": digest, "width": width, **result},
+                         sort_keys=True), flush=True)
     return 0
 
 
