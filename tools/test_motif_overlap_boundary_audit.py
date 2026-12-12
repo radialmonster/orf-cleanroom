@@ -70,5 +70,24 @@ class TestOverlapBoundaries(unittest.TestCase):
                                "opposite_bracket_exact_width": 0})
 
 
+    def test_catalogue_repeated_identity_and_conflicting_geometry(self):
+        sample = {"source": "pixls", "pixls_id": "100", "licence": "CC0",
+                  "pixls_name": "Camera.ORF", "sha256": "abc", "payload_w": "160",
+                  "payload_h": "120"}
+        self.assertEqual(audit.manifest_record([sample, sample], "100")["dimensions"], (160, 120))
+        with self.assertRaises(ValueError):
+            audit.manifest_record([sample, {**sample, "payload_w": "200"}], "100")
+        with self.assertRaises(ValueError):
+            audit.manifest_record([{**sample, "licence": "restricted"}], "100")
+
+    def test_boundary_selection_uses_first_hit_and_respects_gaps(self):
+        tiles = {0: [1, 6, 12], 1: [18], 3: [42]}
+        brackets, _ = audit.boundary_brackets("100000" * 8, 0, (1, 6, 12, 18, 42))
+        self.assertEqual(audit.boundary_selected_intervals(tiles, brackets, 2),
+                         {"tiles_with_boundary_choice": 3, "adjacent_edges": 1,
+                          "any_later_choice": 1, "exact_width": 1,
+                          "exact_width_with_later_choice": 1})
+
+
 if __name__ == "__main__":
     unittest.main()

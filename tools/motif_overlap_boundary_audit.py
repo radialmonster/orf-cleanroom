@@ -1,12 +1,13 @@
 """Compare literal motif alternatives with a continuous capped-k5 candidate walk.
 
 Group complete literal motifs by fixed nominal pitch from the end of the
-39-zero marker. Compare earliest starts, last starts in changed tiles, and
+literal startup marker. Compare earliest starts, last starts in changed tiles, and
 all displaced alternatives against an uninterrupted candidate word walk.
 This reports candidate boundaries without assigning physical coordinates.
 """
 import argparse
 from collections import Counter, defaultdict
+import csv
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -120,6 +121,29 @@ def gap_report(tiles, brackets, width):
     }
 
 
+def boundary_selected_intervals(tiles, brackets, width):
+    """Choose the first literal hit on the candidate walk, without projection."""
+    selected = {}
+    for tile, hits in tiles.items():
+        for pos in hits:
+            if pos in brackets and brackets[pos][0][0] == pos:
+                selected[tile] = pos, brackets[pos][0][1]
+                break
+    counts = Counter(tiles_with_boundary_choice=len(selected))
+    for tile, (source, ordinal) in selected.items():
+        receiver = selected.get(tile + 1)
+        if receiver is None:
+            continue
+        end, end_ordinal = receiver
+        changed = source != tiles[tile][0] or end != tiles[tile + 1][0]
+        counts["adjacent_edges"] += 1
+        counts["any_later_choice"] += changed
+        if end_ordinal - ordinal == width:
+            counts["exact_width"] += 1
+            counts["exact_width_with_later_choice"] += changed
+    return counts
+
+
 def measure(payload, width, height, origin, *, compare_widths=False, audit_gaps=False):
     pitch = 6 * width + 12
     tiles = defaultdict(list)
@@ -156,6 +180,7 @@ def measure(payload, width, height, origin, *, compare_widths=False, audit_gaps=
         }
         if audit_gaps and k == 5:
             metrics["gap_audit"] = gap_report(tiles, brackets, width)
+            metrics["boundary_selected_intervals"] = boundary_selected_intervals(tiles, brackets, width)
         return metrics
 
     report = {
@@ -168,17 +193,36 @@ def measure(payload, width, height, origin, *, compare_widths=False, audit_gaps=
     return report
 
 
+def manifest_record(rows, sample_id):
+    identities = {(row["pixls_name"], row["sha256"], row["payload_w"], row["payload_h"])
+                  for row in rows if row["source"] == "pixls" and row["pixls_id"] == sample_id
+                  and row["licence"] == "CC0"}
+    if len(identities) != 1:
+        raise ValueError(f"{sample_id}: missing or conflicting public CC0 manifest identities")
+    name, digest, width, height = identities.pop()
+    return {"licence": "CC0", "sha256": digest, "public_name": name,
+            "dimensions": (int(width), int(height))}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("provenance", type=Path)
+    parser.add_argument("provenance", type=Path, nargs="?")
+    parser.add_argument("--manifest", type=Path, help="use public CC0 pixls IDs from a manifest CSV")
     parser.add_argument("--sample", nargs=2, action="append", required=True,
-                        metavar=("PUBLIC_NAME", "FILE"))
+                        metavar=("PUBLIC_NAME_OR_ID", "FILE"))
     parser.add_argument("--compare-widths", action="store_true",
                         help="also walk fixed k4 and k6 with the same 24-bit cap")
     parser.add_argument("--audit-gaps", action="store_true",
                         help="also score earliest-motif gaps and nearest-boundary intervals")
     args = parser.parse_args()
-    records = {r["name"]: r for r in json.loads(args.provenance.read_text(encoding="utf-8"))}
+    if bool(args.provenance) == bool(args.manifest):
+        parser.error("provide one provenance JSON or --manifest CSV")
+    if args.manifest:
+        with args.manifest.open(encoding="utf-8-sig", newline="") as handle:
+            rows = list(csv.DictReader(handle))
+        records = {name: manifest_record(rows, name) for name, _ in args.sample}
+    else:
+        records = {r["name"]: r for r in json.loads(args.provenance.read_text(encoding="utf-8"))}
     for name, filename in args.sample:
         record = records.get(name)
         if not record or record["licence"] != "CC0":
@@ -189,10 +233,17 @@ def main():
             raise ValueError(f"{name}: SHA-256 mismatch")
         info, payload = independent_strips(data)
         width, height = info["width"], info["height"]
-        if width <= 6 or startup_zeros(payload) != 39:
+        zeros = startup_zeros(payload)
+        if width <= 6 or zeros not in (39, 47):
             raise ValueError(f"{name}: unexpected geometry or literal marker")
-        report = measure(payload, width, height, 40, compare_widths=args.compare_widths,
+        if args.manifest and (width, height) != record["dimensions"]:
+            raise ValueError(f"{name}: stored geometry disagrees with the CC0 manifest")
+        report = measure(payload, width, height, zeros + 1, compare_widths=args.compare_widths,
                          audit_gaps=args.audit_gaps)
+        if args.manifest:
+            report["public_name"] = record["public_name"]
+        if args.manifest or zeros == 47:
+            report["startup_zeros"] = zeros
         print(json.dumps({"sample": name, "sha256": digest, "width": width,
                           "height": height, **report}, sort_keys=True), flush=True)
     return 0

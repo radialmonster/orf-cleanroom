@@ -2511,10 +2511,13 @@ intervals with more than 5,100 viable single-word k6 repairs.
 
 **`motif_overlap_boundary_audit.py`** compares the earliest and displaced
 literal motifs in each fixed nominal tile with an uninterrupted bounded
-capped-k5 walk from the 39-zero marker. It reports complete query support,
+capped-k5 walk from the 39-zero or 47-zero marker. It reports complete query support,
 candidate-boundary hits and the histogram of later displacements. Positions
 beyond an incomplete final word are reported separately through the
 reached counts. The tool requires retained public CC0 hashes.
+Use `--manifest samples/manifest.csv` in place of the provenance JSON to
+select verified raw.pixls.us samples by numeric ID. The manifest form also
+checks the stored geometry and reports the public filename and marker class.
 Use `--compare-widths` to score the same queries under fixed k4 and k6
 walks with the literal startup and 24-bit cap held constant.
 Use `--audit-gaps` to report the bracketing k5 boundaries for missed
@@ -2522,6 +2525,9 @@ earliest motifs and count adjacent intervals of exactly one stored width
 after projecting to the nearest candidate boundary, with earlier ties.
 The opposite-bracket control changes one missed endpoint to its other
 adjacent boundary, changing the source when both endpoints miss.
+The same report separately counts exact-width intervals when choosing the
+first literal motif actually on the walk in each tile, without projection.
 
     python -I -B tools/motif_overlap_boundary_audit.py samples/om3-flat-338-provenance.json --sample PA200012.ORF FILE
+    python -I -B tools/motif_overlap_boundary_audit.py --manifest samples/manifest.csv --sample 7267 FILE
     python -I -B tools/test_motif_overlap_boundary_audit.py
