@@ -33,6 +33,23 @@ class BiasTransferTests(unittest.TestCase):
                 self.assertGreater(block["pooled"]["range"], 0)
                 self.assertEqual(block["parity"]["range"], 0)
 
+    def test_rotation_changes_order_and_keeps_the_same_linear_bias(self):
+        with patch.object(transfer, "candidate_block", side_effect=lambda bits, nodes: [
+            [row % 11] * transfer.COLUMNS for row in nodes
+        ]):
+            reports = transfer.compare_recipient("", list(range(128)), [2048, 6144],
+                                                 2048, rotate_row_order=True)
+        for report in reports.values():
+            for block in report["blocks"]:
+                rotated = block["row_rotated"]
+                native_drift = block["uncentered"]["vertical_mean_drift"]
+                rotated_drift = rotated["uncentered"]["vertical_mean_drift"]
+                self.assertNotAlmostEqual(native_drift, rotated_drift)
+                self.assertAlmostEqual(
+                    block["pooled"]["vertical_mean_drift"] - native_drift,
+                    rotated["pooled"]["vertical_mean_drift"] - rotated_drift,
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

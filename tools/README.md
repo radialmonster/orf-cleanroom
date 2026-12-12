@@ -2489,6 +2489,9 @@ compares no subtraction, one donor mean, and two donor ordinal-parity means
 under the fixed unrounded predictor on the same 32- and 64-row recipient
 blocks from chain nodes 64 through 255. The output lists donor counts and
 recipient support and reports aggregate drift and lag-2 statistics.
+`--rotate-row-order` also scores a fixed cyclic rotation by half the block
+depth. The alternate order keeps row parity, all site values, the donor fit,
+and the same complete blocks.
 
     python -I -B tools/nominal_grid_bias_transfer.py samples/om3-flat-338-provenance.json --pair PA200013.ORF DONOR_FILE PA200012.ORF RECIPIENT_FILE
     python -I -B tools/test_nominal_grid_bias_transfer.py
