@@ -225,6 +225,8 @@ For the fixed candidate grammar, two literal motif octets determine whether the 
 
 Literal k=5 and one-bit-shifted k=4 both close all 3,909 published saturated-white motif intervals, while the dark controls separate them (`2026-12-12--radialmonster--literal-width-phase-equivalence`, self-verified #1127, V1 S1.26). A physical row boundary remains open.
 
+A capped k=5 walk from bit 64 accounts for all 20,420,640 declared sites and leaves five mixed bits in PB040038.ORF. Five OM-3 comparisons have extra complete words under the same rule (`2026-12-12--radialmonster--pb040038-bit64-capped-count`, self-verified #1130, V1 S1.27). A tail convention and independently registered sample check are still needed.
+
 ## Compressed work: decoder contracts
 
 Reproducible statistics about the candidate k=5 parse are not, on their own, getting the compressed variants closer to a decoder: many of them share the same parser and locator, so they are not independent votes for it, and several V1 G3 follow-ups end at the same missing piece (independent framing). For compressed work, aim at one complete, testable hypothesis at a time.
