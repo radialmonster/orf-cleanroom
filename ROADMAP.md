@@ -239,7 +239,7 @@ Raw-bit motif chains in five OM-3 ORFs have more exact-pitch support under earli
 
 Neighboring raw motif gaps account for 76 of 100 fixed-pitch tolerance rejects in two high-contrast Zenodo ORFs. The local rule also loses accepted gaps, and two raw.pixls.us ORIs show conflicting candidate advances (`2026-12-12--radialmonster--local-motif-pitch-gap-recovery`, self-verified #1150, V1 S1.33). A physical row or restart check remains open.
 
-In bounded OM-3 predictor grids, the floor and ceiling rules give opposite signed drift on both tested ISO 200 darks and the normal and High Res holdouts. Both ISO 800 darks stay negative across the averaging rules (`2026-12-12--radialmonster--om3-nominal-predictor-rounding`, self-verified #1222, V1 S1.50/G11). Physical neighbor positions and codec arithmetic remain open.
+In bounded OM-3 predictor grids, the floor and ceiling rules give opposite signed drift on both tested ISO 200 darks and the normal and High Res holdouts. Four ISO 800 darks stay negative across the averaging rules. The drift bands include the bottom and right edges (`2026-12-12--radialmonster--om3-candidate-drift-bands`, self-verified #1225, V1 S1.50/G11). Physical neighbor positions and codec arithmetic remain open.
 
 Identical post-rejoin candidate values preserve paired state differences under unwrapped same-color left accumulation. With the same earlier-chain candidate reference, the floor-mean predictor reaches equality on all tested nonwhite windows at output 80, while median-gradient retains differences on several files (`2026-12-12--radialmonster--literal-head-candidate-state-persistence`, self-verified #1213, V1 S1.49/G11).
 
