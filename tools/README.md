@@ -2508,3 +2508,13 @@ intervals with more than 5,100 viable single-word k6 repairs.
 
     python -I -B tools/motif_closure_failure_recurrence.py samples/om3-flat-338-provenance.json --sample PA200012.ORF FILE12 --sample PA200013.ORF FILE13 --sample PA200014.ORF FILE14 --sample PA200015.ORF FILE15
     python -I -B tools/test_motif_closure_failure_recurrence.py
+
+**`motif_overlap_boundary_audit.py`** compares the earliest and displaced
+literal motifs in each fixed nominal tile with an uninterrupted bounded
+capped-k5 walk from the 39-zero marker. It reports complete query support,
+candidate-boundary hits and the histogram of later displacements. Positions
+beyond an incomplete final word are reported separately through the
+reached counts. The tool requires retained public CC0 hashes.
+
+    python -I -B tools/motif_overlap_boundary_audit.py samples/om3-flat-338-provenance.json --sample PA200012.ORF FILE
+    python -I -B tools/test_motif_overlap_boundary_audit.py
