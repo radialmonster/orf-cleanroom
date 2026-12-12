@@ -25,6 +25,29 @@ class TestOverlapBoundaries(unittest.TestCase):
         self.assertEqual(set(report["alternatives_by_displacement"]), {8, 16})
         self.assertEqual(report["changed_last"]["reached"], 1)
 
+    def test_width_controls_keep_the_same_cap_and_q_zero_stride(self):
+        for k in (4, 6):
+            with self.subTest(k=k):
+                prefix = ("1" + "0" * k) * 128
+                start = len(prefix)
+                bits = prefix + "0" * 24 + "1" + "0" * k
+                probes = (0, start - 1, start, start + 23, start + 24, len(bits))
+                expected = ({0, start, start + 24, len(bits)}, len(bits))
+                self.assertEqual(audit.boundary_locations(bits, 0, probes, k=k), expected)
+                self.assertEqual(audit.boundary_locations(bits, 0, probes, k=k, fast=False),
+                                 expected)
+
+    def test_batch_crosses_ordinary_and_cap_words(self):
+        for k in (4, 5, 6):
+            with self.subTest(k=k):
+                pattern = "001" + "1" * k + "0" * 24 + "1" + "0" * k
+                bits = pattern * 128
+                probes = (1, len(pattern) * 32, len(pattern) * 90 - 1, len(bits))
+                expected = ({probes[1], probes[3]}, len(bits))
+                self.assertEqual(audit.boundary_locations(bits, 0, probes, k=k), expected)
+                self.assertEqual(audit.boundary_locations(bits, 0, probes, k=k, fast=False),
+                                 expected)
+
 
 if __name__ == "__main__":
     unittest.main()
