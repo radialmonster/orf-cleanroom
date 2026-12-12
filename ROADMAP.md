@@ -233,6 +233,8 @@ On six public OM-3 captures, signed motif-gap remainders sum within 1–9 words 
 
 On PB040043.ORI, a piecewise motif projection improves vertical quotient contrast correlation with the camera JPEG in the middle and lower bands. The upper band stays negative, and two additional ORIs do not reproduce the vertical gain (`2026-12-12--radialmonster--ori-motif-projection-preview-contrast`, self-verified #1139, V1 S1.30). A registered row or restart check remains necessary for inverse prediction.
 
+The two Zenodo OM-3 ORIs favor different vertical offsets in their middle and lower contrast bands. The paired High Res ORFs and additional raw.pixls.us controls do not reproduce that pattern (`2026-12-12--radialmonster--ori-vertical-contrast-region-offsets`, self-verified #1143, V1 S1.31). The decoder still needs an independent crop or readout origin.
+
 ## Compressed work: decoder contracts
 
 Reproducible statistics about the candidate k=5 parse are not, on their own, getting the compressed variants closer to a decoder: many of them share the same parser and locator, so they are not independent votes for it, and several V1 G3 follow-ups end at the same missing piece (independent framing). For compressed work, aim at one complete, testable hypothesis at a time.
