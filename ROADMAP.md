@@ -239,6 +239,8 @@ Raw-bit motif chains in five OM-3 ORFs have more exact-pitch support under earli
 
 Neighboring raw motif gaps account for 76 of 100 fixed-pitch tolerance rejects in two high-contrast Zenodo ORFs. The local rule also loses accepted gaps, and two raw.pixls.us ORIs show conflicting candidate advances (`2026-12-12--radialmonster--local-motif-pitch-gap-recovery`, self-verified #1150, V1 S1.33). A physical row or restart check remains open.
 
+Identical post-rejoin candidate values preserve paired state differences under unwrapped same-color left accumulation. With the same earlier-chain candidate reference, the floor-mean predictor reaches equality on all tested nonwhite windows at output 80, while median-gradient retains differences on several files (`2026-12-12--radialmonster--literal-head-candidate-state-persistence`, self-verified #1213, V1 S1.49/G11).
+
 On seven public OM-3 captures the forced motif head yields fewer large #961 candidate values, and the ordinary head's signed mean stays closer to the later window. Fixed partner rotations raise forced counts on dark, calm and ORI controls (`2026-12-12--radialmonster--om3-motif-head-value-tradeoff`, self-verified #1209, V1 S1.48/G11).
 
 On four public OM-3 ORFs, ordinary capped k5 and forced eight-bit literal heads differ in initial bit consumption and predict the same 17,738 receiver edges after equal-ordinal rejoin by continuation word 19. Additional ORIs include one-sided receiver hits (`2026-12-12--radialmonster--literal-motif-head-equal-ordinal-rejoin`, self-verified #1205, V1 S1.47/G11).
