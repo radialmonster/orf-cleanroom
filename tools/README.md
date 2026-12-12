@@ -2520,6 +2520,8 @@ walks with the literal startup and 24-bit cap held constant.
 Use `--audit-gaps` to report the bracketing k5 boundaries for missed
 earliest motifs and count adjacent intervals of exactly one stored width
 after projecting to the nearest candidate boundary, with earlier ties.
+The opposite-bracket control changes one missed endpoint to its other
+adjacent boundary, changing the source when both endpoints miss.
 
     python -I -B tools/motif_overlap_boundary_audit.py samples/om3-flat-338-provenance.json --sample PA200012.ORF FILE
     python -I -B tools/test_motif_overlap_boundary_audit.py
