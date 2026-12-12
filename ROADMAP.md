@@ -223,6 +223,8 @@ At the shared dark-frame break, two candidate continuations rejoin after two wor
 
 For the fixed candidate grammar, two literal motif octets determine whether the local one-bit-offset walks rejoin within two words and which adjacent-word fields can agree (`2026-12-12--radialmonster--two-octet-motif-rejoin-conditions`, self-verified #1124, V1 S1.26). An independent physical sample or boundary remains necessary to resolve the preceding field.
 
+Literal k=5 and one-bit-shifted k=4 both close all 3,909 published saturated-white motif intervals, while the dark controls separate them (`2026-12-12--radialmonster--literal-width-phase-equivalence`, self-verified #1127, V1 S1.26). A physical row boundary remains open.
+
 ## Compressed work: decoder contracts
 
 Reproducible statistics about the candidate k=5 parse are not, on their own, getting the compressed variants closer to a decoder: many of them share the same parser and locator, so they are not independent votes for it, and several V1 G3 follow-ups end at the same missing piece (independent framing). For compressed work, aim at one complete, testable hypothesis at a time.
