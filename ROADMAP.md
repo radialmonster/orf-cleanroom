@@ -239,6 +239,8 @@ Raw-bit motif chains in five OM-3 ORFs have more exact-pitch support under earli
 
 Neighboring raw motif gaps account for 76 of 100 fixed-pitch tolerance rejects in two high-contrast Zenodo ORFs. The local rule also loses accepted gaps, and two raw.pixls.us ORIs show conflicting candidate advances (`2026-12-12--radialmonster--local-motif-pitch-gap-recovery`, self-verified #1150, V1 S1.33). A physical row or restart check remains open.
 
+The fixed OM-3 ORF projection rule gives exact stored width on five of 29,142 adjacent candidate intervals in seven OM-1 Mark II ORF/ORI files and one of 10,269 in four OM-3 ORIs. Selecting the first actual on-boundary literal gives zero of 8,205 and one of 1,490, respectively (`2026-12-12--radialmonster--om1ii-ori-projection-limits`, self-verified #1252, V1 S1.56/G3/G11).
+
 In four normal Zenodo OM-3 ORFs, the nearest k5 candidate boundaries yield a stored-width step on 746 of 821 adjacent intervals with a missed earliest motif. The opposite-bracket control gives 13 of 821, and a separate dark cohort retains 175 of 212 under nearest projection (`2026-12-12--radialmonster--om3-nearest-motif-boundary`, self-verified #1247, V1 S1.55/G11).
 
 In six public OM-3 darks the uninterrupted capped-k5 walk hits 23,183 of 23,292 first motif starts and zero of 13,435 later overlaps. Fixed k4 and k6 hit far fewer first starts on the same roster. Two separate Zenodo files retain the candidate boundary preference (`2026-12-12--radialmonster--om3-overlap-boundary-support`, self-verified #1242, V1 S1.54/G11).
