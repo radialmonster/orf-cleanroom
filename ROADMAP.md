@@ -235,6 +235,8 @@ On PB040043.ORI, a piecewise motif projection improves vertical quotient contras
 
 The two Zenodo OM-3 ORIs favor different vertical offsets in their middle and lower contrast bands. The paired High Res ORFs and additional raw.pixls.us controls do not reproduce that pattern (`2026-12-12--radialmonster--ori-vertical-contrast-region-offsets`, self-verified #1143, V1 S1.31). The decoder still needs an independent crop or readout origin.
 
+Raw-bit motif chains in five OM-3 ORFs have more exact-pitch support under earliest-first overlap suppression. At ±64 bits latest-first reaches the same chain lengths at differing retained positions, and the two ORI chains remain short (`2026-12-12--radialmonster--raw-motif-overlap-chain-phase`, self-verified #1147, V1 S1.32). A separate row or restart measurement is needed to determine physical phase.
+
 ## Compressed work: decoder contracts
 
 Reproducible statistics about the candidate k=5 parse are not, on their own, getting the compressed variants closer to a decoder: many of them share the same parser and locator, so they are not independent votes for it, and several V1 G3 follow-ups end at the same missing piece (independent framing). For compressed work, aim at one complete, testable hypothesis at a time.
