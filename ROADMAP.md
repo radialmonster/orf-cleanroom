@@ -225,7 +225,7 @@ For the fixed candidate grammar, two literal motif octets determine whether the 
 
 Literal k=5 and one-bit-shifted k=4 both close all 3,909 published saturated-white motif intervals, while the dark controls separate them (`2026-12-12--radialmonster--literal-width-phase-equivalence`, self-verified #1127, V1 S1.26). A physical row boundary remains open.
 
-A capped k=5 walk from bit 64 accounts for all 20,420,640 declared sites and leaves five mixed bits in PB040038.ORF. Five OM-3 comparisons have extra complete words under the same rule (`2026-12-12--radialmonster--pb040038-bit64-capped-count`, self-verified #1130, V1 S1.27). A tail convention and independently registered sample check are still needed.
+A capped k=5 walk from bit 64 accounts for all 20,420,640 declared sites and leaves five mixed bits in PB040038.ORF. Five OM-3 comparisons have extra complete words under the same rule. Independent verification by @mszyndel reproduces all six ORFs and adds two ORIs with 221 and 16,957 excess words; the latter ends exactly at the strip boundary despite its wrong count (`2026-12-12--radialmonster--bit64-count-independent-reproduction`, upgrades #1130, V1 S1.27). A tail convention and independently registered sample check are still needed.
 
 PB040042.ORI retains the literal six-field motif at candidate columns 24 or higher in 2,618 of the last 3,283 blocks. Its modal column rises from 14 to 211 across eight bands, and 2,478 consecutive aligned pairs are exactly one declared width apart in words (`2026-12-12--radialmonster--ori-motif-column-drift`, self-verified #1133, V1 S1.28). The next test needs a row or restart anchor independent of this candidate walk.
 
@@ -238,6 +238,8 @@ The two Zenodo OM-3 ORIs favor different vertical offsets in their middle and lo
 Raw-bit motif chains in five OM-3 ORFs have more exact-pitch support under earliest-first overlap suppression. At ±64 bits latest-first reaches the same chain lengths at differing retained positions, and the two ORI chains remain short (`2026-12-12--radialmonster--raw-motif-overlap-chain-phase`, self-verified #1147, V1 S1.32). A separate row or restart measurement is needed to determine physical phase.
 
 Neighboring raw motif gaps account for 76 of 100 fixed-pitch tolerance rejects in two high-contrast Zenodo ORFs. The local rule also loses accepted gaps, and two raw.pixls.us ORIs show conflicting candidate advances (`2026-12-12--radialmonster--local-motif-pitch-gap-recovery`, self-verified #1150, V1 S1.33). A physical row or restart check remains open.
+
+Identical post-rejoin candidate values preserve paired state differences under unwrapped same-color left accumulation. With the same earlier-chain candidate reference, the floor-mean predictor reaches equality on all tested nonwhite windows at output 80, while median-gradient retains differences on several files (`2026-12-12--radialmonster--literal-head-candidate-state-persistence`, self-verified #1213, V1 S1.49/G11).
 
 On seven public OM-3 captures the forced motif head yields fewer large #961 candidate values, and the ordinary head's signed mean stays closer to the later window. Fixed partner rotations raise forced counts on dark, calm and ORI controls (`2026-12-12--radialmonster--om3-motif-head-value-tradeoff`, self-verified #1209, V1 S1.48/G11).
 
