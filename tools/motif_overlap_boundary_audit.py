@@ -90,6 +90,7 @@ def gap_report(tiles, brackets, width):
         later_hits += any(pos in brackets and brackets[pos][0][0] == pos for pos in hits[1:])
 
     intervals = defaultdict(Counter)
+    steps = Counter()
     for tile, start_ordinal in nearest_ordinals.items():
         next_tile = tile + 1
         if next_tile not in nearest_ordinals:
@@ -98,7 +99,9 @@ def gap_report(tiles, brackets, width):
                "source_off" if next_tile in native else
                "destination_off" if tile in native else "both_off")
         intervals[key]["eligible_edges"] += 1
-        if nearest_ordinals[next_tile] - start_ordinal == width:
+        step = nearest_ordinals[next_tile] - start_ordinal
+        steps[step] += 1
+        if step == width:
             intervals[key]["nearest_exact_width"] += 1
         # Switch one missed endpoint only. In the two-miss case switch the source.
         if tile in opposite_ordinals:
@@ -118,6 +121,13 @@ def gap_report(tiles, brackets, width):
             for (backward, forward), count in sorted(joint_distances.items())
         ],
         "adjacent_interval_groups": intervals,
+        "nearest_ordinal_step": {
+            "minimum": min(steps, default=None),
+            "maximum": max(steps, default=None),
+            "width_minus_one": steps[width - 1],
+            "width": steps[width],
+            "width_plus_one": steps[width + 1],
+        },
     }
 
 

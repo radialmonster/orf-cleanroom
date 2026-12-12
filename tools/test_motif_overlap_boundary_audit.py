@@ -61,6 +61,9 @@ class TestOverlapBoundaries(unittest.TestCase):
                           "opposite_bracket_exact_width": 0})
         self.assertEqual(result["adjacent_interval_groups"]["destination_off"],
                          {"eligible_edges": 1, "opposite_bracket_exact_width": 1})
+        self.assertEqual(result["nearest_ordinal_step"], {
+            "minimum": 2, "maximum": 3, "width_minus_one": 1, "width": 1, "width_plus_one": 0,
+        })
 
     def test_opposite_boundary_switches_only_source_when_both_miss(self):
         tiles = {0: [7], 1: [25]}
