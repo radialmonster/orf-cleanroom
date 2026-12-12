@@ -2533,3 +2533,13 @@ counts at stored width minus one, stored width, and stored width plus one.
     python -I -B tools/motif_overlap_boundary_audit.py samples/om3-flat-338-provenance.json --sample PA200012.ORF FILE
     python -I -B tools/motif_overlap_boundary_audit.py --manifest samples/manifest.csv --sample 7267 FILE
     python -I -B tools/test_motif_overlap_boundary_audit.py
+
+**`horizontal_predictor_control.py`** applies fixed clamp or wrap controls
+to the #961 adjacent-suffix field on complete ordinary nominal interiors.
+It compares both residual polarities and row-reset seeds of zero and the
+floored medians of the literal 0x0606 and 0x0600 arrays. Code occupancies
+and means are reported by horizontal parity and by later checkerboard
+class. These are conditional candidate states.
+
+    python -I -B tools/horizontal_predictor_control.py samples/om3-flat-338-provenance.json --sample PA210010.ORF FILE
+    python -I -B tools/test_horizontal_predictor_control.py
