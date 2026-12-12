@@ -239,6 +239,8 @@ Raw-bit motif chains in five OM-3 ORFs have more exact-pitch support under earli
 
 Neighboring raw motif gaps account for 76 of 100 fixed-pitch tolerance rejects in two high-contrast Zenodo ORFs. The local rule also loses accepted gaps, and two raw.pixls.us ORIs show conflicting candidate advances (`2026-12-12--radialmonster--local-motif-pitch-gap-recovery`, self-verified #1150, V1 S1.33). A physical row or restart check remains open.
 
+A fixed escape-width sweep with ordinary k=6 misses the declared sample count at all 153 widths on four public High Res files, while every width preserves its file's final complete-word endpoint (`2026-12-12--radialmonster--highres-fixed-escape-width-sweep`, self-verified #1159, V1 S1.35/G11). Cursor-dependent rules and physical framing are open.
+
 Three fixed motif-landmark suffix switches preserve the bit endpoint and miss the declared word count in five public OM-3 ORFs and ORIs (`2026-12-12--radialmonster--fixed-motif-landmark-width-switch`, self-verified #1154, V1 S1.34). The next width test needs an independent selector and must preserve exact W intervals while repairing W+1 intervals.
 
 ## Compressed work: decoder contracts
