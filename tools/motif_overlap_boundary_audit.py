@@ -22,10 +22,12 @@ from strip_start_audit import independent_strips, startup_zeros
 FAST_WORDS = 64
 
 
-def boundary_locations(bits, origin, positions, *, k=5, fast=True):
-    """Return exact query hits and the last complete candidate boundary reached."""
-    matches = set()
+def boundary_brackets(bits, origin, positions, *, k=5, fast=True):
+    """Map reached queries to their bracketing (bit, word ordinal) pairs."""
+    brackets = {}
     cursor = origin
+    ordinal = 0
+    previous = (cursor, ordinal)
     step = k + 1
     minimum_batch_bits = FAST_WORDS * step
     token = rf"(?:0{{0,11}}1[01]{{{k}}}|0{{12}}[01]{{12}})"
@@ -37,13 +39,23 @@ def boundary_locations(bits, origin, positions, *, k=5, fast=True):
                 matched = batch.match(bits, cursor, position)
                 if matched:
                     cursor = matched.end()
+                    ordinal += FAST_WORDS
                     continue
             end = word_end(bits, cursor, k)
             if end is None:
-                return matches, cursor
+                return brackets, cursor
+            previous = (cursor, ordinal)
             cursor = end
-        if cursor == position:
-            matches.add(position)
+            ordinal += 1
+        current = (cursor, ordinal)
+        brackets[position] = (current, current) if cursor == position else (previous, current)
+    return brackets, cursor
+
+
+def boundary_locations(bits, origin, positions, *, k=5, fast=True):
+    """Return exact query hits and the last complete candidate boundary reached."""
+    brackets, cursor = boundary_brackets(bits, origin, positions, k=k, fast=fast)
+    matches = {position for position, (left, _) in brackets.items() if left[0] == position}
     return matches, cursor
 
 
@@ -53,7 +65,52 @@ def summarize_positions(positions, matches, cursor):
             "on_boundary": sum(pos in matches for pos in positions)}
 
 
-def measure(payload, width, height, origin, *, compare_widths=False):
+def gap_report(tiles, brackets, width):
+    signed_nearest = Counter()
+    joint_distances = Counter()
+    nearest_ordinals = {}
+    native = set()
+    later_hits = 0
+    for tile, hits in tiles.items():
+        first = hits[0]
+        if first not in brackets:
+            continue
+        before, after = brackets[first]
+        backward, forward = first - before[0], after[0] - first
+        nearest = before if backward <= forward else after
+        nearest_ordinals[tile] = nearest[1]
+        if not backward:
+            native.add(tile)
+            continue
+        signed_nearest[nearest[0] - first] += 1
+        joint_distances[backward, forward] += 1
+        later_hits += any(pos in brackets and brackets[pos][0][0] == pos for pos in hits[1:])
+
+    intervals = defaultdict(Counter)
+    for tile, start_ordinal in nearest_ordinals.items():
+        next_tile = tile + 1
+        if next_tile not in nearest_ordinals:
+            continue
+        key = ("both_exact" if tile in native and next_tile in native else
+               "source_off" if next_tile in native else
+               "destination_off" if tile in native else "both_off")
+        intervals[key]["eligible_edges"] += 1
+        if nearest_ordinals[next_tile] - start_ordinal == width:
+            intervals[key]["nearest_exact_width"] += 1
+    return {
+        "earliest_reached": len(nearest_ordinals),
+        "earliest_off_boundary": sum(signed_nearest.values()),
+        "off_boundary_with_later_literal_hit": later_hits,
+        "signed_nearest_offset": signed_nearest,
+        "backward_forward_distances": [
+            [backward, forward, count]
+            for (backward, forward), count in sorted(joint_distances.items())
+        ],
+        "adjacent_interval_groups": intervals,
+    }
+
+
+def measure(payload, width, height, origin, *, compare_widths=False, audit_gaps=False):
     pitch = 6 * width + 12
     tiles = defaultdict(list)
     for pos in motif_positions(payload, origin, len(payload) * 8):
@@ -76,8 +133,9 @@ def measure(payload, width, height, origin, *, compare_widths=False):
     bits = "".join(OCTETS[byte] for byte in payload)
 
     def score(k):
-        matches, cursor = boundary_locations(bits, origin, queries, k=k)
-        return {
+        brackets, cursor = boundary_brackets(bits, origin, queries, k=k)
+        matches = {pos for pos, (left, _) in brackets.items() if left[0] == pos}
+        metrics = {
             "earliest": summarize_positions(earliest, matches, cursor),
             "changed_first": summarize_positions(changed_first, matches, cursor),
             "changed_last": summarize_positions(changed_last, matches, cursor),
@@ -86,6 +144,9 @@ def measure(payload, width, height, origin, *, compare_widths=False):
                 for offset, positions in displaced.items()
             },
         }
+        if audit_gaps and k == 5:
+            metrics["gap_audit"] = gap_report(tiles, brackets, width)
+        return metrics
 
     report = {
         "nominal_pitch": pitch,
@@ -104,6 +165,8 @@ def main():
                         metavar=("PUBLIC_NAME", "FILE"))
     parser.add_argument("--compare-widths", action="store_true",
                         help="also walk fixed k4 and k6 with the same 24-bit cap")
+    parser.add_argument("--audit-gaps", action="store_true",
+                        help="also score earliest-motif gaps and nearest-boundary intervals")
     args = parser.parse_args()
     records = {r["name"]: r for r in json.loads(args.provenance.read_text(encoding="utf-8"))}
     for name, filename in args.sample:
@@ -118,7 +181,8 @@ def main():
         width, height = info["width"], info["height"]
         if width <= 6 or startup_zeros(payload) != 39:
             raise ValueError(f"{name}: unexpected geometry or literal marker")
-        report = measure(payload, width, height, 40, compare_widths=args.compare_widths)
+        report = measure(payload, width, height, 40, compare_widths=args.compare_widths,
+                         audit_gaps=args.audit_gaps)
         print(json.dumps({"sample": name, "sha256": digest, "width": width,
                           "height": height, **report}, sort_keys=True), flush=True)
     return 0

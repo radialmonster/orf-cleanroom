@@ -48,6 +48,19 @@ class TestOverlapBoundaries(unittest.TestCase):
                 self.assertEqual(audit.boundary_locations(bits, 0, probes, k=k, fast=False),
                                  expected)
 
+    def test_gap_counts_keep_ties_and_adjacent_ordinals(self):
+        tiles = {0: [7, 12], 1: [24], 2: [39]}
+        brackets, reached = audit.boundary_brackets("100000" * 7, 0, (7, 12, 24, 39))
+        self.assertEqual(reached, 42)
+        self.assertEqual(brackets[7], ((6, 1), (12, 2)))
+        result = audit.gap_report(tiles, brackets, 3)
+        self.assertEqual(result["off_boundary_with_later_literal_hit"], 1)
+        self.assertEqual(result["signed_nearest_offset"], {-1: 1, -3: 1})
+        self.assertEqual(result["adjacent_interval_groups"]["source_off"],
+                         {"eligible_edges": 1, "nearest_exact_width": 1})
+        self.assertEqual(result["adjacent_interval_groups"]["destination_off"],
+                         {"eligible_edges": 1})
+
 
 if __name__ == "__main__":
     unittest.main()
