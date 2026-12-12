@@ -239,7 +239,9 @@ Raw-bit motif chains in five OM-3 ORFs have more exact-pitch support under earli
 
 Neighboring raw motif gaps account for 76 of 100 fixed-pitch tolerance rejects in two high-contrast Zenodo ORFs. The local rule also loses accepted gaps, and two raw.pixls.us ORIs show conflicting candidate advances (`2026-12-12--radialmonster--local-motif-pitch-gap-recovery`, self-verified #1150, V1 S1.33). A physical row or restart check remains open.
 
-Cross-body controls show different preferred fixed receiver word counts on the tested public ORFs. E-PL8 1752 reaches one transition at the original count and three with one extra word. The held-out E-M1 Mark II 1996 and E-M5 Mark III 3573 High Res captures favor the original count and reach 30 and 158 exact transitions (2026-12-12--radialmonster--cross-body-motif-count-controls, self-verified #1186, V1 S1.42/G11).
+The frozen next-tile receiver rules produce only isolated hits on four public OM-3 raw.pixls.us ORIs and a separate normal ORF. Zenodo PB040042.ORI and PB040043.ORI reach 33 and 3 exact transitions, extended to 38 and 4 with the +1 endpoint fallback (`2026-12-12--radialmonster--om3-ori-receiver-chain-transfer`, self-verified #1189, V1 S1.43/G11).
+
+Cross-body controls show different preferred fixed receiver word counts on the tested public ORFs. E-PL8 1752 reaches one transition at the original count and three with one extra word. The held-out E-M1 Mark II 1996 and E-M5 Mark III 3573 High Res captures favor the original count and reach 30 and 158 exact transitions (`2026-12-12--radialmonster--cross-body-motif-count-controls`, self-verified #1186, V1 S1.42/G11).
 
 Source-only capped k5 walks predict long literal motif chains on public OM-3 darks. A one-bit fallback extends PB040039 from 201 to 380 transitions, and E-P5 sample 1090 has an exact 176-transition chain (2026-12-12--radialmonster--source-only-motif-receiver-chains, self-verified #1183, V1 S1.41/G11). Independent physical coordinates remain open.
 
