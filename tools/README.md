@@ -2453,3 +2453,13 @@ public CC0 provenance before measurement; matching is by hash, not local name.
     python -I -B tools/high_res_bit_depth_audit.py --pair pair1 LOW_ORF HIGH_ORF LOW_ORI HIGH_ORI
     python -I -B tools/high_res_bit_depth_audit.py --records PROVENANCE_JSON --pair pair1 LOW_ORF HIGH_ORF LOW_ORI HIGH_ORI
     python -I -B tools/test_high_res_bit_depth_audit.py
+
+**`level_tag_relation.py`** reproduces #1118's literal stored-order
+ImageProcessing 0x0600/0x0606 comparison on hash-verified public CC0 inputs.
+It prints both SHORT/count-four arrays, floor-match counts and remainders.
+It does not infer CFA registration, physical units or reconstructed black levels.
+Two generated controls distinguish floor division from exact scaling/rounding
+and show that a wrong component permutation can fail.
+
+    python -I -B tools/level_tag_relation.py samples/om3-flat-338-provenance.json --sample PA200010.ORF FILE
+    python -I -B tools/test_level_tag_relation.py
