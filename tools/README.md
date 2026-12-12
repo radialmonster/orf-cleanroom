@@ -2453,3 +2453,14 @@ public CC0 provenance before measurement; matching is by hash, not local name.
     python -I -B tools/high_res_bit_depth_audit.py --pair pair1 LOW_ORF HIGH_ORF LOW_ORI HIGH_ORI
     python -I -B tools/high_res_bit_depth_audit.py --records PROVENANCE_JSON --pair pair1 LOW_ORF HIGH_ORF LOW_ORI HIGH_ORI
     python -I -B tools/test_high_res_bit_depth_audit.py
+
+**`bit64_count_audit.py`** reproduces #1130's frozen bit-64 capped-k5
+count through the declared strip end. It separates the endpoint at W*H words
+from total complete words, mixed terminal bits and the bit-40 comparator.
+It requires the literal startup and exact retained public CC0 hash. Four
+generated tests cover every truncation, arbitrary capped values, mixed tails,
+wrong target counts and startup rejection. Candidate coverage does not identify
+physical samples, a non-emitting startup word or a padding convention.
+
+    python -I -B tools/bit64_count_audit.py samples/om-system-pen-om-3-om-5-mark-ii-zenodo-provenance.json --sample PB040038.ORF FILE
+    python -I -B tools/test_bit64_count_audit.py
