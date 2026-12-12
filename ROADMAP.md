@@ -225,7 +225,7 @@ For the fixed candidate grammar, two literal motif octets determine whether the 
 
 Literal k=5 and one-bit-shifted k=4 both close all 3,909 published saturated-white motif intervals, while the dark controls separate them (`2026-12-12--radialmonster--literal-width-phase-equivalence`, self-verified #1127, V1 S1.26). A physical row boundary remains open.
 
-A capped k=5 walk from bit 64 accounts for all 20,420,640 declared sites and leaves five mixed bits in PB040038.ORF. Five OM-3 comparisons have extra complete words under the same rule (`2026-12-12--radialmonster--pb040038-bit64-capped-count`, self-verified #1130, V1 S1.27). A tail convention and independently registered sample check are still needed.
+A capped k=5 walk from bit 64 accounts for all 20,420,640 declared sites and leaves five mixed bits in PB040038.ORF. Five OM-3 comparisons have extra complete words under the same rule. Independent verification by @mszyndel reproduces all six ORFs and adds two ORIs with 221 and 16,957 excess words; the latter ends exactly at the strip boundary despite its wrong count (`2026-12-12--radialmonster--bit64-count-independent-reproduction`, upgrades #1130, V1 S1.27). A tail convention and independently registered sample check are still needed.
 
 PB040042.ORI retains the literal six-field motif at candidate columns 24 or higher in 2,618 of the last 3,283 blocks. Its modal column rises from 14 to 211 across eight bands, and 2,478 consecutive aligned pairs are exactly one declared width apart in words (`2026-12-12--radialmonster--ori-motif-column-drift`, self-verified #1133, V1 S1.28). The next test needs a row or restart anchor independent of this candidate walk.
 
