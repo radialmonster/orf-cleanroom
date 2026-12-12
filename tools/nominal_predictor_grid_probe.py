@@ -108,10 +108,14 @@ def candidate_block(bits, sources):
     return residuals
 
 
-def measure(payload, width, origin, rows):
+def grid_chain(payload, width, origin):
     bits = "".join(OCTETS[byte] for byte in payload)
     _, edges = shared_early_receivers(payload, width, origin, bits)
-    chain = earliest_longest_chain(dict(edges))
+    return bits, earliest_longest_chain(dict(edges))
+
+
+def measure(payload, width, origin, rows):
+    bits, chain = grid_chain(payload, width, origin)
     reports = []
     proposed = min(len(chain), CHAIN_NODE_LIMIT) // rows
     for index in range(proposed):

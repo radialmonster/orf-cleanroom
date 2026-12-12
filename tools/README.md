@@ -2474,3 +2474,21 @@ and show that a wrong component permutation can fail.
 
     python -I -B tools/level_tag_relation.py samples/om3-flat-338-provenance.json --sample PA200010.ORF FILE
     python -I -B tools/test_level_tag_relation.py
+
+### Nominal predictor grid and donor mean transfer
+
+**`nominal_predictor_grid_probe.py`** compares fixed candidate predictor rules
+on motif-chain coordinates. Differences in drift across averaging rules can
+be measured without deciding the physical row positions. For each drift
+band the tool skips the first eight columns. It skips the first eight rows
+before selecting four at the top, then selects the last four rows.
+
+**`nominal_grid_bias_transfer.py`** fits the residual mean from the first
+complete aligned 64-row block of a separate hash-verified CC0 donor. It
+compares no subtraction, one donor mean, and two donor ordinal-parity means
+under the fixed unrounded predictor on the same 32- and 64-row recipient
+blocks from chain nodes 64 through 255. The output lists donor counts and
+recipient support and reports aggregate drift and lag-2 statistics.
+
+    python -I -B tools/nominal_grid_bias_transfer.py samples/om3-flat-338-provenance.json --pair PA200013.ORF DONOR_FILE PA200012.ORF RECIPIENT_FILE
+    python -I -B tools/test_nominal_grid_bias_transfer.py
