@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from motif_receiver_chains import chain_summary, prescribed_counts
+from motif_receiver_chains import chain_summary, prescribed_counts, shifted_endpoint_summary
 
 
 class MotifReceiverChains(unittest.TestCase):
@@ -12,6 +12,15 @@ class MotifReceiverChains(unittest.TestCase):
         bits = "0100000" + "100000" + "100000" + "0"
         match = prescribed_counts(8).match(bits)
         self.assertEqual((match.end(1), match.end(2), match.end(3)), (7, 13, 19))
+
+    def test_shifted_control_uses_common_support(self):
+        predictions = [(100, 6000), (6000, 10096), (200, 5000), (10096, 14200)]
+        positions = {6000, 6064, 10096, 5000, 14200}
+        summary = shifted_endpoint_summary(predictions, lambda p: p // 4096, positions, 15000)
+        self.assertEqual(summary["opportunities"], 2)
+        self.assertEqual(summary["chains"][0]["longest_chain"], 2)
+        self.assertEqual(summary["chains"][64]["edges"], 1)
+        self.assertEqual(summary["chains"][-64]["edges"], 0)
 
     def test_chain_does_not_bridge_missing_edge(self):
         summary = chain_summary({10: 20, 20: 30, 40: 50}, lambda p: p // 10)
