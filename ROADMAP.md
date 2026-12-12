@@ -239,6 +239,8 @@ Raw-bit motif chains in five OM-3 ORFs have more exact-pitch support under earli
 
 Neighboring raw motif gaps account for 76 of 100 fixed-pitch tolerance rejects in two high-contrast Zenodo ORFs. The local rule also loses accepted gaps, and two raw.pixls.us ORIs show conflicting candidate advances (`2026-12-12--radialmonster--local-motif-pitch-gap-recovery`, self-verified #1150, V1 S1.33). A physical row or restart check remains open.
 
+The continuous marker-start capped k5 walk reaches 6,129 of 6,130 exact-chain motifs in high-resolution PB040042.ORF. Every measured adjacent pair of reached motifs is W candidate words apart on eight tested ORFs and two ORIs. Excess complete words follow the declared count on all ten inputs (`2026-12-12--radialmonster--om3-continuous-motif-strip-accounting`, self-verified #1201, V1 S1.46/G11).
+
 A fixed half-pitch translation restores all common-support sources on Zenodo PB040038.ORF and PB040042.ORF. Their exact chains reach 3,909 and 6,129 transitions with zero shifted hits. The separate ISO 200 dark and white frames reproduce the support recovery (`2026-12-12--radialmonster--motif-midpoint-phase-control`, self-verified #1197, V1 S1.45/G11).
 
 Two public Zenodo OM-3 ORIs and the PB040043 High Res companion ORF have exact chains of 33, 3 and 77 transitions on common support. The 32 fixed phase-preserving endpoint shifts yield zero hits on those three files. PB040042.ORF has no common-support sources (`2026-12-12--radialmonster--om3-ori-shifted-receiver-controls`, self-verified #1193, V1 S1.44/G11).
