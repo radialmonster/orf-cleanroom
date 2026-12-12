@@ -227,6 +227,8 @@ Literal k=5 and one-bit-shifted k=4 both close all 3,909 published saturated-whi
 
 A capped k=5 walk from bit 64 accounts for all 20,420,640 declared sites and leaves five mixed bits in PB040038.ORF. Five OM-3 comparisons have extra complete words under the same rule (`2026-12-12--radialmonster--pb040038-bit64-capped-count`, self-verified #1130, V1 S1.27). A tail convention and independently registered sample check are still needed.
 
+PB040042.ORI retains the literal six-field motif at candidate columns 24 or higher in 2,618 of the last 3,283 blocks. Its modal column rises from 14 to 211 across eight bands, and 2,478 consecutive aligned pairs are exactly one declared width apart in words (`2026-12-12--radialmonster--ori-motif-column-drift`, self-verified #1133, V1 S1.28). The next test needs a row or restart anchor independent of this candidate walk.
+
 ## Compressed work: decoder contracts
 
 Reproducible statistics about the candidate k=5 parse are not, on their own, getting the compressed variants closer to a decoder: many of them share the same parser and locator, so they are not independent votes for it, and several V1 G3 follow-ups end at the same missing piece (independent framing). For compressed work, aim at one complete, testable hypothesis at a time.
