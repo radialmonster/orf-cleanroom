@@ -15,6 +15,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from capped_prefix_counts import word_end
 from motif_ordinal_repeat import adjacent_motif_edges
+from motif_single_width_repair import repairs
 from motif_two_bit_steps import read_bits
 from strip_start_audit import independent_strips, startup_zeros
 
@@ -44,9 +45,21 @@ def classify(bits, target):
     return OTHER
 
 
-def measure(payload, width, height):
-    return {tile: classify(read_bits(payload, start + 48, end), width - 6)
-            for tile, start, end in adjacent_motif_edges(payload, width, height)}
+def measure(payload, width, height, *, latest=False, check_ambiguity=False):
+    labels = {}
+    bounds = {}
+    ambiguous = set()
+    target = width - 6
+    for tile, start, end in adjacent_motif_edges(payload, width, height, latest=latest):
+        bits = read_bits(payload, start + 48, end)
+        label = classify(bits, target)
+        labels[tile] = label
+        bounds[tile] = (start, end)
+        if check_ambiguity and label != EXACT:
+            choices = repairs(bits, target)[3]
+            if sum(k == 6 for _, k, _ in choices) > 5100:
+                ambiguous.add(tile)
+    return labels, bounds, ambiguous
 
 
 def compare(recipients, donors, minimum):
@@ -99,17 +112,26 @@ def summarize(classifications):
     }
 
 
+def pooled_controls(classifications):
+    report = summarize(classifications)
+    return {key: report[key] for key in ("pairwise_pooled", "two_donor_pooled")}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("provenance", type=Path)
     parser.add_argument("--sample", nargs=2, action="append", required=True,
                         metavar=("PUBLIC_NAME", "FILE"))
+    parser.add_argument("--sensitivity-controls", action="store_true",
+                        help="also compare last motifs and omit highly ambiguous repair intervals")
     args = parser.parse_args()
     if len(args.sample) != 4 or len({name for name, _ in args.sample}) != 4:
         parser.error("four distinct public captures are required")
     records = {r["name"]: r for r in json.loads(args.provenance.read_text(encoding="utf-8"))}
     classifications = {}
     summaries = []
+    first_common, last_common, unambiguous = {}, {}, {}
+    control_counts = []
     geometry = None
     seen = set()
     for name, filename in args.sample:
@@ -126,11 +148,35 @@ def main():
         if dims[0] <= 6 or startup_zeros(payload) != 39 or (geometry and dims != geometry):
             raise ValueError(f"{name}: common geometry and 39-zero marker required")
         geometry = dims
-        tiles = measure(payload, *dims)
+        tiles, bounds, ambiguous = measure(payload, *dims,
+                                           check_ambiguity=args.sensitivity_controls)
         classifications[name] = tiles
         summaries.append({"sample": name, "sha256": digest, "counts": Counter(tiles.values())})
-    print(json.dumps({"samples": summaries, "geometry": geometry, "offsets": OFFSETS,
-                      **summarize(classifications)}, sort_keys=True))
+        if args.sensitivity_controls:
+            last, last_bounds, _ = measure(payload, *dims, latest=True)
+            common = tiles.keys() & last.keys()
+            first_common[name] = {tile: tiles[tile] for tile in common}
+            last_common[name] = {tile: last[tile] for tile in common}
+            unambiguous[name] = {tile: label for tile, label in tiles.items()
+                                 if tile not in ambiguous}
+            control_counts.append({
+                "sample": name,
+                "sha256": digest,
+                "coeligible_edges": len(common),
+                "different_interval": sum(bounds[tile] != last_bounds[tile] for tile in common),
+                "change_in_failure_category": sum(tiles[tile] != last[tile] for tile in common),
+                "ambiguous_intervals_removed": len(ambiguous),
+            })
+    report = {"samples": summaries, "geometry": geometry, "offsets": OFFSETS,
+              **summarize(classifications)}
+    if args.sensitivity_controls:
+        report["sensitivity_controls"] = {
+            "samples": control_counts,
+            "first_on_coeligible": pooled_controls(first_common),
+            "last_on_coeligible": pooled_controls(last_common),
+            "first_excluding_many_repairs": pooled_controls(unambiguous),
+        }
+    print(json.dumps(report, sort_keys=True))
     return 0
 
 

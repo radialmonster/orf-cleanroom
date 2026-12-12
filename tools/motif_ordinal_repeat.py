@@ -38,14 +38,17 @@ def complete_events(bits, target):
     return events if count == target else None
 
 
-def adjacent_motif_edges(payload, width, height):
-    """Yield complete leftmost motifs in adjacent nominal pitch tiles."""
+def adjacent_motif_edges(payload, width, height, *, latest=False):
+    """Yield complete selected motifs in adjacent nominal pitch tiles."""
     pitch = 6 * width + 12
     anchors = {}
     for pos in motif_positions(payload, 40, len(payload) * 8):
         row = (pos - 40) // pitch
         if row < height:
-            anchors.setdefault(row, pos)
+            if latest:
+                anchors[row] = pos
+            else:
+                anchors.setdefault(row, pos)
     for row, first in anchors.items():
         next_anchor = anchors.get(row + 1)
         if next_anchor is not None and next_anchor >= first + 48:
