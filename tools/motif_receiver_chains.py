@@ -7,6 +7,8 @@ hits, a one-bit allowance on either side, neighboring prescribed counts,
 fixed pitch and a raw-only unique pitch-window control. Optionally compare
 byte-phase-preserving endpoint shifts over a common set of eligible sources,
 with an optional comparison against a grid translated by half a tile.
+Optionally compare the longest exact chain to a continuous marker-start walk
+and the TIFF payload word count.
 """
 import argparse
 from bisect import bisect_left, bisect_right
@@ -19,7 +21,7 @@ import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from capped_prefix_counts import OCTETS
+from capped_prefix_counts import OCTETS, word_end
 from motif_interior_probe import motif_positions
 from strip_start_audit import independent_strips, startup_zeros
 
@@ -34,11 +36,16 @@ def prescribed_counts(width):
     return re.compile(f"({token}{{{width - 7}}})({token})?({token})?")
 
 
-def chain_summary(edges, tile):
-    incoming = set(edges.values())
+def chain_lengths(edges):
     lengths = {}
     for source, receiver in sorted(edges.items(), reverse=True):
         lengths[source] = 1 + lengths.get(receiver, 0)
+    return lengths
+
+
+def chain_summary(edges, tile):
+    incoming = set(edges.values())
+    lengths = chain_lengths(edges)
     longest = max(lengths.values(), default=0)
     starters = [source for source, length in lengths.items() if length == longest]
     return {
@@ -48,6 +55,58 @@ def chain_summary(edges, tile):
         "origins_with_at_least_ten": sum(n >= 10 for n in lengths.values()),
         "maximal_runs_with_at_least_ten": sum(n >= 10 for s, n in lengths.items() if s not in incoming),
         "earliest_longest_chain_start_tile": min(map(tile, starters), default=None),
+    }
+
+
+def earliest_longest_chain(edges):
+    lengths = chain_lengths(edges)
+    if not lengths:
+        return []
+    longest = max(lengths.values())
+    first = min(source for source, length in lengths.items() if length == longest)
+    chain = [first]
+    while chain[-1] in edges:
+        chain.append(edges[chain[-1]])
+    return chain
+
+
+def continuous_chain_support(bits, origin, chain, width, height):
+    """Score the fixed chain against one uninterrupted walk from the marker."""
+    matched = []
+    index = 0
+    at = origin
+    words = 0
+    target = width * height
+    target_end = None
+    while at < len(bits):
+        while index < len(chain) and chain[index] <= at:
+            if chain[index] == at:
+                matched.append((index, words))
+            index += 1
+        end = word_end(bits, at)
+        if end is None:
+            break
+        at = end
+        words += 1
+        if words == target:
+            target_end = at
+
+    adjacent_word_counts = Counter(
+        count_b - count_a for (index_a, count_a), (index_b, count_b) in zip(matched, matched[1:])
+        if index_b == index_a + 1
+    )
+    return {
+        "chain_motifs": len(chain),
+        "matching_chain_motifs": len(matched),
+        "first_matching_chain_index": matched[0][0] if matched else None,
+        "last_matching_chain_index": matched[-1][0] if matched else None,
+        "first_matching_word_ordinal": matched[0][1] if matched else None,
+        "last_matching_word_ordinal": matched[-1][1] if matched else None,
+        "adjacent_matching_word_counts": dict(adjacent_word_counts),
+        "complete_words": words,
+        "complete_words_minus_geometry": words - target,
+        "bits_after_geometry_count": None if target_end is None else len(bits) - target_end,
+        "residual_bits": len(bits) - at,
     }
 
 
@@ -116,7 +175,7 @@ def midpoint_endpoint_summary(predictions, tile, positions, limit, origin, pitch
     }
 
 
-def predict(payload, width, origin, shifted_control=False, midpoint_control=False):
+def predict(payload, width, origin, shifted_control=False, midpoint_control=False, strip_height=None):
     pitch = 6 * width + 12
     limit = len(payload) * 8
     anchors = motif_positions(payload, origin, limit)
@@ -177,6 +236,9 @@ def predict(payload, width, origin, shifted_control=False, midpoint_control=Fals
     if midpoint_control:
         result["midpoint_control"] = midpoint_endpoint_summary(
             predictions, tile, positions, limit, origin, pitch)
+    if strip_height is not None:
+        chain = earliest_longest_chain(graphs["exact"])
+        result["strip_accounting"] = continuous_chain_support(bits, origin, chain, width, strip_height)
     return result
 
 
@@ -188,6 +250,8 @@ def main():
                         help="score offsets -1024 to 1024 in 64-bit steps on common next-tile support")
     parser.add_argument("--midpoint-control", action="store_true",
                         help="compare common shift support using original and half-tile grids")
+    parser.add_argument("--strip-accounting", action="store_true",
+                        help="compare the longest exact chain against a continuous marker-start walk")
     args = parser.parse_args()
     records = {r["name"]: r for r in json.loads(args.provenance.read_text(encoding="utf-8"))}
     for name, filename in args.sample:
@@ -204,7 +268,8 @@ def main():
         if width <= 6 or zeros not in (39, 47):
             raise ValueError("unexpected width or literal marker")
         result = predict(payload, width, zeros + 1, shifted_control=args.shifted_control,
-                         midpoint_control=args.midpoint_control)
+                         midpoint_control=args.midpoint_control,
+                         strip_height=geometry["height"] if args.strip_accounting else None)
         print(json.dumps({"sample": name, "sha256": digest, "width": width, **result},
                          sort_keys=True), flush=True)
     return 0

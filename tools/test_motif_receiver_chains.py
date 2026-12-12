@@ -5,7 +5,8 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from motif_receiver_chains import (
-    chain_summary, midpoint_endpoint_summary, prescribed_counts, shifted_endpoint_summary,
+    chain_summary, continuous_chain_support, earliest_longest_chain, midpoint_endpoint_summary,
+    prescribed_counts, shifted_endpoint_summary,
 )
 
 
@@ -36,6 +37,19 @@ class MotifReceiverChains(unittest.TestCase):
                          {"original": 1, "midpoint": 1, "both": 0, "union": 2})
         self.assertEqual(panels["union"]["chains"][0]["edges"], 2)
         self.assertEqual(panels["midpoint"]["chains"][64]["edges"], 1)
+
+    def test_continuous_walk_retains_boundary_and_count_differences(self):
+        chain = [0, 6, 13, 18, 24]
+        summary = continuous_chain_support("100000" * 8 + "000", 0, chain, 1, 7)
+        self.assertEqual(summary["matching_chain_motifs"], 4)
+        self.assertEqual(summary["adjacent_matching_word_counts"], {1: 2})
+        self.assertEqual(summary["complete_words_minus_geometry"], 1)
+        self.assertEqual(summary["bits_after_geometry_count"], 9)
+        self.assertEqual(summary["residual_bits"], 3)
+
+    def test_longest_chain_uses_earliest_origin_on_ties(self):
+        self.assertEqual(earliest_longest_chain({10: 20, 30: 40}), [10, 20])
+        self.assertEqual(earliest_longest_chain({}), [])
 
     def test_chain_does_not_bridge_missing_edge(self):
         summary = chain_summary({10: 20, 20: 30, 40: 50}, lambda p: p // 10)
