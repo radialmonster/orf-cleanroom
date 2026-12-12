@@ -239,6 +239,8 @@ Raw-bit motif chains in five OM-3 ORFs have more exact-pitch support under earli
 
 Neighboring raw motif gaps account for 76 of 100 fixed-pitch tolerance rejects in two high-contrast Zenodo ORFs. The local rule also loses accepted gaps, and two raw.pixls.us ORIs show conflicting candidate advances (`2026-12-12--radialmonster--local-motif-pitch-gap-recovery`, self-verified #1150, V1 S1.33). A physical row or restart check remains open.
 
+Exact capped-k5 closure in +2-bit OM-3 motif gaps occurs in 55/490 of the #338 control edges and 93/278 of the additional eligible edges. Each exact closure has two separated seven-bit words (`2026-12-12--radialmonster--separated-two-bit-motif-steps`, self-verified #1167, V1 S1.37/G11). A transferable independent signal for those positions remains open.
+
 All 92,881 bounded shifted-k4 departures on the tested saturated-white OM-3 bands rejoin after a five-bit and a seven-bit word (`2026-12-12--radialmonster--white-shifted-k4-clock-rejoins`, self-verified #1163, V1 S1.36). The unchanged bit and word totals leave the interior sample or restart boundary open.
 
 A fixed escape-width sweep with ordinary k=6 misses the declared sample count at all 153 widths on four public High Res files, while every width preserves its file's final complete-word endpoint (`2026-12-12--radialmonster--highres-fixed-escape-width-sweep`, self-verified #1159, V1 S1.35/G11). Cursor-dependent rules and physical framing are open.
