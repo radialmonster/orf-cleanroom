@@ -237,6 +237,8 @@ The two Zenodo OM-3 ORIs favor different vertical offsets in their middle and lo
 
 Raw-bit motif chains in five OM-3 ORFs have more exact-pitch support under earliest-first overlap suppression. At ±64 bits latest-first reaches the same chain lengths at differing retained positions, and the two ORI chains remain short (`2026-12-12--radialmonster--raw-motif-overlap-chain-phase`, self-verified #1147, V1 S1.32). A separate row or restart measurement is needed to determine physical phase.
 
+Neighboring raw motif gaps account for 76 of 100 fixed-pitch tolerance rejects in two high-contrast Zenodo ORFs. The local rule also loses accepted gaps, and two raw.pixls.us ORIs show conflicting candidate advances (`2026-12-12--radialmonster--local-motif-pitch-gap-recovery`, self-verified #1150, V1 S1.33). A physical row or restart check remains open.
+
 ## Compressed work: decoder contracts
 
 Reproducible statistics about the candidate k=5 parse are not, on their own, getting the compressed variants closer to a decoder: many of them share the same parser and locator, so they are not independent votes for it, and several V1 G3 follow-ups end at the same missing piece (independent framing). For compressed work, aim at one complete, testable hypothesis at a time.
