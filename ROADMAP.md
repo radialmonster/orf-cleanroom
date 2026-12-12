@@ -219,6 +219,8 @@ On the same 17 files, the selected raw IFD is IFD0. Its Orientation is 1 on 16 f
 
 OM-3 ImageProcessing tags `0x0600` and `0x0606` satisfy floor division by four on 48/48 stored components across twelve public captures (`2026-12-12--radialmonster--om3-imageprocessing-level-tag-relation`, self-verified #1118, V1 S1.25). Independent dark-frame calibration and CFA registration are still needed.
 
+At the shared dark-frame break, two candidate continuations rejoin after two words and agree on all 4,096 tested downstream fields per file. The fixed lookahead changes the preceding field (`2026-12-12--radialmonster--dark-motif-lookahead-ambiguity`, self-verified #1121, V1 S1.26). An independent boundary or value measurement is still needed.
+
 ## Compressed work: decoder contracts
 
 Reproducible statistics about the candidate k=5 parse are not, on their own, getting the compressed variants closer to a decoder: many of them share the same parser and locator, so they are not independent votes for it, and several V1 G3 follow-ups end at the same missing piece (independent framing). For compressed work, aim at one complete, testable hypothesis at a time.
