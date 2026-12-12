@@ -239,6 +239,8 @@ Raw-bit motif chains in five OM-3 ORFs have more exact-pitch support under earli
 
 Neighboring raw motif gaps account for 76 of 100 fixed-pitch tolerance rejects in two high-contrast Zenodo ORFs. The local rule also loses accepted gaps, and two raw.pixls.us ORIs show conflicting candidate advances (`2026-12-12--radialmonster--local-motif-pitch-gap-recovery`, self-verified #1150, V1 S1.33). A physical row or restart check remains open.
 
+One ordinary width increase can repair 89 of 118 failed motif interiors on four public OM-3 ISO 800 darks. The last word always supplies an exact repair on the 79 failures already at the expected count with one bit left (`2026-12-12--radialmonster--iso800-single-width-motif-repairs`, self-verified #1179, V1 S1.40/G11). The physical role of that bit remains open.
+
 On four public OM-3 ISO 800 darks, literal capped k5 matches the endpoint and count in 15,180/15,298 motif intervals, while the tested shifted capped k4 configuration has zero exact matches. Both match the 3,909 white-control intervals (`2026-12-12--radialmonster--om3-iso800-motif-width-contrast`, self-verified #1175, V1 S1.39/G11). Physical sample boundaries remain open.
 
 Between independent literal motif anchors, all six pairs of public OM-3 ISO 800 darks show 7,112–7,506 matching longer-word positions. The strongest tested shifted comparison gives 2,059 (`2026-12-12--radialmonster--om3-dark-motif-ordinal-repeat`, self-verified #1171, V1 S1.38/G11). Transfer and physical sample positions remain open.
