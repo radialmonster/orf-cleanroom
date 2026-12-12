@@ -52,6 +52,14 @@ class Grammars(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'no_initial_one'):
             p.probe(b'\0' * 8, 1, 1, 8)
 
+    def test_explicit_grammar_pairs_replace_defaults(self):
+        payload = b'\x80' + b'\0' * 6
+        result = p.probe(payload, 1, 1, len(payload), grammars=[(6, 20), (6, 8)])
+        hypotheses = result['hypotheses']
+        self.assertEqual([r['escape_raw_bits'] for r in hypotheses], [20, 8])
+        self.assertEqual([r['words'] for r in hypotheses], [1, 2])
+        self.assertEqual([r['residual_bits'] for r in hypotheses], [23, 15])
+
     def test_full_payload_size_is_not_prefix_size(self):
         payload = b'\x80' + b'\xff' * 31
         small = p.probe(payload, 5, 5, 8)

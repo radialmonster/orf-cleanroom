@@ -12,7 +12,8 @@ padding, physical framing, or an identified tail grammar.
 
 **`bit_depth_grammar_probe.py`** compares the fixed (suffix width, raw escape
 width) pairs (5,12), (5,14), (6,12), (6,14) after the literal initial zeros
-and one. It counts complete words in a declared payload prefix, checks the
+and one. Pass one or more `--grammar SUFFIX_BITS ESCAPE_BITS` arguments to
+replace those defaults. Each supplied pair gets its own parse. It counts complete words in a declared payload prefix, checks the
 strict escape-value floor separately, and reports whole-payload minimum bit
 budgets for an assumed one word per stored site. Optional active dimensions
 are supplied explicitly from an independent report. This controlled #949/#951

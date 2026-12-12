@@ -3,7 +3,8 @@
 
 After the literal initial zeros and one, use q<12 zeros, one, k suffix bits;
 twelve zeros instead start an escape with D raw bits. Freeze (k,D) to
-(5,12), (5,14), (6,12), (6,14). All escape values are accepted for counting;
+(5,12), (5,14), (6,12), (6,14) by default. An explicit list can replace
+these pairs. All escape values are accepted for counting;
 separately report the first violation of the strict v >= 12*2**k floor.
 Only a caller-selected payload prefix is parsed. The entire declared payload
 supplies a minimum-bit-budget check for one word per stored site, and optional
@@ -42,7 +43,7 @@ def scan(bits, start, k, raw_bits):
         lengths[length] = lengths.get(length, 0) + 1
         if escape:
             escapes += 1
-            if int(bits[pos + 12:end], 2) < 12 * (1 << k):
+            if (int(bits[pos + 12:end], 2) >> k) < 12:
                 below_floor += 1
                 if first_bad is None:
                     first_bad = {'word_index': words, 'payload_bit': pos}
@@ -62,7 +63,7 @@ def minimum_budget(payload_bits, marker_bits, sites, k):
     return payload_bits - marker_bits - sites * (k + 1)
 
 
-def probe(payload, width, height, prefix_bytes, active=None):
+def probe(payload, width, height, prefix_bytes, active=None, grammars=GRAMMARS):
     zeros = startup_zeros(payload)
     if zeros is None:
         raise ValueError('no_initial_one')
@@ -72,7 +73,7 @@ def probe(payload, width, height, prefix_bytes, active=None):
         raise ValueError('prefix_does_not_include_initial_one')
     full_bits = 8 * len(payload)
     hypotheses = []
-    for k, raw_bits in GRAMMARS:
+    for k, raw_bits in grammars:
         result = scan(bits, start, k, raw_bits)
         result.update(k=k, escape_raw_bits=raw_bits,
                       min_bits_per_word=k + 1,
@@ -90,6 +91,9 @@ def probe(payload, width, height, prefix_bytes, active=None):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--prefix-bytes', required=True, type=int)
+    parser.add_argument('--grammar', type=int, nargs=2, action='append',
+                        metavar=('SUFFIX_BITS', 'ESCAPE_BITS'),
+                        help='replace default pairs with one or more fixed pairs')
     parser.add_argument('--active', type=int, nargs=2, metavar=('WIDTH', 'HEIGHT'),
                         help='optional independently reported active dimensions, not inferred')
     parser.add_argument('--sample', nargs=3, action='append', required=True,
@@ -97,6 +101,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.prefix_bytes < 1 or (args.active is not None and min(args.active) < 1):
         parser.error('prefix and active dimensions must be positive')
+    grammars = args.grammar or GRAMMARS
+    if any(min(k, raw_bits) < 1 for k, raw_bits in grammars):
+        parser.error('grammar widths must be positive')
     for name, digest, path in args.sample:
         if (not name or not name.isascii() or not name.isprintable()
                 or any(c in name for c in '/\\') or not re.fullmatch('[0-9a-f]{64}', digest)):
@@ -105,7 +112,8 @@ def main(argv=None):
         if hashlib.sha256(data).hexdigest() != digest:
             raise ValueError('input_hash_mismatch')
         geometry, payload = independent_strips(data)
-        result = probe(payload, geometry['width'], geometry['height'], args.prefix_bytes, args.active)
+        result = probe(payload, geometry['width'], geometry['height'],
+                       args.prefix_bytes, args.active, grammars)
         result.update(name=name, sha256=digest, strip_count=geometry['strip_count'])
         print(json.dumps(result, sort_keys=True), flush=True)
     return 0
