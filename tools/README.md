@@ -2527,6 +2527,8 @@ The opposite-bracket control changes one missed endpoint to its other
 adjacent boundary, changing the source when both endpoints miss.
 The same report separately counts exact-width intervals when choosing the
 first literal motif actually on the walk in each tile, without projection.
+For nearest projection it also reports the ordinal-step range and the
+counts at stored width minus one, stored width, and stored width plus one.
 
     python -I -B tools/motif_overlap_boundary_audit.py samples/om3-flat-338-provenance.json --sample PA200012.ORF FILE
     python -I -B tools/motif_overlap_boundary_audit.py --manifest samples/manifest.csv --sample 7267 FILE
