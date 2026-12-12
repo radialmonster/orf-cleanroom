@@ -79,8 +79,8 @@ def shifted_partners(windows):
     return controls
 
 
-def shared_early_sources(payload, width, origin, bits):
-    """Return the eligible source count and lazy shared-receiver source iterator."""
+def shared_early_receivers(payload, width, origin, bits):
+    """Return the eligible source count and lazy iterator of matching receiver edges."""
     pitch = 6 * width + 12
     limit = 8 * len(payload)
     anchors = motif_positions(payload, origin, limit)
@@ -105,19 +105,19 @@ def shared_early_sources(payload, width, origin, bits):
             if ordinary_head is None or endpoint(ordinary_head) != forced:
                 continue
             if first_equal_end(bits, ordinary_head, forced_head, FOLLOWING_WORD_LIMIT) is not None:
-                yield source
+                yield source, forced
 
     return len(eligible), shared()
 
 
 def measure(payload, width, origin, partner_controls=False):
     bits = "".join(OCTETS[byte] for byte in payload)
-    eligible, sources = shared_early_sources(payload, width, origin, bits)
+    eligible, edges = shared_early_receivers(payload, width, origin, bits)
     totals = Counter()
     histograms = {name: [Counter() for _ in range(WINDOW_VALUES)]
                   for name in ("forced_head", "ordinary_head", "later_control")}
     collected = {name: [] for name in histograms}
-    for source in sources:
+    for source, _ in edges:
         totals["shared_early_receivers"] += 1
         windows = paired_suffix_windows(bits, source)
         if windows is None:
