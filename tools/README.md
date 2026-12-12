@@ -2464,3 +2464,13 @@ physical samples, a non-emitting startup word or a padding convention.
 
     python -I -B tools/bit64_count_audit.py samples/om-system-pen-om-3-om-5-mark-ii-zenodo-provenance.json --sample PB040038.ORF FILE
     python -I -B tools/test_bit64_count_audit.py
+
+**`level_tag_relation.py`** reproduces #1118's literal stored-order
+ImageProcessing 0x0600/0x0606 comparison on hash-verified public CC0 inputs.
+It prints both SHORT/count-four arrays, floor-match counts and remainders.
+It does not infer CFA registration, physical units or reconstructed black levels.
+Two generated controls distinguish floor division from exact scaling/rounding
+and show that a wrong component permutation can fail.
+
+    python -I -B tools/level_tag_relation.py samples/om3-flat-338-provenance.json --sample PA200010.ORF FILE
+    python -I -B tools/test_level_tag_relation.py
