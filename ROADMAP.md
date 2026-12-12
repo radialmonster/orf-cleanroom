@@ -229,6 +229,8 @@ A capped k=5 walk from bit 64 accounts for all 20,420,640 declared sites and lea
 
 PB040042.ORI retains the literal six-field motif at candidate columns 24 or higher in 2,618 of the last 3,283 blocks. Its modal column rises from 14 to 211 across eight bands, and 2,478 consecutive aligned pairs are exactly one declared width apart in words (`2026-12-12--radialmonster--ori-motif-column-drift`, self-verified #1133, V1 S1.28). The next test needs a row or restart anchor independent of this candidate walk.
 
+On six public OM-3 captures, signed motif-gap remainders sum within 1–9 words of the whole-strip count surplus (`2026-12-12--radialmonster--signed-motif-gap-surplus`, self-verified #1136, V1 S1.29). Both measurements use the same bit-40 candidate walk. The next test needs an independent physical anchor and a way to select width changes.
+
 ## Compressed work: decoder contracts
 
 Reproducible statistics about the candidate k=5 parse are not, on their own, getting the compressed variants closer to a decoder: many of them share the same parser and locator, so they are not independent votes for it, and several V1 G3 follow-ups end at the same missing piece (independent framing). For compressed work, aim at one complete, testable hypothesis at a time.
