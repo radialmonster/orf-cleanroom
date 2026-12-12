@@ -57,9 +57,17 @@ class TestOverlapBoundaries(unittest.TestCase):
         self.assertEqual(result["off_boundary_with_later_literal_hit"], 1)
         self.assertEqual(result["signed_nearest_offset"], {-1: 1, -3: 1})
         self.assertEqual(result["adjacent_interval_groups"]["source_off"],
-                         {"eligible_edges": 1, "nearest_exact_width": 1})
+                         {"eligible_edges": 1, "nearest_exact_width": 1,
+                          "opposite_bracket_exact_width": 0})
         self.assertEqual(result["adjacent_interval_groups"]["destination_off"],
-                         {"eligible_edges": 1})
+                         {"eligible_edges": 1, "opposite_bracket_exact_width": 1})
+
+    def test_opposite_boundary_switches_only_source_when_both_miss(self):
+        tiles = {0: [7], 1: [25]}
+        brackets, _ = audit.boundary_brackets("100000" * 6, 0, (7, 25))
+        row = audit.gap_report(tiles, brackets, 3)["adjacent_interval_groups"]["both_off"]
+        self.assertEqual(row, {"eligible_edges": 1, "nearest_exact_width": 1,
+                               "opposite_bracket_exact_width": 0})
 
 
 if __name__ == "__main__":
