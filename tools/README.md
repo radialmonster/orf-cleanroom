@@ -2502,6 +2502,9 @@ closure failures across four public CC0 captures. It uses the same nominal
 motif anchors and bounded words as the ordinal repeat and width repair tools.
 Every pairwise or two-of-three comparison requires the donor to be
 eligible at every fixed even offset. Reports use aggregate tile counts.
+`--sensitivity-controls` compares the first and last complete motifs on
+common eligible tiles and repeats the first-motif counts after excluding
+intervals with more than 5,100 viable single-word k6 repairs.
 
     python -I -B tools/motif_closure_failure_recurrence.py samples/om3-flat-338-provenance.json --sample PA200012.ORF FILE12 --sample PA200013.ORF FILE13 --sample PA200014.ORF FILE14 --sample PA200015.ORF FILE15
     python -I -B tools/test_motif_closure_failure_recurrence.py
