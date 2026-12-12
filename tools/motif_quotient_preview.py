@@ -10,7 +10,9 @@ motifs. The piecewise rule rounds each motif gap to the nearest whole number
 of declared widths. Keep positive spans with error at most W/4. Compare
 absolute horizontal and vertical edge contrasts against the largest baseline
 camera JPEG, using identical source words and a common grid support mask.
-The only translation controls are one grid cell in each cardinal direction.
+The default translation controls are one grid cell in each cardinal direction.
+--vertical-crop instead compares dense row offsets and every permitted
+vertical crop top from literal MakerNote 0x0615. Horizontal limits stay fixed.
 
 The JPEG describes the camera rendering. The outputs are aggregate scores,
 not raw values or independently established sensor coordinates.
@@ -25,6 +27,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import jpeg_dc
+from makernote_prefix_audit import metadata
 from motif_interior_probe import MOTIF, OCTETS
 from strip_start_audit import independent_strips
 
@@ -68,10 +71,11 @@ def add_span(values, source, length, target, span, width, height, sums, counts, 
         p = edge
 
 
-def compare_grids(values, anchors, width, height):
-    modes = [([0] * GRID ** 2, [0] * GRID ** 2) for _ in range(3)]
+def compare_grids(values, anchors, width, height, by_row=False):
+    rows = height if by_row else GRID
+    modes = [([0] * (GRID * rows), [0] * (GRID * rows)) for _ in range(3)]
     xc = [i * width // GRID for i in range(GRID + 1)]
-    yc = [i * height // GRID for i in range(GRID + 1)]
+    yc = range(height + 1) if by_row else [i * height // GRID for i in range(GRID + 1)]
     if not anchors:
         return modes, 0, 0
     target = anchors[0]
@@ -157,7 +161,83 @@ def scores(modes, camera, min_count):
     return samples
 
 
-def measure(raw):
+def vertical_grids(rows, height, boundaries):
+    """Summarize row-stratified quotient sums and counts between given grid edges."""
+    shifted = []
+    for sums, counts in rows:
+        total_prefix = [[0] for _ in range(GRID)]
+        count_prefix = [[0] for _ in range(GRID)]
+        for row in range(height):
+            for col in range(GRID):
+                k = row * GRID + col
+                total_prefix[col].append(total_prefix[col][-1] + sums[k])
+                count_prefix[col].append(count_prefix[col][-1] + counts[k])
+        models = {}
+        for offset, edges in boundaries.items():
+            means, support = [], []
+            for a, b in zip(edges, edges[1:]):
+                for col in range(GRID):
+                    n = count_prefix[col][b] - count_prefix[col][a]
+                    total = total_prefix[col][b] - total_prefix[col][a]
+                    means.append(total / n if n else 0)
+                    support.append(n)
+            models[offset] = means, support
+        shifted.append(models)
+    return shifted
+
+
+def vertical_scores(models, camera, min_count):
+    """Keep the same eligible edge pairs across all maps and offsets."""
+    bands = (("all", 1, GRID - 1), ("upper", 1, 8),
+             ("middle", 8, 16), ("lower", 16, GRID - 1))
+    out = {}
+    for label, start, stop in bands:
+        pairs = []
+        for y in range(start, stop - 1):
+            for x in range(1, GRID - 1):
+                a = y * GRID + x
+                b = a + GRID
+                if all(support[a] >= min_count and support[b] >= min_count
+                       for maps in models for _, support in maps.values()):
+                    pairs.append((a, b))
+        observed = [abs(camera[a] - camera[b]) for a, b in pairs]
+        out[label] = {
+            "edges": len(pairs),
+            **{name: {offset: corr([abs(grid[a] - grid[b]) for a, b in pairs], observed)
+                      for offset, (grid, _) in maps.items()}
+               for name, maps in zip(("nominal", "remapped", "linear"), models)},
+        }
+    return out
+
+
+def height_tag(raw, geometry):
+    spans = [(a, a + n) for a, n in zip(geometry["strip_offsets"], geometry["strip_byte_counts"])]
+    note = metadata(raw, spans, {0x2040: [0x0615]})
+    entry = note.get("paths", {}).get("2040", {}).get("tags", {}).get("0615", {})
+    if entry.get("status") != "ok" or len(entry.get("values", [])) != 1:
+        raise ValueError("active_height_unavailable")
+    height = entry["values"][0]
+    if height < GRID or not 0 <= geometry["height"] - height <= 64:
+        raise ValueError("outside_vertical_crop_profile_contract")
+    return height
+
+
+def vertical_profiles(values, anchors, width, height, active_height, camera, min_count):
+    rows, included, pairs = compare_grids(values, anchors, width, height, by_row=True)
+    offsets = (-128, -64, *range(-48, 49), 64, 128)
+    translation = {offset: [max(0, min(height, y * height // GRID - offset))
+                            for y in range(GRID + 1)] for offset in offsets}
+    crops = {top: [top + y * active_height // GRID for y in range(GRID + 1)]
+             for top in range(height - active_height + 1)}
+    return {
+        "active_height_tag": active_height,
+        "translation": vertical_scores(vertical_grids(rows, height, translation), camera, min_count),
+        "vertical_crop": vertical_scores(vertical_grids(rows, height, crops), camera, min_count),
+    }, included, pairs
+
+
+
+def measure(raw, vertical_crop=False):
     geometry, payload = independent_strips(raw)
     if geometry["root_ifd"] != geometry["selected_ifd"] or geometry["strip_count"] != 1:
         raise ValueError("requires_one_root_ifd_strip")
@@ -168,11 +248,17 @@ def measure(raw):
         result["status"] = "insufficient_camera_preview"
         return result
     values, anchors = quotients(payload, width, height)
-    modes, included, pairs = compare_grids(values, anchors, width, height)
     min_count = max(1, width * height * 2 // (5 * GRID ** 2))
+    if vertical_crop:
+        active_height = height_tag(raw, geometry)
+        comparison, included, pairs = vertical_profiles(
+            values, anchors, width, height, active_height, camera, min_count)
+    else:
+        modes, included, pairs = compare_grids(values, anchors, width, height)
+        comparison = scores(modes, camera, min_count)
     result.update({"status": "ok", "anchors": len(anchors), "pairs": pairs,
                    "supported_source_words": included, "min_bin_count": min_count,
-                   **scores(modes, camera, min_count)})
+                   **comparison})
     return result
 
 
@@ -180,6 +266,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("provenance", type=Path, help="JSON list of verified public sample records")
     parser.add_argument("files", type=Path, nargs="+")
+    parser.add_argument("--vertical-crop", action="store_true",
+                        help="compare row shifts and vertical crops with at most 64 rows of border")
     args = parser.parse_args()
     roster = {row["name"]: row for row in json.loads(args.provenance.read_text(encoding="utf-8"))}
     failed = False
@@ -193,7 +281,7 @@ def main():
             digest = sha256(raw).hexdigest()
             if digest != record["sha256"]:
                 raise ValueError("sample_hash_mismatch")
-            result.update(sha256=digest, **measure(raw))
+            result.update(sha256=digest, **measure(raw, args.vertical_crop))
         except (KeyError, IndexError, OSError, ValueError) as exc:
             failed = True
             result.update(status="unsupported", error=type(exc).__name__)
