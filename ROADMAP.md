@@ -245,7 +245,7 @@ In four normal Zenodo OM-3 ORFs, the nearest k5 candidate boundaries yield a sto
 
 In six public OM-3 darks the uninterrupted capped-k5 walk hits 23,183 of 23,292 first motif starts and zero of 13,435 later overlaps. Fixed k4 and k6 hit far fewer first starts on the same roster. Two separate Zenodo files retain the candidate boundary preference (`2026-12-12--radialmonster--om3-overlap-boundary-support`, self-verified #1242, V1 S1.54/G11).
 
-Candidate closure failures recur at matching leftmost-motif tiles in four OM-3 ISO 800 darks. Last-motif selection loses the two-donor advantage, and the separate Zenodo recipient gives zero matches among 24 eligible failures (`2026-12-12--radialmonster--om3-motif-failure-recurrence`, self-verified #1237, V1 S1.53/G11).
+Candidate closure failures recur at matching leftmost-motif tiles in four OM-3 ISO 800 darks. Last-motif selection loses the two-donor advantage, and the separate Zenodo recipient gives zero matches among 24 eligible failures. Independent verification by @mszyndel reproduces the published counts and controls; an additional PB040038 recipient has no failures and eight flags among 2,463 matched exact intervals (`2026-12-13--radialmonster--closure-recurrence-independent-reproduction`, upgrades #1237, V1 S1.53/G11). Physical interval coordinates and repair selection remain open.
 
 On bounded OM-3 dark candidate grids, same-ISO donor means outperform two mismatched choices per recipient. The ISO 800 improvement survives cyclic row rotation, as the signed response to constant mean subtraction is independent of row order under the unrounded recurrence (`2026-12-12--radialmonster--om3-mismatched-iso-donor`, self-verified #1232, V1 S1.52/G11).
 
