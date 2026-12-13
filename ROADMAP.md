@@ -225,7 +225,7 @@ For the fixed candidate grammar, two literal motif octets determine whether the 
 
 Literal k=5 and one-bit-shifted k=4 both close all 3,909 published saturated-white motif intervals, while the dark controls separate them (`2026-12-12--radialmonster--literal-width-phase-equivalence`, self-verified #1127, V1 S1.26). A physical row boundary remains open.
 
-A capped k=5 walk from bit 64 accounts for all 20,420,640 declared sites and leaves five mixed bits in PB040038.ORF. Five OM-3 comparisons have extra complete words under the same rule (`2026-12-12--radialmonster--pb040038-bit64-capped-count`, self-verified #1130, V1 S1.27). A tail convention and independently registered sample check are still needed.
+A capped k=5 walk from bit 64 accounts for all 20,420,640 declared sites and leaves five mixed bits in PB040038.ORF. Five OM-3 comparisons have extra complete words under the same rule. Independent verification by @mszyndel reproduces all six ORFs and adds two ORIs with 221 and 16,957 excess words; the latter ends exactly at the strip boundary despite its wrong count (`2026-12-12--radialmonster--bit64-count-independent-reproduction`, upgrades #1130, V1 S1.27). A tail convention and independently registered sample check are still needed.
 
 PB040042.ORI retains the literal six-field motif at candidate columns 24 or higher in 2,618 of the last 3,283 blocks. Its modal column rises from 14 to 211 across eight bands, and 2,478 consecutive aligned pairs are exactly one declared width apart in words (`2026-12-12--radialmonster--ori-motif-column-drift`, self-verified #1133, V1 S1.28). The next test needs a row or restart anchor independent of this candidate walk.
 
@@ -238,6 +238,20 @@ The two Zenodo OM-3 ORIs favor different vertical offsets in their middle and lo
 Raw-bit motif chains in five OM-3 ORFs have more exact-pitch support under earliest-first overlap suppression. At ±64 bits latest-first reaches the same chain lengths at differing retained positions, and the two ORI chains remain short (`2026-12-12--radialmonster--raw-motif-overlap-chain-phase`, self-verified #1147, V1 S1.32). A separate row or restart measurement is needed to determine physical phase.
 
 Neighboring raw motif gaps account for 76 of 100 fixed-pitch tolerance rejects in two high-contrast Zenodo ORFs. The local rule also loses accepted gaps, and two raw.pixls.us ORIs show conflicting candidate advances (`2026-12-12--radialmonster--local-motif-pitch-gap-recovery`, self-verified #1150, V1 S1.33). A physical row or restart check remains open.
+
+The fixed OM-3 ORF projection rule gives exact stored width on five of 29,142 adjacent candidate intervals in seven OM-1 Mark II ORF/ORI files and one of 10,269 in four OM-3 ORIs. Selecting the first actual on-boundary literal gives zero of 8,205 and one of 1,490, respectively (`2026-12-12--radialmonster--om1ii-ori-projection-limits`, self-verified #1252, V1 S1.56/G3/G11).
+
+In four normal Zenodo OM-3 ORFs, the nearest k5 candidate boundaries yield a stored-width step on 746 of 821 adjacent intervals with a missed earliest motif. The opposite-bracket control gives 13 of 821, and a separate dark cohort retains 175 of 212 under nearest projection (`2026-12-12--radialmonster--om3-nearest-motif-boundary`, self-verified #1247, V1 S1.55/G11).
+
+In six public OM-3 darks the uninterrupted capped-k5 walk hits 23,183 of 23,292 first motif starts and zero of 13,435 later overlaps. Fixed k4 and k6 hit far fewer first starts on the same roster. Two separate Zenodo files retain the candidate boundary preference (`2026-12-12--radialmonster--om3-overlap-boundary-support`, self-verified #1242, V1 S1.54/G11).
+
+Candidate closure failures recur at matching leftmost-motif tiles in four OM-3 ISO 800 darks. Last-motif selection loses the two-donor advantage, and the separate Zenodo recipient gives zero matches among 24 eligible failures (`2026-12-12--radialmonster--om3-motif-failure-recurrence`, self-verified #1237, V1 S1.53/G11).
+
+On bounded OM-3 dark candidate grids, same-ISO donor means outperform two mismatched choices per recipient. The ISO 800 improvement survives cyclic row rotation, as the signed response to constant mean subtraction is independent of row order under the unrounded recurrence (`2026-12-12--radialmonster--om3-mismatched-iso-donor`, self-verified #1232, V1 S1.52/G11).
+
+A pooled residual mean from a separate dark frame reduces absolute candidate drift for both OM-3 ISO 800 pairs in both donor directions, at 32 and 64 candidate rows. The ISO 200 effect is mixed, and lag-2 correlation remains after subtraction (`2026-12-12--radialmonster--om3-donor-mean-transfer`, self-verified #1229, V1 S1.51/G11).
+
+In bounded OM-3 predictor grids, the floor and ceiling rules give opposite signed drift on both tested ISO 200 darks and the normal and High Res holdouts. Four ISO 800 darks stay negative across the averaging rules. The drift bands include the bottom and right edges (`2026-12-12--radialmonster--om3-candidate-drift-bands`, self-verified #1225, V1 S1.50/G11). Physical neighbor positions and codec arithmetic remain open.
 
 Identical post-rejoin candidate values preserve paired state differences under unwrapped same-color left accumulation. With the same earlier-chain candidate reference, the floor-mean predictor reaches equality on all tested nonwhite windows at output 80, while median-gradient retains differences on several files (`2026-12-12--radialmonster--literal-head-candidate-state-persistence`, self-verified #1213, V1 S1.49/G11).
 

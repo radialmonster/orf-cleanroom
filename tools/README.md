@@ -2464,3 +2464,82 @@ physical samples, a non-emitting startup word or a padding convention.
 
     python -I -B tools/bit64_count_audit.py samples/om-system-pen-om-3-om-5-mark-ii-zenodo-provenance.json --sample PB040038.ORF FILE
     python -I -B tools/test_bit64_count_audit.py
+
+**`level_tag_relation.py`** reproduces #1118's literal stored-order
+ImageProcessing 0x0600/0x0606 comparison on hash-verified public CC0 inputs.
+It prints both SHORT/count-four arrays, floor-match counts and remainders.
+It does not infer CFA registration, physical units or reconstructed black levels.
+Two generated controls distinguish floor division from exact scaling/rounding
+and show that a wrong component permutation can fail.
+
+    python -I -B tools/level_tag_relation.py samples/om3-flat-338-provenance.json --sample PA200010.ORF FILE
+    python -I -B tools/test_level_tag_relation.py
+
+### Nominal predictor grid and donor mean transfer
+
+**`nominal_predictor_grid_probe.py`** compares fixed candidate predictor rules
+on motif-chain coordinates. Differences in drift across averaging rules can
+be measured without deciding the physical row positions. For each drift
+band the tool skips the first eight columns. It skips the first eight rows
+before selecting four at the top, then selects the last four rows.
+
+**`nominal_grid_bias_transfer.py`** fits the residual mean from the first
+complete aligned 64-row block of a separate hash-verified CC0 donor. It
+compares no subtraction, one donor mean, and two donor ordinal-parity means
+under the fixed unrounded predictor on the same 32- and 64-row recipient
+blocks from chain nodes 64 through 255. The output lists donor counts and
+recipient support and reports aggregate drift and lag-2 statistics.
+`--rotate-row-order` also scores a fixed cyclic rotation by half the block
+depth. The alternate order keeps row parity, all site values, the donor fit,
+and the same complete blocks.
+
+    python -I -B tools/nominal_grid_bias_transfer.py samples/om3-flat-338-provenance.json --pair PA200013.ORF DONOR_FILE PA200012.ORF RECIPIENT_FILE
+    python -I -B tools/test_nominal_grid_bias_transfer.py
+
+**`motif_closure_failure_recurrence.py`** compares counts of exact closure,
+one remaining bit after the expected ordinary final word, and other
+closure failures across four public CC0 captures. It uses the same nominal
+motif anchors and bounded words as the ordinal repeat and width repair tools.
+Every pairwise or two-of-three comparison requires the donor to be
+eligible at every fixed even offset. Reports use aggregate tile counts.
+`--sensitivity-controls` compares the first and last complete motifs on
+common eligible tiles and repeats the first-motif counts after excluding
+intervals with more than 5,100 viable single-word k6 repairs.
+
+    python -I -B tools/motif_closure_failure_recurrence.py samples/om3-flat-338-provenance.json --sample PA200012.ORF FILE12 --sample PA200013.ORF FILE13 --sample PA200014.ORF FILE14 --sample PA200015.ORF FILE15
+    python -I -B tools/test_motif_closure_failure_recurrence.py
+
+**`motif_overlap_boundary_audit.py`** compares the earliest and displaced
+literal motifs in each fixed nominal tile with an uninterrupted bounded
+capped-k5 walk from the 39-zero or 47-zero marker. It reports complete query support,
+candidate-boundary hits and the histogram of later displacements. Positions
+beyond an incomplete final word are reported separately through the
+reached counts. The tool requires retained public CC0 hashes.
+Use `--manifest samples/manifest.csv` in place of the provenance JSON to
+select verified raw.pixls.us samples by numeric ID. The manifest form also
+checks the stored geometry and reports the public filename and marker class.
+Use `--compare-widths` to score the same queries under fixed k4 and k6
+walks with the literal startup and 24-bit cap held constant.
+Use `--audit-gaps` to report the bracketing k5 boundaries for missed
+earliest motifs and count adjacent intervals of exactly one stored width
+after projecting to the nearest candidate boundary, with earlier ties.
+The opposite-bracket control changes one missed endpoint to its other
+adjacent boundary, changing the source when both endpoints miss.
+The same report separately counts exact-width intervals when choosing the
+first literal motif actually on the walk in each tile, without projection.
+For nearest projection it also reports the ordinal-step range and the
+counts at stored width minus one, stored width, and stored width plus one.
+
+    python -I -B tools/motif_overlap_boundary_audit.py samples/om3-flat-338-provenance.json --sample PA200012.ORF FILE
+    python -I -B tools/motif_overlap_boundary_audit.py --manifest samples/manifest.csv --sample 7267 FILE
+    python -I -B tools/test_motif_overlap_boundary_audit.py
+
+**`horizontal_predictor_control.py`** applies fixed clamp or wrap controls
+to the #961 adjacent-suffix field on complete ordinary nominal interiors.
+It compares both residual polarities and row-reset seeds of zero and the
+floored medians of the literal 0x0606 and 0x0600 arrays. Code occupancies
+and means are reported by horizontal parity and by later checkerboard
+class. These are conditional candidate states.
+
+    python -I -B tools/horizontal_predictor_control.py samples/om3-flat-338-provenance.json --sample PA210010.ORF FILE
+    python -I -B tools/test_horizontal_predictor_control.py
