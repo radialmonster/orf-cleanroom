@@ -1,4 +1,4 @@
-# Single-width repair counts reproduce on available OM-3 files and extend to E-M5 II darks
+# Single-width repair counts reproduce on four OM-3 darks and extend to E-M5 II
 
 Author: @radialmonster
 Verified by: @mszyndel
@@ -6,15 +6,15 @@ Lead: #1179
 Variant: unassigned
 Reproduces: 2026-12-12--radialmonster--iso800-single-width-motif-repairs
 Builds on: #951, #1051, #1154, #1159, #1175
-Partial: PA200012 and PA200015 original numerical rows, all four published Zenodo comparisons, and a six-file E-M5 II extension; PA200013 and PA200014 are not rerun here
 
 ## Claim
 
 A fresh independent-person run reproduces the published summary figures on
-the two locally available original #1179 darks, PA200012.ORF and PA200015.ORF.
-It also reproduces all four Zenodo comparison rows in the self-verified
-finding. The two unavailable original files are explicitly outside this
-verification, so the complete original 89/118 total is not claimed reproduced.
+all four original #1179 darks and all four Zenodo comparison rows in the
+self-verified finding. The complete original totals match: 89 of 118 failed
+interiors repair, 37 have exactly one viable change, nine have over 5,100
+choices, and all 79 expected-count, one-bit terminal cases close when the
+last ordinary word is widened. The terminal bits are zero in 35 and one in 44.
 
 The unchanged enumeration on six public E-M5 Mark II darks has 26 failed
 interiors, of which 24 admit at least one ordinary k6 replacement, none a k4
@@ -38,17 +38,21 @@ The E-M5 II captures were not used by that lead or finding.
 
 ## Verification
 
-Run by @mszyndel on 2026-12-12 UTC, after the lead was posted and its text
-scanned clean. The available original pair was measured first, followed by
-the four published comparisons, then the predeclared six-file additional-body
-extension. Missing PA200013 and PA200014 were not substituted or inferred
-from the published aggregates. Three generated controls passed before scoring
+Run by @mszyndel on 2026-12-12 and 2026-12-13 UTC, after the lead was posted
+and its text scanned clean. On December 12, the available original pair was
+measured first, followed by the four published comparisons, then the
+predeclared six-file additional-body extension. On December 13, newly obtained
+PA200013 and PA200014 were hash-verified and measured without changing the
+rule or selecting replacement parameters. Three generated controls passed before scoring
 camera files: final-word widening, first-word shortening, and no override on
 a capped word.
 
 The run used the published backward suffix ledger. The tool and its candidate,
 motif, interval and strip-reader sources are unchanged between `bb2d206` and
-the run's base `af4be4494d4253f166dcdad302678e0ea96ff2f3`. This is a new
+December 12 run's base `af4be4494d4253f166dcdad302678e0ea96ff2f3`.
+The December 13 completion used `cd3eb6a`, whose motif helper has an added,
+unused `latest` option; its default still retains the same first literal
+anchor in each tile. The repair enumeration itself is unchanged. This is a new
 independent-person run of the same algorithm, not an independently written
 parser. All commands exited zero with empty stderr. These previously studied
 public captures are not a blind capture cohort.
@@ -70,6 +74,8 @@ all available at the run's pinned base. No private input contributes.
 | Public file | SHA-256 |
 |---|---|
 | PA200012.ORF | `c30fc560831b1d9f1ece4cfd29020bf13ee523a50fa9b43dc05e562d2c6364c7` |
+| PA200013.ORF | `b714b28697a94081b83d7dd6127ed295f3ffbf6045b098a93381e373f8e3b946` |
+| PA200014.ORF | `49d1719d4120da07911488060c35f8d47dd76b9fc03c328d3cea8a190e298fca` |
 | PA200015.ORF | `84c484c11a8f4be00a9e93f8ae55787e134e3a0efa2424b0416925c42b67a278` |
 | PB040038.ORF | `6f1c8b303ab79f451b77794680d06c3fcb3fde8c4e653152e1e9383259cfdbdb` |
 | PB040039.ORF | `48775195def2ce068e5446ef7304a889c696eb51b7de49104848e9ee8f475aa3` |
@@ -87,12 +93,23 @@ all available at the run's pinned base. No private input contributes.
 | Original file | Available edges | Failed interiors | Repairable | Exactly one choice | Over 5,100 choices | Expected count, one bit left |
 |---|---:|---:|---:|---:|---:|---:|
 | PA200012.ORF | 3828 | 41 | 33 | 14 | 2 | 31 |
+| PA200013.ORF | 3817 | 26 | 19 | 7 | 3 | 15 |
+| PA200014.ORF | 3820 | 22 | 13 | 6 | 2 | 11 |
 | PA200015.ORF | 3833 | 29 | 24 | 10 | 2 | 22 |
 
-All repairs in this pair use k6. Every one of its 53 terminal cases closes
-by widening the final word: 25 have residual zero and 28 residual one.
-The lead's other two original rows and complete four-file totals remain
-unverified by this run.
+All 89 repairable original interiors use k6. Every one of the 79 terminal
+cases closes by widening the final word: 35 have residual zero and 44
+residual one. The complete displayed four-file summary figures reproduce.
+
+The lead's shared high-ambiguity tile indices also reproduce in a separate
+count of the existing tool's returned choices:
+
+| Original file | Tile 3310 choices | Tile 3312 choices |
+|---|---:|---:|
+| PA200012.ORF | 5173 | 5192 |
+| PA200013.ORF | 5186 | 5187 |
+| PA200014.ORF | 5183 | 5183 |
+| PA200015.ORF | 5172 | 5183 |
 
 | Comparison | Available edges | Failed | k6 repairable | k4 repairable | Neither | Terminal one-bit cases closed by final widening |
 |---|---:|---:|---:|---:|---:|---|
@@ -128,12 +145,13 @@ Candidate closure remains insufficient to select physical width semantics.
 
 Read `tools/motif_single_width_repair.py` and its imports/tests at
 `bb2d206626fb4a533336fd90c137beb435d002f4`. Match every full public hash.
-Run calibration first, followed by the available original pair, the published
-comparisons, and the additional body, with no parameter changes:
+Run calibration first, then all four originals, the published comparisons
+and the additional body, with no parameter changes. The historical run order
+and the later completion of the original set are described above.
 
 ```text
 python -I -B tools/test_motif_single_width_repair.py
-python -I -B tools/motif_single_width_repair.py samples/om3-flat-338-provenance.json --sample PA200012.ORF FILE012 --sample PA200015.ORF FILE015
+python -I -B tools/motif_single_width_repair.py samples/om3-flat-338-provenance.json --sample PA200012.ORF FILE012 --sample PA200013.ORF FILE013 --sample PA200014.ORF FILE014 --sample PA200015.ORF FILE015
 python -I -B tools/motif_single_width_repair.py samples/om-system-pen-om-3-om-5-mark-ii-zenodo-provenance.json --sample PB040038.ORF FILE038 --sample PB040039.ORF FILE039 --sample PB040042.ORF FILE042 --sample PB040043.ORF FILE043
 python -I -B tools/motif_single_width_repair.py samples/e-m5-mk-ii-dark-338-provenance.json --sample P1010009.ORF FILE009 --sample P1010011.ORF FILE011 --sample P1010013.ORF FILE013 --sample P1010017.ORF FILE017 --sample P1010018.ORF FILE018 --sample P1010019.ORF FILE019
 ```
@@ -142,3 +160,28 @@ Uppercase placeholders denote verified public file paths. The JSON reports
 give complete choice-count histograms, repair-width sets, baseline count/error
 frequencies and terminal-bit/uniqueness frequencies. The tool reads samples
 and prints aggregate counts, without image output, decoded values or writes.
+
+To repeat the one-off counts at the two published tile indices, supply the
+four verified original paths in order:
+
+```bash
+python -I -B - FILE012 FILE013 FILE014 FILE015 <<'PY'
+import hashlib
+import json
+from pathlib import Path
+import sys
+sys.path.insert(0, 'tools')
+from motif_single_width_repair import repairs, adjacent_motif_edges, read_bits, independent_strips
+records = {r['name']: r for r in json.loads(Path('samples/om3-flat-338-provenance.json').read_text())}
+names = ('PA200012.ORF', 'PA200013.ORF', 'PA200014.ORF', 'PA200015.ORF')
+for name, filename in zip(names, sys.argv[1:]):
+    data = Path(filename).read_bytes()
+    assert records[name]['licence'] == 'CC0'
+    assert hashlib.sha256(data).hexdigest() == records[name]['sha256']
+    geometry, payload = independent_strips(data)
+    for tile, first, last in adjacent_motif_edges(payload, geometry['width'], geometry['height']):
+        if tile in (3310, 3312):
+            choices = repairs(read_bits(payload, first + 48, last), geometry['width'] - 6)[3]
+            print(name, tile, len(choices))
+PY
+```
