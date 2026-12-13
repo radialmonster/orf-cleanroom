@@ -2540,6 +2540,11 @@ It compares both residual polarities and row-reset seeds of zero and the
 floored medians of the literal 0x0606 and 0x0600 arrays. Code occupancies
 and means are reported by horizontal parity and by later checkerboard
 class. These are conditional candidate states.
+With `--predictor median-gradient`, the same complete candidate interior
+uses left, upper and upper-left states two indices away with fixed seed
+boundaries and reports later checkerboard 5th, 50th and 95th percentiles.
+The default remains horizontal left prediction. `--stop-row` extends the
+nominal band while keeping the starting row and columns fixed.
 
     python -I -B tools/horizontal_predictor_control.py samples/om3-flat-338-provenance.json --sample PA210010.ORF FILE
     python -I -B tools/test_horizontal_predictor_control.py

@@ -23,6 +23,16 @@ class TestHorizontalPredictorControl(unittest.TestCase):
         self.assertEqual(a["later"][1]["mean"], 6)
         self.assertEqual([lane["mean"] for lane in a["later_checkerboard"]], [3, 3])
 
+    def test_median_gradient_uses_row_two_steps_above(self):
+        rows = [[3, 0], [0, 90], [4, 0]]
+        left = audit.evaluate(rows, 0, 1)
+        median_gradient = audit.evaluate(rows, 0, 1, predictor=audit.predict_median_gradient)
+        self.assertEqual(left["full"][0]["mean"], 7 / 3)
+        self.assertEqual(median_gradient["full"][0]["mean"], 10 / 3)
+        self.assertEqual(left["full"][1], median_gradient["full"][1])
+        self.assertEqual(median_gradient["later_checkerboard_quantiles"][0],
+                         {"p05": 90, "p50": 90, "p95": 90})
+
 
 if __name__ == "__main__":
     unittest.main()

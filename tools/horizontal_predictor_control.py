@@ -1,9 +1,9 @@
 """Test fixed clamp/wrap controls for the #961 candidate residual field.
 
-Walk independent horizontal parity lanes on the fixed nominal interior
-(rows 20–599, columns 20 through W−21). Summarize both candidate residual
-polarities and three fixed initializations, with a second tally split by
-checkerboard parity. The output contains aggregate codes and counts only.
+Use same-parity horizontal or median-gradient prediction on the nominal
+interior. The default band is rows 20–599, columns 20 through W−21.
+Summarize both residual polarities and three fixed initializations.
+The output contains aggregate codes and counts only.
 """
 import argparse
 from array import array
@@ -15,6 +15,7 @@ from statistics import median
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from motif_head_predictor_probe import predict_left, predict_median_gradient
 from orf_active_area import maker_note, olympus_tags
 from strip_start_audit import independent_strips, startup_zeros
 from value_field_independent_audit import assembled, parse
@@ -24,6 +25,7 @@ TOP = 20
 BOTTOM = 600
 MARGIN = 20
 MAX_CODE = 4095
+PREDICTORS = {"left": predict_left, "median-gradient": predict_median_gradient}
 
 
 def summarize(values):
@@ -33,31 +35,54 @@ def summarize(values):
             if count else None, "occupied": len(values)}
 
 
-def evaluate(rows, seed, sign, *, wrap=False):
+def quantiles(values):
+    count = sum(values.values())
+    cumulative = 0
+    ranks = iter((label, (count * percentile + 99) // 100)
+                 for label, percentile in (("p05", 5), ("p50", 50), ("p95", 95)))
+    target = next(ranks, None)
+    report = {}
+    for code, frequency in sorted(values.items()):
+        cumulative += frequency
+        while target and cumulative >= target[1]:
+            report[target[0]] = code
+            target = next(ranks, None)
+        if target is None:
+            break
+    return report
+
+
+def evaluate(rows, seed, sign, *, wrap=False, predictor=predict_left):
     full = [Counter(), Counter()]
     later = [Counter(), Counter()]
     checkerboard = [Counter(), Counter()]
     midpoint = len(rows[0]) // 2
+    history = [[seed] * (len(rows[0]) + 2) for _ in range(2)]
     for row_number, residuals in enumerate(rows, TOP):
-        states = [seed, seed]
+        above = history[row_number % 2]
+        current = [seed, seed]
         for column, residual in enumerate(residuals):
             parity = column % 2
-            value = states[parity] + sign * residual
+            value = predictor(current[column], above[column + 2], above[column]) + sign * residual
             if wrap:
                 value &= MAX_CODE
             else:
                 value = max(0, min(MAX_CODE, value))
-            states[parity] = value
+            current.append(value)
             full[parity][value] += 1
             if column >= midpoint:
                 later[parity][value] += 1
                 checkerboard[(row_number + MARGIN + column) % 2][value] += 1
-    return {"full": [summarize(h) for h in full],
-            "later": [summarize(h) for h in later],
-            "later_checkerboard": [summarize(h) for h in checkerboard]}
+        history[row_number % 2] = current
+    report = {"full": [summarize(h) for h in full],
+              "later": [summarize(h) for h in later],
+              "later_checkerboard": [summarize(h) for h in checkerboard]}
+    if predictor != predict_left:
+        report["later_checkerboard_quantiles"] = [quantiles(h) for h in checkerboard]
+    return report
 
 
-def measure(data, wrap, stop_row):
+def measure(data, wrap, stop_row, predictor):
     info, payload = independent_strips(data)
     width, height = info["width"], info["height"]
     if width <= 2 * MARGIN or height <= stop_row or startup_zeros(payload) != 39:
@@ -82,7 +107,7 @@ def measure(data, wrap, stop_row):
             raise ValueError(f"required literal ImageProcessing tag {tag:04x} missing")
         seeds[f"{tag:04x}"] = int(median(entry[3]))
     return {"seeds": seeds, "measurements": {
-        f"{sign:+d}/{name}": evaluate(rows, seed, sign, wrap=wrap)
+        f"{sign:+d}/{name}": evaluate(rows, seed, sign, wrap=wrap, predictor=predictor)
         for sign in (1, -1) for name, seed in seeds.items()
     }}
 
@@ -93,6 +118,8 @@ def main():
     parser.add_argument("--sample", nargs=2, action="append", required=True,
                         metavar=("PUBLIC_NAME", "FILE"))
     parser.add_argument("--boundary", choices=("clamp", "wrap"), default="clamp")
+    parser.add_argument("--predictor", choices=tuple(PREDICTORS), default="left",
+                        help="fixed two-index left or median-gradient candidate recurrence")
     parser.add_argument("--stop-row", type=int, default=BOTTOM,
                         help="exclusive endpoint of the nominal row band (default 600)")
     args = parser.parse_args()
@@ -107,7 +134,9 @@ def main():
         digest = sha256(data).hexdigest()
         if digest != record["sha256"]:
             raise ValueError(f"{name}: SHA-256 mismatch")
-        report = measure(data, args.boundary == "wrap", args.stop_row)
+        report = measure(data, args.boundary == "wrap", args.stop_row, PREDICTORS[args.predictor])
+        if args.predictor != "left":
+            report["predictor"] = args.predictor
         print(json.dumps({"sample": name, "sha256": digest, "boundary": args.boundary,
                           "rows": [TOP, args.stop_row],
                           **report}, sort_keys=True), flush=True)
