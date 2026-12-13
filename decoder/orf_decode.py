@@ -375,6 +375,10 @@ def decode_file(path, order=None, layout=None):
         # Startup-only zero-run census: 2026-12-12--radialmonster--startup-only-zero-run-verification (#1112, V1 S1.13).
         # 2026-12-12--radialmonster--post-prefix-zero-run-verification (#1115) verifies the post-prefix control on 87 files.
         # #1118 verifies arithmetic between two OM-3 ImageProcessing level tags (V1 S1.25).
+        # Independently reproduced by @mszyndel in
+        # 2026-12-12--radialmonster--level-tags-independent-reproduction:
+        # original six plus eight Zenodo captures match 56/56 stored components.
+        # The shared MakerNote reader establishes no sample scale or CFA order.
         # #1121 verifies a local value ambiguity despite word coalescence (V1 S1.26).
         # #1124 verifies the bit conditions for the candidate motif rejoin (V1 S1.26).
         # #1127 verifies local width-and-phase ambiguity on the white run (V1 S1.26).
@@ -421,6 +425,11 @@ def decode_file(path, order=None, layout=None):
         # #1186 verifies cross-body motif receiver count controls (V1 S1.42).
         # #1183 compares source-only literal motif receiver chains (V1 S1.41).
         # #1179 enumerates exact one-width repairs and terminal-bit ambiguity (V1 S1.40).
+        # Independently reproduced by @mszyndel in
+        # 2026-12-13--radialmonster--single-width-repair-independent-reproduction:
+        # four original summaries and four comparisons match; six E-M5 II darks
+        # have 24/26 repairable failures. Shared candidate assumptions do not
+        # identify a physical width selector or a separate terminal field.
         # #1175 compares k5 and shifted k4 closure on dark and white intervals (V1 S1.39).
         # #1171 measures longer-word ordinal recurrence between dark captures (V1 S1.38).
         # #1167 finds two separated seven-bit words at exact +2 motif gaps (V1 S1.37).
@@ -829,6 +838,8 @@ def decode_file(path, order=None, layout=None):
             ' and #848 nominal 2W gains and #852 two-suffix phrase phases and #856 bridge scale ratios and #860 common-end coalescence and independently reproduced #864 white literal repeat description and '
             'independently reproduced #868 synthetic width ambiguity'
             ' and independently reproduced #1130 bit-64 counts with ORI count/end counterexample'
+            ' and independently reproduced #1118 stored-order level-tag arithmetic'
+            ' and independently reproduced #1179 single-width repair counts and E-M5 II extension'
             ' and independently reproduced #1237 closure recurrence and anchor sensitivity'
             ' and independently reproduced #1242 overlap boundary support with disjoint ORI controls'
             ' and independently reproduced #1257 conditional clamp and wrap limits'
