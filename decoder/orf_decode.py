@@ -602,6 +602,10 @@ def decode_file(path, order=None, layout=None):
         # flat candidate endpoints reproduce on two bodies, with wider-chain
         # misses/column changes and an explicit three-word tail-count scope.
         # Neither reading establishes physical rows or values (V1 S1.23/G3).
+        # 2026-12-14--Hrt-Htk--busy-highres-om3-om1ii-capped-counts (Partial
+        # #951): fixed capped-prefix k=5 over-counts W*H on 26/26 busy High
+        # Res, OM-3 and OM-1 Mark II files (+4,455 to +15,701,942 words) with
+        # 0 reference-length blocks on the 18 OM-3/OM-1 II walks (V1 S1.23/G3).
         # 2026-12-05--mszyndel--wide-motif-alignment (#1063, self-verified):
         # later aligned/off-word literal motifs occur outside the narrow search.
         # The original walker agrees; incomplete one-shuffle controls have
