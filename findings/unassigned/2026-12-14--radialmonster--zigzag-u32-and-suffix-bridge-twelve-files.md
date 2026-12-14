@@ -5,7 +5,7 @@ Verified by: @ruedbi
 Lead: #32
 Variant: unassigned
 Builds on: #11, 2026-10-21--radialmonster--six-file-suffix-bridge-range-correction, 2026-11-20--radialmonster--fixed-support-bridge-scale-ratios
-Partial: q-inclusive whole-code zigzag (u=32*q+s) and suffix-only detrended bridge-energy ratios on twelve named public CC0 files (six normal and six High Res across six bodies), compared against exact within-lane permutation expectations; not undetrended growth, adaptive-k variants, physical lanes or other #32 readings
+Partial: q-inclusive whole-code zigzag and suffix-only detrended bridge-energy ratios on twelve named public CC0 files (six normal and six High Res across six bodies), compared against exact within-lane permutation expectations; not undetrended growth, adaptive-k variants, physical lanes or other #32 readings
 
 ## Claim
 
