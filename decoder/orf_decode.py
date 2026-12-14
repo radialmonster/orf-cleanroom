@@ -784,6 +784,10 @@ def decode_file(path, order=None, layout=None):
         # 2026-12-11--mszyndel--frozen-context-om5-two-file-extension (Partial #362):
         # 6345 loses and 6346 beats order 0 at both offsets. These are predictive
         # costs, not an identified codec (V1 S1.18).
+        # 2026-12-14--mszyndel--frozen-context-order-sweep-and-order1-transfer
+        # (Partial for #362): 16-window order 0..8 sweep and 24-window fixed
+        # order-1 validation show non-uniform cross-body transfer (11/24 real
+        # wins, 0/24 shuffles) and specify no codec or decode step (V1 S1.18).
         # 2026-10-27--radialmonster--frozen-context-six-file-reproduction (#541):
         # selected unassigned-file scores vary and specify no codec (V1 S1.18).
         # 2026-10-27--radialmonster--context-scalar-grid-reproduction (#545):
