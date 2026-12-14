@@ -486,6 +486,11 @@ def decode_file(path, order=None, layout=None):
         # F_STRIDE_LATER (self-verified, Partial for #144): later 300-row bands
         # move the candidate peak and the fixed prefix S loses the contrast; it
         # establishes no physical rows or whole-frame constant (V1 S1.10, G3).
+        # 2026-12-14--Hrt-Htk--public-stride-harmonics-and-controls (Partial
+        # for #724): 14 public W=5240 normal files reproduce the exact 6/5, 9/8,
+        # 11/10 fold-harmonic ladder and synthetic/tiled/shuffle controls on
+        # S0=W files (8/9 exact), while High Res and W=5220 files without S0=W
+        # do not; no physical rows or decode step follows (V1 S1.10, G3).
         # 2026-11-13--mszyndel--single-period-side-peak-control (#734): a
         # fresh reproduction of all 27 cases is recorded in
         # 2026-11-20--mszyndel--single-period-side-peak-control. The
