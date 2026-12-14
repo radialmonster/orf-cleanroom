@@ -727,6 +727,11 @@ def decode_file(path, order=None, layout=None):
         # F_PRED31 (Partial for #31): a fixed 11-reading x 9-predictor probe
         # finds no cross-file preview-luma transfer on E-M1 Mark III 3800/3801
         # and OM-5 6343; it specifies no predictor, values or decode step (V1 G2).
+        # 2026-12-14--radialmonster--med-predictor-negative-six-bodies (Partial
+        # for #31, independently verified by @ruedbi): fixed MED with zz32,
+        # sig0_32 and sig0 over 156 nominal rows falls below its four-shuffle
+        # mean in 18/24 combinations across eight public CC0 files from six
+        # bodies (remaining z +0.27 to +1.38); no predictor or decode (V1 G2).
         # F_RUN31 (Partial for #31): a plain per-row running-sum test on five
         # public files stays inside a predeclared 0.5..1.5 within-row-null band
         # in 15/15 cells; it specifies no values, predictor or decode (V1 G2).

@@ -17,6 +17,8 @@ Shared unassigned flat-capture evidence: two own OM-1 Mark II files repeat a par
 
 Bounded controlled-flat predictor grids reproduce zero passes under their assumed raster, value mapping and dark anchor; incomplete range-stopped candidates are reported separately (`2026-10-27--radialmonster--bounded-flat-predictor-screen`, Partial for #31). This does not exclude general predictor families or establish a codec.
 
+A bounded MED predictor follow-up (`zz32`, `sig0_32`, `sig0`, 156 nominal rows, four within-row shuffles) across eight public CC0 files from six bodies falls below its within-row shuffle mean in 18 of 24 combinations, with small descriptive z (+0.27 to +1.38) on the remaining six (`2026-12-14--radialmonster--med-predictor-negative-six-bodies`, independently verified by @ruedbi, Partial for #31; V1 G2). Other predictors, transform loops and physical reconstruction remain open.
+
 Two-suffix match counts switch sides of their exact block-permutation means by phase at both nominal W and 2W in three original public prefixes and none of the three extensions. The fixed comparison extends @mtakemoto's single-suffix method in #89. Physical framing and dictionary coding remain open (`2026-11-20--radialmonster--two-suffix-phrase-phase-comparisons`, self-verified #852, V1 G2).
 
 On one public OM-3 white file, a fixed nominal-block parity profile has no opposing eligible blocks in an 8M prefix or whole stream (3709 whole-stream blocks eligible, one excluded as low-information); its shuffled control has no eligible blocks (`2026-10-27--radialmonster--white-parity-profile-reproduction`, self-verified #555). This is conditional on descriptive thresholds and does not establish physical rows.
