@@ -590,8 +590,26 @@ def decode_file(path, order=None, layout=None):
         # offset energies do not establish physical rows or a predictor.
         # 2026-10-28--radialmonster--nominal-half-width-energy: half-width
         # candidate offsets do not establish physical rows or a predictor.
-        # 2026-10-28--radialmonster--correct-6343-payload-width: selected
-        # payload width 6343 is 5240; earlier numeric offsets used 5240.
+        # 2026-10-28--radialmonster--correct-6343-payload-width (#684,
+        # independently reproduced by @ruedbi in
+        # 2026-12-15--radialmonster--correct-6343-payload-width-independent):
+        # selected payload width 6343 is 5240; earlier numeric offsets used 5240.
+        # 2026-12-15--radialmonster--candidate-table-transfer-independent (#662):
+        # independent reproduction plus four new bodies confirms cross-body
+        # q_positive transfer worsens order-3 loss; no framing or decode follows.
+        # 2026-12-15--radialmonster--recorded-day-split-94-file-preview-screen
+        # (#589), 2026-12-15--radialmonster--preview-dc-94-file-counts-independent
+        # (#327), and 2026-12-15--radialmonster--preview-dc-pair-screen-reproduction-independent
+        # (#313): preview-DC screens and EXIF recorded-day splits are descriptive
+        # metadata/preview diagnostics only; no codec or scene proof follows.
+        # 2026-12-15--radialmonster--nominal-b2-donor-comb-ten-bodies,
+        # 2026-12-15--radialmonster--token-phase-and-heldout-context-twelve-files,
+        # 2026-12-15--radialmonster--b2-zero-runs-fifteen-files-thirty-windows
+        # (Partial #30), and
+        # 2026-12-15--radialmonster--single-suffix-block-permutation-thirteen-bodies
+        # (Partial #31): calm E-M5 Mark III 3588 reproduces 1993's 2W comb and
+        # even-parity phase gain with strong b2 zero-run under-dispersion, while
+        # busy/drifting bodies do not; no physical row rule or decode follows.
         # 2026-10-28--radialmonster--nominal-centered-block-energy: nominal
         # block energies do not establish physical rows or a predictor.
         # 2026-10-28--radialmonster--nominal-haar-controls: candidate contrast
