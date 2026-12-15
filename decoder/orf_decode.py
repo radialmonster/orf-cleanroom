@@ -57,6 +57,7 @@ F_ROWLAYOUT_FULL_WIDTH = "2026-12-11--radialmonster--full-width-two-field-contin
 F_ENDPOINT = "2026-10-21--radialmonster--token-end-and-final-run"
 F_NULL_BPP = "2026-10-21--radialmonster--null-distance-tracks-bpp-within-body"
 F_NULL_BPP_2 = "2026-10-21--radialmonster--remaining-om1-family-null-distance"
+F_NULL_PREFIX_SENS = "2026-12-14--radialmonster--om1-family-prefix-null-sensitivity"
 F_NULL_CORRECTED = "2026-10-21--radialmonster--corrected-q0-null-definitions-and-separation"
 F_BRIDGE_RANGE = "2026-10-21--radialmonster--six-file-suffix-bridge-range-correction"
 F_BALANCE_EM1 = "2026-10-21--radialmonster--em1-prefix-and-whole-suffix-balance"
@@ -533,10 +534,12 @@ def decode_file(path, order=None, layout=None):
         # block-rotation reference counts are descriptive and specify no
         # significance, physical rows or decode (V1 S1.10, G3).
         # F_NULL_BPP (independently reproduced by
-        # 2026-11-18--radialmonster--null-distance-tracks-bpp-within-body) and
-        # F_NULL_BPP_2 (Partial for #106) measure only the k=5
-        # tokens-per-pixel distance from a Bernoulli null and its bpp/body relation;
-        # they specify no value assembly or compressed decode step (V2 S1.1).
+        # 2026-11-18--radialmonster--null-distance-tracks-bpp-within-body),
+        # F_NULL_BPP_2 and F_NULL_PREFIX_SENS (nested 375k/1.5M/6M prefix
+        # sensitivity across 16 OM-1-family files, Partial for #106) measure
+        # only the k=5 tokens-per-pixel distance from a Bernoulli null and its
+        # bpp/body/prefix-length behavior; they specify no value assembly or
+        # compressed decode step (V2 S1.1).
         # 2026-10-28--radialmonster--synthetic-adaptive-state-recovery:
         # finite synthetic recovery does not establish camera framing or decoding.
         # 2026-10-28--radialmonster--fixed-capped-prefix-first-escape:
