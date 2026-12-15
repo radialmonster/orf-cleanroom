@@ -384,8 +384,13 @@ def decode_file(path, order=None, layout=None):
         # marker-anchored capped-prefix k=5 grammar on eleven public files from
         # seven bodies, W*H leaves 87,982..111,365,537 bits remaining while
         # exhaustion leaves 0..6 bits; no physical framing or decode (V1 S1.8/G10).
-        # Startup-only zero-run census: 2026-12-12--radialmonster--startup-only-zero-run-verification (#1112, V1 S1.13).
-        # 2026-12-12--radialmonster--post-prefix-zero-run-verification (#1115) verifies the post-prefix control on 87 files.
+        # Startup-only zero-run census: 2026-12-12--radialmonster--startup-only-zero-run-verification
+        # (#1112, independently reproduced by @ruedbi in
+        # 2026-12-14--radialmonster--startup-only-zero-run-independent, V1 S1.13).
+        # 2026-12-12--radialmonster--post-prefix-zero-run-verification (#1115,
+        # independently reproduced by @ruedbi in
+        # 2026-12-14--radialmonster--post-prefix-zero-run-independent) verifies
+        # the post-prefix control on 87 files.
         # #1118 verifies arithmetic between two OM-3 ImageProcessing level tags (V1 S1.25).
         # Independently reproduced by @mszyndel in
         # 2026-12-12--radialmonster--level-tags-independent-reproduction:
