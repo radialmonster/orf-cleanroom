@@ -57,6 +57,7 @@ F_ROWLAYOUT_FULL_WIDTH = "2026-12-11--radialmonster--full-width-two-field-contin
 F_ENDPOINT = "2026-10-21--radialmonster--token-end-and-final-run"
 F_NULL_BPP = "2026-10-21--radialmonster--null-distance-tracks-bpp-within-body"
 F_NULL_BPP_2 = "2026-10-21--radialmonster--remaining-om1-family-null-distance"
+F_NULL_PREFIX_SENS = "2026-12-14--radialmonster--om1-family-prefix-null-sensitivity"
 F_NULL_CORRECTED = "2026-10-21--radialmonster--corrected-q0-null-definitions-and-separation"
 F_BRIDGE_RANGE = "2026-10-21--radialmonster--six-file-suffix-bridge-range-correction"
 F_BALANCE_EM1 = "2026-10-21--radialmonster--em1-prefix-and-whole-suffix-balance"
@@ -293,6 +294,12 @@ def decode_file(path, order=None, layout=None):
         # 2026-10-27--radialmonster--figure8-normal-count-reproduction (Partial
         # for #196) repeats normal-file candidate counts; a separate OM-5 file
         # has higher completed correlations. No codec follows (V1 S2.3).
+        # 2026-12-14--radialmonster--figure8-sign-rules-and-marker-origins
+        # (Partial for #196, independently verified by @ruedbi): all 64 literal
+        # Figure 8 trials across both sign rules (extend/separate) and origins
+        # (45 vs marker-end 40/48) on eight 39-zero and 47-zero files stop at
+        # unused 111111111 before one row with identical first-invalid bit
+        # across matched origins; no syntax or decode follows (V1 S2.3).
         # F_WEAK_TABLE and F_QXS_TABLE (Partial for #155) measure weak
         # preview-luma correlates; they specify neither sensor values nor a
         # predictor or round-trip decode.
@@ -372,6 +379,11 @@ def decode_file(path, order=None, layout=None):
         # 2026-12-11--radialmonster--om3-tail-endpoint-replay (#1083):
         # fixed tail cuts disagree across exact full-end cases, and terminal-one
         # trimming closes none of the eight inputs. No physical endpoint follows.
+        # 2026-12-14--radialmonster--wh-cutoff-vs-exhaustion-eleven-files
+        # (Partial for #30, independently verified by @ruedbi): under the
+        # marker-anchored capped-prefix k=5 grammar on eleven public files from
+        # seven bodies, W*H leaves 87,982..111,365,537 bits remaining while
+        # exhaustion leaves 0..6 bits; no physical framing or decode (V1 S1.8/G10).
         # Startup-only zero-run census: 2026-12-12--radialmonster--startup-only-zero-run-verification (#1112, V1 S1.13).
         # 2026-12-12--radialmonster--post-prefix-zero-run-verification (#1115) verifies the post-prefix control on 87 files.
         # #1118 verifies arithmetic between two OM-3 ImageProcessing level tags (V1 S1.25).
@@ -395,11 +407,18 @@ def decode_file(path, order=None, layout=None):
         # #1147 verifies the effect of overlap policy on literal motif chains (V1 S1.32).
         # #1150 verifies local literal-motif pitch and candidate advance agreement (V1 S1.33).
         # #1257 verifies conditional clamp, wrap and polarity limits (V1 S1.57).
-        # #1252 verifies cross-mode limits of the fixed stored-width projection (V1 S1.56).
+        # #1252 verifies cross-mode limits of the fixed stored-width projection,
+        # independently reproduced and extended by @ruedbi in
+        # 2026-12-14--radialmonster--om1ii-ori-projection-limits-independent (V1 S1.56).
         # #1257 independently reproduced by @mszyndel in
         # 2026-12-13--radialmonster--clamp-limits-independent-reproduction:
         # fixed clamp/wrap and dark figures match; a wider white window and two
         # archive controls leave physical values and camera arithmetic open (V1 G1/G11).
+        # 2026-12-14--radialmonster--b2-b4-chain-and-affine-six-bodies (Partial
+        # for #29, independently verified by @ruedbi): exact 24-bit GF(2) affine
+        # predictors fail in 36/36 systems across six public bodies; held-out
+        # alternating b2/b4 transfer is strong on 1993 and 3588 and weaker or
+        # non-uniform across 3800/5283/7262/7796. No physical rows or decode (V1 S1.6).
         # #1247 verifies nearest-boundary candidate ordinal steps (V1 S1.55).
         # #1242 verifies native-boundary support for first and overlapping motifs (V1 S1.54).
         # Independently reproduced by @mszyndel in
@@ -442,6 +461,11 @@ def decode_file(path, order=None, layout=None):
         # it establishes no value assembly or compressed decode step (V1 S1.9).
         # 2026-11-20--radialmonster--fixed-support-bridge-scale-ratios:
         # pooled suffix bridge ratios vary by block size and file (V1 S1.9).
+        # 2026-12-14--radialmonster--zigzag-u32-and-suffix-bridge-twelve-files
+        # (Partial for #32, independently verified by @ruedbi): neither
+        # zigzag_u32 nor signed_digit reaches 0.5 in 48 pooled bridge-energy
+        # comparisons across twelve public normal/High Res files from six bodies;
+        # no value assembly or compressed decode step follows (V1 S1.9).
         # 2026-10-21--radialmonster--em1mk2-full-payload-suffix-dependence
         # (Partial for #11) measures sequential association, not values or a predictor.
         # F_BALANCE (Partial for #11) measures within-token H/L MI and b0/b1
@@ -486,6 +510,11 @@ def decode_file(path, order=None, layout=None):
         # F_STRIDE_LATER (self-verified, Partial for #144): later 300-row bands
         # move the candidate peak and the fixed prefix S loses the contrast; it
         # establishes no physical rows or whole-frame constant (V1 S1.10, G3).
+        # 2026-12-14--radialmonster--later-band-head32-stride-contrast (Partial
+        # for #144, independently verified by @ruedbi): fixed head-32 prefix-fit
+        # strides beat nominal W in 9/9 prefix bands across nine public files
+        # but retain positive contrast in only 12/27 later bands (10/27 beating W)
+        # with strong negative reversals; no physical rows or decode (V1 S1.10/G3).
         # 2026-11-13--mszyndel--single-period-side-peak-control (#734): a
         # fresh reproduction of all 27 cases is recorded in
         # 2026-11-20--mszyndel--single-period-side-peak-control. The
@@ -507,10 +536,12 @@ def decode_file(path, order=None, layout=None):
         # block-rotation reference counts are descriptive and specify no
         # significance, physical rows or decode (V1 S1.10, G3).
         # F_NULL_BPP (independently reproduced by
-        # 2026-11-18--radialmonster--null-distance-tracks-bpp-within-body) and
-        # F_NULL_BPP_2 (Partial for #106) measure only the k=5
-        # tokens-per-pixel distance from a Bernoulli null and its bpp/body relation;
-        # they specify no value assembly or compressed decode step (V2 S1.1).
+        # 2026-11-18--radialmonster--null-distance-tracks-bpp-within-body),
+        # F_NULL_BPP_2 and F_NULL_PREFIX_SENS (nested 375k/1.5M/6M prefix
+        # sensitivity across 16 OM-1-family files, Partial for #106) measure
+        # only the k=5 tokens-per-pixel distance from a Bernoulli null and its
+        # bpp/body/prefix-length behavior; they specify no value assembly or
+        # compressed decode step (V2 S1.1).
         # 2026-10-28--radialmonster--synthetic-adaptive-state-recovery:
         # finite synthetic recovery does not establish camera framing or decoding.
         # 2026-10-28--radialmonster--fixed-capped-prefix-first-escape:
@@ -731,6 +762,11 @@ def decode_file(path, order=None, layout=None):
         # F_PRED31 (Partial for #31): a fixed 11-reading x 9-predictor probe
         # finds no cross-file preview-luma transfer on E-M1 Mark III 3800/3801
         # and OM-5 6343; it specifies no predictor, values or decode step (V1 G2).
+        # 2026-12-14--radialmonster--med-predictor-negative-six-bodies (Partial
+        # for #31, independently verified by @ruedbi): fixed MED with zz32,
+        # sig0_32 and sig0 over 156 nominal rows falls below its four-shuffle
+        # mean in 18/24 combinations across eight public CC0 files from six
+        # bodies (remaining z +0.27 to +1.38); no predictor or decode (V1 G2).
         # F_RUN31 (Partial for #31): a plain per-row running-sum test on five
         # public files stays inside a predeclared 0.5..1.5 within-row-null band
         # in 15/15 cells; it specifies no values, predictor or decode (V1 G2).
@@ -754,6 +790,10 @@ def decode_file(path, order=None, layout=None):
         # signature counts are descriptive, not codec evidence (V1 S1.8).
         # 2026-10-27--radialmonster--rice-boundary-reproduction (#574):
         # literal shared endpoints do not establish a code or framing (V1 S1.8).
+        # 2026-12-14--mtakemoto--public-k4-k5-rice-boundary-comparison (Partial
+        # for #339): uncapped 3 MB k=4 vs k=5 prefix boundary comparisons on ten
+        # public files and matched shuffles give low endpoint coincidence and
+        # little discrimination; no framing or decode follows (V1 S1.8).
         # 2026-10-27--mtakemoto--remaining-public-recompression (Partial for
         # #339): public prefix ratios reproduce; sizes do not identify a codec
         # (V1 S1.8).
@@ -788,6 +828,10 @@ def decode_file(path, order=None, layout=None):
         # 2026-12-11--mszyndel--frozen-context-om5-two-file-extension (Partial #362):
         # 6345 loses and 6346 beats order 0 at both offsets. These are predictive
         # costs, not an identified codec (V1 S1.18).
+        # 2026-12-14--mszyndel--frozen-context-order-sweep-and-order1-transfer
+        # (Partial for #362): 16-window order 0..8 sweep and 24-window fixed
+        # order-1 validation show non-uniform cross-body transfer (11/24 real
+        # wins, 0/24 shuffles) and specify no codec or decode step (V1 S1.18).
         # 2026-10-27--radialmonster--frozen-context-six-file-reproduction (#541):
         # selected unassigned-file scores vary and specify no codec (V1 S1.18).
         # 2026-10-27--radialmonster--context-scalar-grid-reproduction (#545):
