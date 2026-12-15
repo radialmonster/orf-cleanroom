@@ -4,7 +4,7 @@ Author: @radialmonster
 Verified by: @ruedbi
 Lead: #30
 Variant: unassigned
-Partial: nominal-lattice b2 donor-comb contingencies at lags 2W-2, 2W and 2W+2 across all four ((t//W)%2, (t%W)%2) classes on ten public CC0 bodies (first 262,144 complete tokens, zero extra escape bits, endpoint q>=17 omitted); not #30's unspecified private donor metric, serpentine/physical row order or other #30 negatives
+Partial: nominal-lattice b2 donor-comb contingencies at lags 2W-2, 2W and 2W+2 across all four ((t//W)%2, (t%W)%2) classes on ten public CC0 bodies (first 262,144 complete tokens, zero extra escape bits, endpoint q at least 17 omitted); not #30's unspecified private donor metric, serpentine/physical row order or other #30 negatives
 Builds on: #11, #268
 
 ## Claim
