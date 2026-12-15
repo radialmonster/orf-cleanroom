@@ -35,7 +35,7 @@ All generated nonconstant cyclic six-bit templates support one six-bit candidate
 
 The remaining original public 1993 and 7804 prefix recompression ratios reproduce, with predeclared 6344 as a separate extension (`2026-10-27--mtakemoto--remaining-public-recompression`, Partial for #339). These sizes do not establish a codec or the broader efficient-coder interpretation.
 
-Literal Rice k4/k5 boundary counts reproduce on six controlled-file 3 MB cases and are separately reported on 6 MB prefixes of the same captures (`2026-10-27--radialmonster--rice-boundary-reproduction`, self-verified #574). Unmatched tails are right-censored; shared endpoints establish neither physical framing nor the correct code.
+Literal Rice k4/k5 boundary counts reproduce on six controlled-file 3 MB cases and are separately reported on 6 MB prefixes of the same captures (`2026-10-27--radialmonster--rice-boundary-reproduction`, self-verified #574). On ten public CC0 normal/High Res files (3 MB prefixes) and matched byte-shuffled controls, uncapped k=4 completes 210,307 to 555,663 more words than k=5 with 1.857% to 5.285% endpoint coincidence (`2026-12-14--mtakemoto--public-k4-k5-rice-boundary-comparison`, Partial for #339; V1 S1.8). Unmatched tails are right-censored; shared endpoints establish neither physical framing nor the correct code.
 
 The shared unassigned bounded decompression screen reproduces 25/22 complete raw-DEFLATE hits for 7804 real/shuffled; predeclared 6344 gives 13/18, with no partial or other-format complete hits (finding `2026-10-27--mtakemoto--public-container-screen-reproduction`, Partial for #339; V1 S1.8). This does not exclude other framing or offsets.
 

@@ -784,6 +784,10 @@ def decode_file(path, order=None, layout=None):
         # signature counts are descriptive, not codec evidence (V1 S1.8).
         # 2026-10-27--radialmonster--rice-boundary-reproduction (#574):
         # literal shared endpoints do not establish a code or framing (V1 S1.8).
+        # 2026-12-14--mtakemoto--public-k4-k5-rice-boundary-comparison (Partial
+        # for #339): uncapped 3 MB k=4 vs k=5 prefix boundary comparisons on ten
+        # public files and matched shuffles give low endpoint coincidence and
+        # little discrimination; no framing or decode follows (V1 S1.8).
         # 2026-10-27--mtakemoto--remaining-public-recompression (Partial for
         # #339): public prefix ratios reproduce; sizes do not identify a codec
         # (V1 S1.8).
