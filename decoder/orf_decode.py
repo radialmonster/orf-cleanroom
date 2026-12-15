@@ -293,6 +293,12 @@ def decode_file(path, order=None, layout=None):
         # 2026-10-27--radialmonster--figure8-normal-count-reproduction (Partial
         # for #196) repeats normal-file candidate counts; a separate OM-5 file
         # has higher completed correlations. No codec follows (V1 S2.3).
+        # 2026-12-14--radialmonster--figure8-sign-rules-and-marker-origins
+        # (Partial for #196, independently verified by @ruedbi): all 64 literal
+        # Figure 8 trials across both sign rules (extend/separate) and origins
+        # (45 vs marker-end 40/48) on eight 39-zero and 47-zero files stop at
+        # unused 111111111 before one row with identical first-invalid bit
+        # across matched origins; no syntax or decode follows (V1 S2.3).
         # F_WEAK_TABLE and F_QXS_TABLE (Partial for #155) measure weak
         # preview-luma correlates; they specify neither sensor values nor a
         # predictor or round-trip decode.
