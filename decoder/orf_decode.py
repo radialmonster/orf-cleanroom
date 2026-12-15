@@ -779,6 +779,10 @@ def decode_file(path, order=None, layout=None):
         # W/2W phase pattern varies by file. Physical framing remains open.
         # 2026-12-11--radialmonster--frozen-context-e-m1iii-high-res-depth (Partial #332):
         # frozen order 8 beats O0 and literal in all 22 High Res windows.
+        # 2026-12-14--radialmonster--em1iii-and-three-body-depth-grids (Partial
+        # #332): 13-offset 0..3 MiB grids give 13/39 wins on E-M1 Mark III
+        # (localized 1.5..3.0 MiB bands) and 13/39 across 3588/6343/8549 (13/13,
+        # 0/13, 0/13; 0/78 shuffles); no codec or decode step follows (V1 S1.18).
         # F_CONTEXT (Partial for #332): order-8 predictive structure reproduces on
         # a named unassigned four-file cohort, but is not an identified codec or
         # reconstruction (V1 S1.18).
