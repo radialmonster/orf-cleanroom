@@ -542,6 +542,9 @@ def decode_file(path, order=None, layout=None):
         # significance, physical rows or decode (V1 S1.10, G3).
         # F_NULL_BPP (independently reproduced by
         # 2026-11-18--radialmonster--null-distance-tracks-bpp-within-body),
+        # 2026-10-20--radialmonster--large-sensor-k5-parse-near-bernoulli-null
+        # (independently reproduced and extended to OM-1 by @ruedbi in
+        # 2026-12-15--radialmonster--large-sensor-k5-parse-near-bernoulli-null-independent, #86),
         # F_NULL_BPP_2 and F_NULL_PREFIX_SENS (nested 375k/1.5M/6M prefix
         # sensitivity across 16 OM-1-family files, Partial for #106) measure
         # only the k=5 tokens-per-pixel distance from a Bernoulli null and its
@@ -621,11 +624,17 @@ def decode_file(path, order=None, layout=None):
         # These scoped public measurements establish no compressed decode step (V1 spec).
         # F_NULL_CORRECTED (Partial for #231): corrected fixed-prefix q0 null
         # separation specifies neither entropy-code boundaries nor values (V1 S1.12).
-        # 2026-10-27--radialmonster--q-parity-lag-reproduction (#585):
+        # 2026-10-27--radialmonster--q-parity-lag-reproduction (#585,
+        # independently reproduced and extended to 4M tokens and six further
+        # files by @ruedbi in
+        # 2026-12-15--radialmonster--q-parity-lag-reproduction-independent):
         # token-index parity means do not identify physical causes (V2 S1.5).
         # 2026-10-27--radialmonster--whole-q47-family-null (#581):
         # whole candidate counts do not identify a codec or V2 (V2 S1.4).
-        # 2026-10-27--radialmonster--q47-family-null-reproduction (#577):
+        # 2026-10-27--radialmonster--q47-family-null-reproduction (#577,
+        # independently reproduced and extended to 524288-byte prefixes by
+        # @ruedbi in
+        # 2026-12-15--radialmonster--q47-family-null-reproduction-independent):
         # finite candidate counts do not identify a codec or V2 (V2 S1.3).
         # F_Q47 (self-verified, #246): the first payload token is q=39/suffix 0 on
         # 83 variable-size CC0 files and q=47/suffix 0 on four large-sensor files;
