@@ -4,7 +4,7 @@ Author: @radialmonster
 Verified by: @ruedbi
 Lead: #31
 Variant: unassigned
-Partial: single-suffix equality ratios against exact conditional W-block permutation means at lags 1, 2, 3, 4, W-2, W, W+2, 2W-2, 2W and 2W+2 across thirteen public CC0 bodies (first 262,144 complete tokens truncated to complete W-token blocks, zero extra escape bits, q>=17 omitted); not #31's private shuffle figures, dictionary coding, predictors or physical rows
+Partial: single-suffix equality ratios against exact conditional W-block permutation means at lags 1, 2, 3, 4, W-2, W, W+2, 2W-2, 2W and 2W+2 across thirteen public CC0 bodies (first 262,144 complete tokens truncated to complete W-token blocks, zero extra escape bits, q at least 17 omitted); not #31's private shuffle figures, dictionary coding, predictors or physical rows
 Builds on: #11, #89, #852
 
 ## Claim
