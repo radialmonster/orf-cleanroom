@@ -515,6 +515,11 @@ def decode_file(path, order=None, layout=None):
         # strides beat nominal W in 9/9 prefix bands across nine public files
         # but retain positive contrast in only 12/27 later bands (10/27 beating W)
         # with strong negative reversals; no physical rows or decode (V1 S1.10/G3).
+        # 2026-12-14--Hrt-Htk--public-stride-harmonics-and-controls (Partial
+        # for #724): four W=5240 files with primary S0=W show 8/9 exact
+        # secondary harmonics; imposed-period controls reproduce or move
+        # the ladder. High Res and W=5220 panels yield no exact W*p/q
+        # secondary peaks; physical framing remains open (V1 S1.10/G3).
         # 2026-11-13--mszyndel--single-period-side-peak-control (#734): a
         # fresh reproduction of all 27 cases is recorded in
         # 2026-11-20--mszyndel--single-period-side-peak-control. The
