@@ -502,6 +502,11 @@ def decode_file(path, order=None, layout=None):
         # F_STRIDE_LATER (self-verified, Partial for #144): later 300-row bands
         # move the candidate peak and the fixed prefix S loses the contrast; it
         # establishes no physical rows or whole-frame constant (V1 S1.10, G3).
+        # 2026-12-14--radialmonster--later-band-head32-stride-contrast (Partial
+        # for #144, independently verified by @ruedbi): fixed head-32 prefix-fit
+        # strides beat nominal W in 9/9 prefix bands across nine public files
+        # but retain positive contrast in only 12/27 later bands (10/27 beating W)
+        # with strong negative reversals; no physical rows or decode (V1 S1.10/G3).
         # 2026-11-13--mszyndel--single-period-side-peak-control (#734): a
         # fresh reproduction of all 27 cases is recorded in
         # 2026-11-20--mszyndel--single-period-side-peak-control. The
