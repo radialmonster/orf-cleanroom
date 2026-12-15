@@ -459,7 +459,10 @@ def decode_file(path, order=None, layout=None):
         # specify neither tokens nor padding.
         # F_BRIDGE_RANGE corrects the six-file Partial suffix-only evidence range;
         # it establishes no value assembly or compressed decode step (V1 S1.9).
-        # 2026-11-20--radialmonster--fixed-support-bridge-scale-ratios:
+        # 2026-11-20--radialmonster--fixed-support-bridge-scale-ratios
+        # (independently reproduced and extended to four further bodies by
+        # @ruedbi in
+        # 2026-12-15--radialmonster--fixed-support-bridge-scale-ratios-independent, #856):
         # pooled suffix bridge ratios vary by block size and file (V1 S1.9).
         # 2026-12-14--radialmonster--zigzag-u32-and-suffix-bridge-twelve-files
         # (Partial for #32, independently verified by @ruedbi): neither
@@ -524,6 +527,8 @@ def decode_file(path, order=None, layout=None):
         # fresh reproduction of all 27 cases is recorded in
         # 2026-11-20--mszyndel--single-period-side-peak-control. The
         # 2026-11-20--radialmonster--fixed-support-side-peak-control finding
+        # (independently reproduced and extended to a second seed by @ruedbi in
+        # 2026-12-15--radialmonster--fixed-support-side-peak-control-independent, #886)
         # reruns the same pair comparison with a fixed fitting support. The
         # fixed-period head/rest-resampling surrogate misses the public OM-1 II
         # side-peak pairs. This scoped one-seed negative does not exclude general
@@ -841,9 +846,13 @@ def decode_file(path, order=None, layout=None):
         # (Partial for #362): 16-window order 0..8 sweep and 24-window fixed
         # order-1 validation show non-uniform cross-body transfer (11/24 real
         # wins, 0/24 shuffles) and specify no codec or decode step (V1 S1.18).
-        # 2026-10-27--radialmonster--frozen-context-six-file-reproduction (#541):
+        # 2026-10-27--radialmonster--frozen-context-six-file-reproduction (#541,
+        # independently reproduced and extended to 3588/7263/7796 by @ruedbi in
+        # 2026-12-15--radialmonster--frozen-context-six-file-reproduction-independent):
         # selected unassigned-file scores vary and specify no codec (V1 S1.18).
-        # 2026-10-27--radialmonster--context-scalar-grid-reproduction (#545):
+        # 2026-10-27--radialmonster--context-scalar-grid-reproduction (#545,
+        # independently reproduced and extended to 3588/7262/8549 by @ruedbi in
+        # 2026-12-15--radialmonster--context-scalar-grid-reproduction-independent):
         # bounded calibration scores specify no codec or decode (V1 S1.18).
         # F_OM1_GRID (Partial for #338): a parity-dependent suffix-lag pattern
         # repeats on two own OM-1 Mark II flat captures; it is unassigned token-index
