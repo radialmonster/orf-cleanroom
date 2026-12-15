@@ -447,6 +447,11 @@ def decode_file(path, order=None, layout=None):
         # it establishes no value assembly or compressed decode step (V1 S1.9).
         # 2026-11-20--radialmonster--fixed-support-bridge-scale-ratios:
         # pooled suffix bridge ratios vary by block size and file (V1 S1.9).
+        # 2026-12-14--radialmonster--zigzag-u32-and-suffix-bridge-twelve-files
+        # (Partial for #32, independently verified by @ruedbi): neither
+        # zigzag_u32 nor signed_digit reaches 0.5 in 48 pooled bridge-energy
+        # comparisons across twelve public normal/High Res files from six bodies;
+        # no value assembly or compressed decode step follows (V1 S1.9).
         # 2026-10-21--radialmonster--em1mk2-full-payload-suffix-dependence
         # (Partial for #11) measures sequential association, not values or a predictor.
         # F_BALANCE (Partial for #11) measures within-token H/L MI and b0/b1
