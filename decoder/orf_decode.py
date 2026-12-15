@@ -407,7 +407,9 @@ def decode_file(path, order=None, layout=None):
         # #1147 verifies the effect of overlap policy on literal motif chains (V1 S1.32).
         # #1150 verifies local literal-motif pitch and candidate advance agreement (V1 S1.33).
         # #1257 verifies conditional clamp, wrap and polarity limits (V1 S1.57).
-        # #1252 verifies cross-mode limits of the fixed stored-width projection (V1 S1.56).
+        # #1252 verifies cross-mode limits of the fixed stored-width projection,
+        # independently reproduced and extended by @ruedbi in
+        # 2026-12-14--radialmonster--om1ii-ori-projection-limits-independent (V1 S1.56).
         # #1257 independently reproduced by @mszyndel in
         # 2026-12-13--radialmonster--clamp-limits-independent-reproduction:
         # fixed clamp/wrap and dark figures match; a wider white window and two
