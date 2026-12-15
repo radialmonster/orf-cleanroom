@@ -578,8 +578,10 @@ def decode_file(path, order=None, layout=None):
         # candidate-token association does not establish a codec state.
         # 2026-10-28--radialmonster--heldout-lag-three: held-out candidate
         # comparisons do not establish a physical predictor or framing.
-        # 2026-11-20--radialmonster--nominal-2w-heldout-gains: fixed same-field
-        # gains vary by field and sample. Physical framing remains open.
+        # 2026-11-20--radialmonster--nominal-2w-heldout-gains (independently
+        # reproduced and extended to 3588/3800/7262 by @ruedbi in
+        # 2026-12-15--radialmonster--nominal-2w-heldout-gains-independent, #848):
+        # fixed same-field gains vary by field and sample. Physical framing remains open.
         # 2026-10-28--radialmonster--candidate-table-transfer: cross-file
         # candidate-table losses do not establish a physical codec.
         # 2026-10-28--radialmonster--heldout-phase-three: candidate phase
@@ -775,8 +777,11 @@ def decode_file(path, order=None, layout=None):
         # F_RUN31 (Partial for #31): a plain per-row running-sum test on five
         # public files stays inside a predeclared 0.5..1.5 within-row-null band
         # in 15/15 cells; it specifies no values, predictor or decode (V1 G2).
-        # 2026-11-20--radialmonster--two-suffix-phrase-phase-comparisons: the
-        # W/2W phase pattern varies by file. Physical framing remains open.
+        # 2026-11-20--radialmonster--two-suffix-phrase-phase-comparisons
+        # (independently reproduced and extended to 1993/5283/6343/8549 by
+        # @ruedbi in
+        # 2026-12-15--radialmonster--two-suffix-phrase-phase-comparisons-independent, #852):
+        # the W/2W phase pattern varies by file. Physical framing remains open.
         # 2026-12-11--radialmonster--frozen-context-e-m1iii-high-res-depth (Partial #332):
         # frozen order 8 beats O0 and literal in all 22 High Res windows.
         # 2026-12-14--radialmonster--em1iii-and-three-body-depth-grids (Partial
@@ -826,7 +831,10 @@ def decode_file(path, order=None, layout=None):
         # the separate 7797 extension is busy, not a flat or a codec result.
         # 2026-10-27--mtakemoto--public-code-family-counts (Partial for #339):
         # unassigned candidate counts establish no codec or pixel mapping (V1 S1.8).
-        # 2026-10-27--radialmonster--body-label-holdout-reproduction (#329):
+        # 2026-10-27--radialmonster--body-label-holdout-reproduction (#329,
+        # independently reproduced and extended to 17 files / 7 bodies by
+        # @ruedbi in
+        # 2026-12-15--radialmonster--body-label-holdout-reproduction-independent):
         # a file-cohort label diagnostic is not variant, capture-independent
         # validation or a decode step (V1 S1.22, G6).
         # F_CONTEXT_TRANSFER (Partial for #362): the OM-5 6343 loss against
