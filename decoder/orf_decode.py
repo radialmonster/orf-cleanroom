@@ -400,6 +400,11 @@ def decode_file(path, order=None, layout=None):
         # 2026-12-13--radialmonster--clamp-limits-independent-reproduction:
         # fixed clamp/wrap and dark figures match; a wider white window and two
         # archive controls leave physical values and camera arithmetic open (V1 G1/G11).
+        # 2026-12-14--radialmonster--b2-b4-chain-and-affine-six-bodies (Partial
+        # for #29, independently verified by @ruedbi): exact 24-bit GF(2) affine
+        # predictors fail in 36/36 systems across six public bodies; held-out
+        # alternating b2/b4 transfer is strong on 1993 and 3588 and weaker or
+        # non-uniform across 3800/5283/7262/7796. No physical rows or decode (V1 S1.6).
         # #1247 verifies nearest-boundary candidate ordinal steps (V1 S1.55).
         # #1242 verifies native-boundary support for first and overlapping motifs (V1 S1.54).
         # Independently reproduced by @mszyndel in
