@@ -351,6 +351,9 @@ def decode_file(path, order=None, layout=None):
         # correlate from b2/b4; they specify no sensor values or decode step
         # 2026-12-11--radialmonster--three-body-luma-shift-controls (Partial #351):
         # each of six public normal-size files loses to a nonzero shift.
+        # 2026-12-14--radialmonster--highres-and-normal-luma-shift-controls
+        # (Partial #351): nominal alignment loses to a nonzero shift on 10/11
+        # High Res and 5/6 normal files across six bodies (V1 S1.15).
         # (V1 S1.15). F_SHIFT (Partial for #351) shows the normal-mode score is
         # not specific to preview row alignment; it also specifies no decode step.
         # F_PHASE (Partial for #356) finds a file-specific row-phase dependence of
