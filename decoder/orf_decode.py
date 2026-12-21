@@ -347,10 +347,14 @@ def decode_file(path, order=None, layout=None):
         # extends the unchanged rules to 89 exact matches of 104 inputs,
         # retaining three envelope contradictions and twelve unknowns.
         # Official semantics and physical registration remain open; no decode step.
-        # 2026-11-21--radialmonster--v0-declared-geometry reports Orientation
+        # 2026-11-21--radialmonster--v0-declared-geometry (#933, independently
+        # reproduced bit for bit by @ruedbi in
+        # 2026-12-15--radialmonster--v0-declared-geometry-independent) reports Orientation
         # 1 on 16 V0 inputs and 6 on 2431. Their explicit DNG crop fields are
         # absent. Physical raw-to-preview geometry remains open (V0 S1.5/G1).
-        # 2026-11-22--mszyndel--v0-maker-note-geometry-literals (#944)
+        # 2026-11-22--mszyndel--v0-maker-note-geometry-literals (#944, independently
+        # reproduced bit for bit by @ruedbi in
+        # 2026-12-15--mszyndel--v0-maker-note-geometry-literals-independent)
         # finds five fixed-path literal dimension/tuple records and twelve
         # unknown MakerNote headers; Exif dimensions are absent on all 17.
         # These declarations establish no crop origin or physical registration.
@@ -772,14 +776,24 @@ def decode_file(path, order=None, layout=None):
         # 2026-12-11--Hrt-Htk--public-imageprocessing-vector (Partial #949):
         # the fixed literal ImageProcessing vector matches on all 87.
         # 2026-11-25--radialmonster--legacy-exterior-declarations-reproduction
-        # (#984): reached outer declarations do not overlap three fixed legacy
-        # exterior intervals. Ownership and private layout remain unknown.
-        # 2026-11-25--radialmonster--legacy-block-bases-reproduction (#982):
-        # both fixed envelope hypotheses fail on three legacy inputs. Actual
+        # (#984, independently reproduced by @ruedbi in
+        # 2026-12-15--radialmonster--legacy-exterior-declarations-reproduction-independent):
+        # reached outer declarations do not overlap the fixed 36-byte legacy
+        # exterior intervals on 1800, 2878, 3540, and extensions E-400 2151 and E-330 3624.
+        # Ownership and private layout remain unknown.
+        # 2026-11-25--radialmonster--legacy-block-bases-reproduction (#982,
+        # independently reproduced by @ruedbi in
+        # 2026-12-15--radialmonster--legacy-block-bases-reproduction-independent):
+        # both fixed envelope hypotheses fail on five legacy inputs (1800, 2878,
+        # 3540, 2151, 3624) with a 36-byte absolute 0x2050 overshoot. Actual
         # base and inner layout remain unknown (V0 S1.7, V2 G4).
-        # 2026-11-24--mszyndel--legacy-maker-top-byte-blocks (#964): legacy
+        # 2026-11-24--mszyndel--legacy-maker-top-byte-blocks (#964, independently
+        # reproduced by @ruedbi in
+        # 2026-12-15--mszyndel--legacy-maker-top-byte-blocks-independent): legacy
         # 2040/2050 entries may be UNDEFINED blocks, not modern IFD pointers.
-        # 2026-11-25--radialmonster--legacy-e300-identity-correction (#977)
+        # 2026-11-25--radialmonster--legacy-e300-identity-correction (#977,
+        # independently reproduced by @ruedbi in
+        # 2026-12-15--radialmonster--legacy-e300-identity-correction-independent)
         # corrects the model label for ID 2878 to E-300.
         # Their internal fields and geometry remain unknown (V0 S1.7/V2 G4).
         # 2026-11-20--mszyndel--declared-strip-starts (#829): independent
