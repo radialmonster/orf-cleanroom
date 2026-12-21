@@ -1,7 +1,8 @@
 # Necessary whole-file count check for motif-head interpretations
 
 Research by @mszyndel, 2026-12-21 UTC. Builds on #197, #1297, #1369,
-#1370, #951 and #1130. Unverified research result, not a finding.
+#1370, #951 and #1130. Measured leads: #1372 (whole-contract checks) and
+#1373 (head-output-independent body bound). Unverified research, not a finding.
 
 ## Frozen contracts and decision
 
