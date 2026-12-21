@@ -68,10 +68,12 @@ F_DEP_CORR = "2026-10-22--radialmonster--token-dependence-independence-wording-c
 STATUS = {
     "packed-12": "verified (%s, independently verified by @mszyndel; pair order undecided)" % F_PACKED12,
     "packed-12.8": "verified (%s, independently verified by @mszyndel; pair order undecided)" % F_PACKED128,
-    # F_TOY and F_TOY_SCALE compare construction labels on the same three files.
+    # F_TOY and F_TOY_SCALE compare construction labels on the same three files
+    # (F_TOY_SCALE independently reproduced by @ruedbi in
+    # 2026-12-15--radialmonster--packed16-window-envelope-sensitivity-independent).
     "packed-16": (
         "verified (%s, independently verified by @mszyndel); toy envelope: %s (construction labels only)"
-        "; larger-window toy envelope: %s (same three files)"
+        "; larger-window toy envelope: %s (same three files, independently reproduced by @ruedbi)"
     ) % (F_PACKED16, F_TOY, F_TOY_SCALE),
 }
 # the order choices per packing; the first one wins a tie
@@ -347,10 +349,14 @@ def decode_file(path, order=None, layout=None):
         # extends the unchanged rules to 89 exact matches of 104 inputs,
         # retaining three envelope contradictions and twelve unknowns.
         # Official semantics and physical registration remain open; no decode step.
-        # 2026-11-21--radialmonster--v0-declared-geometry reports Orientation
+        # 2026-11-21--radialmonster--v0-declared-geometry (#933, independently
+        # reproduced bit for bit by @ruedbi in
+        # 2026-12-15--radialmonster--v0-declared-geometry-independent) reports Orientation
         # 1 on 16 V0 inputs and 6 on 2431. Their explicit DNG crop fields are
         # absent. Physical raw-to-preview geometry remains open (V0 S1.5/G1).
-        # 2026-11-22--mszyndel--v0-maker-note-geometry-literals (#944)
+        # 2026-11-22--mszyndel--v0-maker-note-geometry-literals (#944, independently
+        # reproduced bit for bit by @ruedbi in
+        # 2026-12-15--mszyndel--v0-maker-note-geometry-literals-independent)
         # finds five fixed-path literal dimension/tuple records and twelve
         # unknown MakerNote headers; Exif dimensions are absent on all 17.
         # These declarations establish no crop origin or physical registration.
@@ -384,8 +390,13 @@ def decode_file(path, order=None, layout=None):
         # marker-anchored capped-prefix k=5 grammar on eleven public files from
         # seven bodies, W*H leaves 87,982..111,365,537 bits remaining while
         # exhaustion leaves 0..6 bits; no physical framing or decode (V1 S1.8/G10).
-        # Startup-only zero-run census: 2026-12-12--radialmonster--startup-only-zero-run-verification (#1112, V1 S1.13).
-        # 2026-12-12--radialmonster--post-prefix-zero-run-verification (#1115) verifies the post-prefix control on 87 files.
+        # Startup-only zero-run census: 2026-12-12--radialmonster--startup-only-zero-run-verification
+        # (#1112, independently reproduced by @ruedbi in
+        # 2026-12-14--radialmonster--startup-only-zero-run-independent, V1 S1.13).
+        # 2026-12-12--radialmonster--post-prefix-zero-run-verification (#1115,
+        # independently reproduced by @ruedbi in
+        # 2026-12-14--radialmonster--post-prefix-zero-run-independent) verifies
+        # the post-prefix control on 87 files.
         # #1118 verifies arithmetic between two OM-3 ImageProcessing level tags (V1 S1.25).
         # Independently reproduced by @mszyndel in
         # 2026-12-12--radialmonster--level-tags-independent-reproduction:
@@ -420,6 +431,10 @@ def decode_file(path, order=None, layout=None):
         # alternating b2/b4 transfer is strong on 1993 and 3588 and weaker or
         # non-uniform across 3800/5283/7262/7796. No physical rows or decode (V1 S1.6).
         # #1247 verifies nearest-boundary candidate ordinal steps (V1 S1.55).
+        # Independently reproduced by @mszyndel in
+        # 2026-12-20--radialmonster--nearest-boundary-independent:
+        # original counts match; PB040043 companions limit transfer of the
+        # nearest-projection advantage. Physical registration remains open.
         # #1242 verifies native-boundary support for first and overlapping motifs (V1 S1.54).
         # Independently reproduced by @mszyndel in
         # 2026-12-13--radialmonster--overlap-boundary-independent-reproduction:
@@ -432,9 +447,23 @@ def decode_file(path, order=None, layout=None):
         # Additional PB040038 has no failures; exact-interval flags do not locate
         # physical rows or select a repair.
         # #1232 verifies matched-ISO donor and row-order controls (V1 S1.52).
+        # 2026-12-20--radialmonster--donor-controls-independent, verified by
+        # @mszyndel, matches 36 drift values and the row-order control;
+        # physical order and causal ISO interpretation remain open.
         # #1229 verifies cross-capture donor mean transfer on bounded grids (V1 S1.51).
+        # 2026-12-20--radialmonster--donor-mean-independent, verified by
+        # @mszyndel, matches 24 drift values and adds two donor assignments;
+        # physical neighbors and camera arithmetic remain open.
         # #1225 corrects the drift bands for the rounding comparison in #1222 (V1 S1.50).
+        # 2026-12-20--radialmonster--corrected-drift-independent, verified by
+        # @mszyndel, matches 48 drift values and corrected bands; the added
+        # PB040043 ORF has no sign reversal on its limited complete support.
+        # Physical neighbors and camera arithmetic remain open.
         # #1213 verifies candidate state persistence after literal motif head rejoin (V1 S1.49).
+        # Independently reproduced by @mszyndel in
+        # 2026-12-20--radialmonster--motif-head-state-independent:
+        # 81 published counts match; three further captures retain additive
+        # state differences. Physical coordinates and camera state remain open.
         # #1209 verifies the motif-head candidate-value tradeoff (V1 S1.48).
         # #1205 verifies equal-ordinal rejoins of literal motif heads (V1 S1.47).
         # #1201 verifies continuous OM-3 motif and strip accounting (V1 S1.46).
@@ -459,7 +488,10 @@ def decode_file(path, order=None, layout=None):
         # specify neither tokens nor padding.
         # F_BRIDGE_RANGE corrects the six-file Partial suffix-only evidence range;
         # it establishes no value assembly or compressed decode step (V1 S1.9).
-        # 2026-11-20--radialmonster--fixed-support-bridge-scale-ratios:
+        # 2026-11-20--radialmonster--fixed-support-bridge-scale-ratios
+        # (independently reproduced and extended to four further bodies by
+        # @ruedbi in
+        # 2026-12-15--radialmonster--fixed-support-bridge-scale-ratios-independent, #856):
         # pooled suffix bridge ratios vary by block size and file (V1 S1.9).
         # 2026-12-14--radialmonster--zigzag-u32-and-suffix-bridge-twelve-files
         # (Partial for #32, independently verified by @ruedbi): neither
@@ -483,9 +515,12 @@ def decode_file(path, order=None, layout=None):
         # 2026-11-17--radialmonster--common-candidate-row-phase:
         # conditional phase intersections reject two files, retain a necessary
         # condition on one, and leave escape windows undefined; no physical rows.
-        # 2026-11-17--radialmonster--global-residual-origin-windows:
-        # a conditional integer-origin survivor on defined windows does not
-        # specify physical framing, a predictor or decode (V1 G2).
+        # 2026-11-17--radialmonster--global-residual-origin-windows (#788,
+        # independently reproduced by @ruedbi in
+        # 2026-12-15--radialmonster--global-residual-origin-windows-independent):
+        # all 1,536/1,536 original cells match, and escape-free E-M5 Mark III
+        # 3588 rejects the sole surviving B16 signed_digit d2 c=3 candidate,
+        # emptying joint POSSIBLE across all eight declared families (V1 G2).
         # 2026-11-17--radialmonster--free-anchor-second-order-windows:
         # conditional free-anchor counts and escape-undefined windows do not
         # specify physical framing, a predictor or decode (V1 G2).
@@ -524,6 +559,8 @@ def decode_file(path, order=None, layout=None):
         # fresh reproduction of all 27 cases is recorded in
         # 2026-11-20--mszyndel--single-period-side-peak-control. The
         # 2026-11-20--radialmonster--fixed-support-side-peak-control finding
+        # (independently reproduced and extended to a second seed by @ruedbi in
+        # 2026-12-15--radialmonster--fixed-support-side-peak-control-independent, #886)
         # reruns the same pair comparison with a fixed fitting support. The
         # fixed-period head/rest-resampling surrogate misses the public OM-1 II
         # side-peak pairs. This scoped one-seed negative does not exclude general
@@ -581,8 +618,10 @@ def decode_file(path, order=None, layout=None):
         # candidate-token association does not establish a codec state.
         # 2026-10-28--radialmonster--heldout-lag-three: held-out candidate
         # comparisons do not establish a physical predictor or framing.
-        # 2026-11-20--radialmonster--nominal-2w-heldout-gains: fixed same-field
-        # gains vary by field and sample. Physical framing remains open.
+        # 2026-11-20--radialmonster--nominal-2w-heldout-gains (independently
+        # reproduced and extended to 3588/3800/7262 by @ruedbi in
+        # 2026-12-15--radialmonster--nominal-2w-heldout-gains-independent, #848):
+        # fixed same-field gains vary by field and sample. Physical framing remains open.
         # 2026-10-28--radialmonster--candidate-table-transfer: cross-file
         # candidate-table losses do not establish a physical codec.
         # 2026-10-28--radialmonster--heldout-phase-three: candidate phase
@@ -593,8 +632,26 @@ def decode_file(path, order=None, layout=None):
         # offset energies do not establish physical rows or a predictor.
         # 2026-10-28--radialmonster--nominal-half-width-energy: half-width
         # candidate offsets do not establish physical rows or a predictor.
-        # 2026-10-28--radialmonster--correct-6343-payload-width: selected
-        # payload width 6343 is 5240; earlier numeric offsets used 5240.
+        # 2026-10-28--radialmonster--correct-6343-payload-width (#684,
+        # independently reproduced by @ruedbi in
+        # 2026-12-15--radialmonster--correct-6343-payload-width-independent):
+        # selected payload width 6343 is 5240; earlier numeric offsets used 5240.
+        # 2026-12-15--radialmonster--candidate-table-transfer-independent (#662):
+        # independent reproduction plus four new bodies confirms cross-body
+        # q_positive transfer worsens order-3 loss; no framing or decode follows.
+        # 2026-12-15--radialmonster--recorded-day-split-94-file-preview-screen
+        # (#589), 2026-12-15--radialmonster--preview-dc-94-file-counts-independent
+        # (#327), and 2026-12-15--radialmonster--preview-dc-pair-screen-reproduction-independent
+        # (#313): preview-DC screens and EXIF recorded-day splits are descriptive
+        # metadata/preview diagnostics only; no codec or scene proof follows.
+        # 2026-12-15--radialmonster--nominal-b2-donor-comb-ten-bodies,
+        # 2026-12-15--radialmonster--token-phase-and-heldout-context-twelve-files,
+        # 2026-12-15--radialmonster--b2-zero-runs-fifteen-files-thirty-windows
+        # (Partial #30), and
+        # 2026-12-15--radialmonster--single-suffix-block-permutation-thirteen-bodies
+        # (Partial #31): calm E-M5 Mark III 3588 reproduces 1993's 2W comb and
+        # even-parity phase gain with strong b2 zero-run under-dispersion, while
+        # busy/drifting bodies do not; no physical row rule or decode follows.
         # 2026-10-28--radialmonster--nominal-centered-block-energy: nominal
         # block energies do not establish physical rows or a predictor.
         # 2026-10-28--radialmonster--nominal-haar-controls: candidate contrast
@@ -675,8 +732,11 @@ def decode_file(path, order=None, layout=None):
         # 2026-11-25--radialmonster--white-all-edges-reproduction (#988):
         # shared white-file motif edges favor the tested k=5 count, with no
         # completed capped escapes. Physical anchors remain open (V1 S1.23/G3).
-        # 2026-11-25--radialmonster--candidate-byte-phase-reproduction (#1039):
-        # conditional byte-phase association does not fix physical starts.
+        # 2026-11-25--radialmonster--candidate-byte-phase-reproduction (#1039,
+        # independently reproduced by @ruedbi in
+        # 2026-12-15--radialmonster--candidate-byte-phase-reproduction-independent):
+        # conditional byte-phase association does not fix physical starts;
+        # four added 5240-wide bodies give 0/12 double-window rotation beats.
         # 2026-11-25--radialmonster--om3-alternate-phase-reproduction (#1035):
         # fit-selected alternate phases partially recover literal motif hits.
         # Physical boundaries remain open (V1 S1.23/G3).
@@ -700,9 +760,13 @@ def decode_file(path, order=None, layout=None):
         # 2026-11-26--radialmonster--em5-motif-escape-independent-reproduction.
         # P1010017 and added P1010018 have no supported interior or grammar
         # denominator. Physical anchors remain open (V1 G11).
-        # 2026-11-25--radialmonster--motif-escape-support-reproduction (#990):
-        # two fixed motif windows lack qualifying zero-run support. No escape
-        # rule comparison or physical framing follows (V1 S1.23/G11).
+        # 2026-11-25--radialmonster--motif-escape-support-reproduction (#990,
+        # independently reproduced by @ruedbi in
+        # 2026-12-15--radialmonster--motif-escape-support-reproduction-independent):
+        # the two original windows lack qualifying zero-run support; four added
+        # 5240-wide bodies supply 41 run-bearing edges on OM-5 6343 and OM-5
+        # Mark II 8549 with 0/41 reaching endpoint and 5234 words under literal
+        # or capped k=5. No escape rule or physical framing follows (V1 S1.23/G11).
         # 2026-11-25--radialmonster--dark-h-bridge-reproduction (#1019):
         # fixed H bridge scores show mixed control comparisons. V and physical
         # reconstruction remain open (V1 S1.23/G3).
@@ -751,14 +815,24 @@ def decode_file(path, order=None, layout=None):
         # 2026-12-11--Hrt-Htk--public-imageprocessing-vector (Partial #949):
         # the fixed literal ImageProcessing vector matches on all 87.
         # 2026-11-25--radialmonster--legacy-exterior-declarations-reproduction
-        # (#984): reached outer declarations do not overlap three fixed legacy
-        # exterior intervals. Ownership and private layout remain unknown.
-        # 2026-11-25--radialmonster--legacy-block-bases-reproduction (#982):
-        # both fixed envelope hypotheses fail on three legacy inputs. Actual
+        # (#984, independently reproduced by @ruedbi in
+        # 2026-12-15--radialmonster--legacy-exterior-declarations-reproduction-independent):
+        # reached outer declarations do not overlap the fixed 36-byte legacy
+        # exterior intervals on 1800, 2878, 3540, and extensions E-400 2151 and E-330 3624.
+        # Ownership and private layout remain unknown.
+        # 2026-11-25--radialmonster--legacy-block-bases-reproduction (#982,
+        # independently reproduced by @ruedbi in
+        # 2026-12-15--radialmonster--legacy-block-bases-reproduction-independent):
+        # both fixed envelope hypotheses fail on five legacy inputs (1800, 2878,
+        # 3540, 2151, 3624) with a 36-byte absolute 0x2050 overshoot. Actual
         # base and inner layout remain unknown (V0 S1.7, V2 G4).
-        # 2026-11-24--mszyndel--legacy-maker-top-byte-blocks (#964): legacy
+        # 2026-11-24--mszyndel--legacy-maker-top-byte-blocks (#964, independently
+        # reproduced by @ruedbi in
+        # 2026-12-15--mszyndel--legacy-maker-top-byte-blocks-independent): legacy
         # 2040/2050 entries may be UNDEFINED blocks, not modern IFD pointers.
-        # 2026-11-25--radialmonster--legacy-e300-identity-correction (#977)
+        # 2026-11-25--radialmonster--legacy-e300-identity-correction (#977,
+        # independently reproduced by @ruedbi in
+        # 2026-12-15--radialmonster--legacy-e300-identity-correction-independent)
         # corrects the model label for ID 2878 to E-300.
         # Their internal fields and geometry remain unknown (V0 S1.7/V2 G4).
         # 2026-11-20--mszyndel--declared-strip-starts (#829): independent
@@ -784,8 +858,11 @@ def decode_file(path, order=None, layout=None):
         # F_RUN31 (Partial for #31): a plain per-row running-sum test on five
         # public files stays inside a predeclared 0.5..1.5 within-row-null band
         # in 15/15 cells; it specifies no values, predictor or decode (V1 G2).
-        # 2026-11-20--radialmonster--two-suffix-phrase-phase-comparisons: the
-        # W/2W phase pattern varies by file. Physical framing remains open.
+        # 2026-11-20--radialmonster--two-suffix-phrase-phase-comparisons
+        # (independently reproduced and extended to 1993/5283/6343/8549 by
+        # @ruedbi in
+        # 2026-12-15--radialmonster--two-suffix-phrase-phase-comparisons-independent, #852):
+        # the W/2W phase pattern varies by file. Physical framing remains open.
         # 2026-12-11--radialmonster--frozen-context-e-m1iii-high-res-depth (Partial #332):
         # frozen order 8 beats O0 and literal in all 22 High Res windows.
         # 2026-12-14--radialmonster--em1iii-and-three-body-depth-grids (Partial
@@ -835,7 +912,10 @@ def decode_file(path, order=None, layout=None):
         # the separate 7797 extension is busy, not a flat or a codec result.
         # 2026-10-27--mtakemoto--public-code-family-counts (Partial for #339):
         # unassigned candidate counts establish no codec or pixel mapping (V1 S1.8).
-        # 2026-10-27--radialmonster--body-label-holdout-reproduction (#329):
+        # 2026-10-27--radialmonster--body-label-holdout-reproduction (#329,
+        # independently reproduced and extended to 17 files / 7 bodies by
+        # @ruedbi in
+        # 2026-12-15--radialmonster--body-label-holdout-reproduction-independent):
         # a file-cohort label diagnostic is not variant, capture-independent
         # validation or a decode step (V1 S1.22, G6).
         # F_CONTEXT_TRANSFER (Partial for #362): the OM-5 6343 loss against
@@ -850,9 +930,13 @@ def decode_file(path, order=None, layout=None):
         # (Partial for #362): 16-window order 0..8 sweep and 24-window fixed
         # order-1 validation show non-uniform cross-body transfer (11/24 real
         # wins, 0/24 shuffles) and specify no codec or decode step (V1 S1.18).
-        # 2026-10-27--radialmonster--frozen-context-six-file-reproduction (#541):
+        # 2026-10-27--radialmonster--frozen-context-six-file-reproduction (#541,
+        # independently reproduced and extended to 3588/7263/7796 by @ruedbi in
+        # 2026-12-15--radialmonster--frozen-context-six-file-reproduction-independent):
         # selected unassigned-file scores vary and specify no codec (V1 S1.18).
-        # 2026-10-27--radialmonster--context-scalar-grid-reproduction (#545):
+        # 2026-10-27--radialmonster--context-scalar-grid-reproduction (#545,
+        # independently reproduced and extended to 3588/7262/8549 by @ruedbi in
+        # 2026-12-15--radialmonster--context-scalar-grid-reproduction-independent):
         # bounded calibration scores specify no codec or decode (V1 S1.18).
         # F_OM1_GRID (Partial for #338): a parity-dependent suffix-lag pattern
         # repeats on two own OM-1 Mark II flat captures; it is unassigned token-index
@@ -909,14 +993,16 @@ def decode_file(path, order=None, layout=None):
             ' and independently reproduced #1237 closure recurrence and anchor sensitivity'
             ' and independently reproduced #1242 overlap boundary support with disjoint ORI controls'
             ' and independently reproduced #1257 conditional clamp and wrap limits'
-            ' and #1112 startup-only long-zero-run and #1115 post-prefix control verification and #1118 OM-3 level-tag arithmetic and #1121 local lookahead ambiguity and #1124 exact motif rejoin conditions and #1127 local width-phase ambiguity and #1130 one-file bit-64 count and #1133 ORI motif column drift and #1136 signed motif-gap accounting and #1139 localized ORI preview contrast and #1143 regional ORI row-offset sensitivity and #1147 raw motif overlap-phase chains and #1150 local motif pitch and #1154 fixed motif width-switch accounting and #1159 High Res escape-width limits and #1163 shifted-k4 white rejoins and #1167 separated +2 motif steps and #1171 recurring dark word ordinals and #1175 dark/white width contrast and #1179 single-width repair ambiguity and #1183 source-only motif receiver chains and #1186 cross-body motif receiver count controls and #1189 OM-3 ORI receiver chain transfer and #1193 OM-3 ORI receiver phase controls and #1197 half-pitch receiver support and #1201 continuous OM-3 strip accounting and #1205 literal motif head rejoins and #1209 motif-head candidate-value tradeoff and #1213 motif-head candidate predictor states and #1222/#1225 bounded candidate rounding drift and #1229 cross-capture donor mean transfer and #1232 donor and order controls and #1237 candidate closure recurrence and #1242 overlapping motif boundaries and #1247 nearest-boundary counts and #1252 cross-mode projection limits and #1257 fixed clamp limits and #87 public byte-boundary tail reference and #332 E-M1 Mark III High Res depth grids and #351 six-file nominal luma shift controls and #318 five-body metadata rank and #876 cross-body table transfer and #880 High Res vertical comparison and #886 fixed-support side-peak control and #892 suffix profile comparison and #896 cross-preview specificity and #900 direct BYTE tag inventory and #903 literal MakerNote values and #907 outer preview declaration audit and #912 MakerNote preview length correspondence and #916 MakerNote JPEG locator and #920 independently reproduced metadata-first JPEG locator and #924 locator cohort and #928 external boundary audit and #938 leading OM SYSTEM preview locator and #946 combined preview cohort and #933 V0 geometry inventory and #944 V0 MakerNote geometry and the eight-file #1083 conditional OM-3 tail check and additional public candidate-boundary, prefix-null and metadata comparisons and validated #144 prefix stride and #362 frozen context extensions and independently reproduced #949 literal prefix correlations with controlled bit-depth captures and the 87-file public startup and ImageProcessing cohort and #1065 controlled literal field variation and #1060 conditional fixed-k6 minimum-bit-budget exclusion and #951 flat selected-boundary limits and #958 literal group-border fields and #964 legacy top blocks with #977 identity correction and #982 legacy base tests and #984 exterior declaration audit and #961 dark/calm field statistics and exact white constant class and #972 q-stratum accounting and #1011 partner permutation and #1015 predictor-range controls and #1019 H-bridge comparisons and '
+            ' and #1112 startup-only long-zero-run and #1115 post-prefix control verification and #1118 OM-3 level-tag arithmetic and #1121 local lookahead ambiguity and #1124 exact motif rejoin conditions and #1127 local width-phase ambiguity and #1130 one-file bit-64 count and #1133 ORI motif column drift and #1136 signed motif-gap accounting and #1139 localized ORI preview contrast and #1143 regional ORI row-offset sensitivity and #1147 raw motif overlap-phase chains and #1150 local motif pitch and #1154 fixed motif width-switch accounting and #1159 High Res escape-width limits and #1163 shifted-k4 white rejoins and #1167 separated +2 motif steps and #1171 recurring dark word ordinals and #1175 dark/white width contrast and #1179 single-width repair ambiguity and #1183 source-only motif receiver chains and #1186 cross-body motif receiver count controls and #1189 OM-3 ORI receiver chain transfer and #1193 OM-3 ORI receiver phase controls and #1197 half-pitch receiver support and #1201 continuous OM-3 strip accounting and #1205 literal motif head rejoins and #1209 motif-head candidate-value tradeoff and #1213 independently reproduced motif-head candidate predictor states and #1222/#1225 independently reproduced corrected candidate rounding drift and #1229 independently reproduced cross-capture donor mean transfer and #1232 independently reproduced donor and order controls and #1237 candidate closure recurrence and #1242 overlapping motif boundaries and #1247 independently reproduced nearest-boundary counts with transfer limits and #1252 cross-mode projection limits and #1257 fixed clamp limits and #87 public byte-boundary tail reference and #332 E-M1 Mark III High Res depth grids and #351 six-file nominal luma shift controls and #318 five-body metadata rank and #876 cross-body table transfer and #880 High Res vertical comparison and #886 fixed-support side-peak control and #892 suffix profile comparison and #896 cross-preview specificity and #900 direct BYTE tag inventory and #903 literal MakerNote values and #907 outer preview declaration audit and #912 MakerNote preview length correspondence and #916 MakerNote JPEG locator and #920 independently reproduced metadata-first JPEG locator and #924 locator cohort and #928 external boundary audit and #938 leading OM SYSTEM preview locator and #946 combined preview cohort and #933 V0 geometry inventory and #944 V0 MakerNote geometry and the eight-file #1083 conditional OM-3 tail check and additional public candidate-boundary, prefix-null and metadata comparisons and validated #144 prefix stride and #362 frozen context extensions and independently reproduced #949 literal prefix correlations with controlled bit-depth captures and the 87-file public startup and ImageProcessing cohort and #1065 controlled literal field variation and #1060 conditional fixed-k6 minimum-bit-budget exclusion and #951 flat selected-boundary limits and #958 literal group-border fields and #964 legacy top blocks with #977 identity correction and #982 legacy base tests and #984 exterior declaration audit and #961 dark/calm field statistics and exact white constant class and #972 q-stratum accounting and #1011 partner permutation and #1015 predictor-range controls and #1019 H-bridge comparisons and '
             'independently reproduced #976 motif-interior comparisons'
             ' and #988 white all-edge outcomes and #990 escape-support limits and independently reproduced #1007 E-M5 escape comparison and #1023 motif lattices and #1063 wider literal motif alignment and independently reproduced #1051 motif-block tables (Partial; same-column phase identity excluded) and #1039 candidate byte phases and #1035 alternate phase limits and #1031 fixed phase limits and independently reproduced #1027 fixed edge budgets and #974 stride-head sensitivity and #980 OM-1 Mark II shifts specify no codec or physical rows)'
         ))
         r["notes"].append("compressed payload (%s bits per pixel); no decoder or padding rule is specified yet; suffix associations do not specify values, see specs/V1.md S1.1-S1.2, S1.7-S1.57, S2.3, G2, specs/V2.md S1.1-S1.2 and ROADMAP.md" % sig["bpp"])
         return r
     packing = sc
-    # 2026-10-27--radialmonster--whole-frame-unit-order-reproduction (#538):
+    # 2026-10-27--radialmonster--whole-frame-unit-order-reproduction (#538,
+    # independently reproduced by @ruedbi across all five CC0 packed-12.8 files in
+    # 2026-12-15--radialmonster--whole-frame-unit-order-reproduction-independent):
     # a whole-frame smoothness comparison does not establish physical pixel order
     # or change unpacking (V0 G4).
     r.update(variant="V0", packing=packing, status=STATUS[packing])
