@@ -78,3 +78,66 @@ flag means exact count-set membership at a permitted fill endpoint, not merely
 lying between the minimum and maximum. `minimum_body_words_at_byte_fill_endpoint`
 is minimized over all permitted endpoints and paths, with fill already excluded.
 If no such endpoint is reachable, no head-output assignment repairs syntax.
+
+## Public result
+
+Code and synthetic controls were frozen at b1b4586 before camera replay.
+All ten searches completed within the registered limits. None has an exact-N
+route at any endpoint permitting 0–7 arbitrary fill bits. The range columns
+below summarize the exact count sets over all such endpoints; membership was
+tested on the sets themselves. A range is not an interval assumption.
+
+| Public sample | N | Smallest count minus N | Largest count minus N | Minimum body words minus N | Reachable motif forks | Widest count-set span | Processed graph nodes |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| PA200010.ORF | 20420640 | 3 | 4 | -23445 | 3908 | 1 | 28483 |
+| PA200012.ORF | 20420640 | 10 | 10 | -22994 | 3834 | 1 | 34906 |
+| PA210010.ORF | 20420640 | 7 | 7 | -23453 | 3910 | 1 | 15708 |
+| PB040038.ORF | 20420640 | 1 | 1 | -23459 | 3910 | 1 | 28548 |
+| PB040043.ORF | 50159760 | 324 | 326 | -25446 | 4295 | 3 | 38896 |
+| PB040043.ORI | 20420640 | 16906 | 16958 | 12700 | 701 | 52 | 7764 |
+| 12bit-01.ORF | 81036800 | 13341 | 13347 | -32721 | 7677 | 6 | 72858 |
+| 12bit-01.ORI | 20420640 | 29427 | 29509 | 17397 | 2005 | 83 | 21158 |
+| 14bit-02.ORF | 80927712 | 2766249 | 2766510 | 2763309 | 490 | 262 | 4835 |
+| 14bit-02.ORI | 20420640 | 29549 | 29638 | 17225 | 2054 | 90 | 21815 |
+
+On the four positive-body-bound inputs, even assigning zero outputs to every
+selected head cannot repair the family. The minimum-body objective is minimized
+over every reachable head choice, not just #1373's literal-priority path. Fill
+is already excluded by considering every permitted stopping boundary, so no
+extra subtraction for a possible padding word is needed. This bound does not
+rule out the other six files under arbitrary head-output assignments.
+
+A complete unbatched PA200010 rerun reproduces every deterministic output field,
+including count-set digests, graph sizes and body minima. All nine synthetic
+tests pass. No successful public witness exists under the frozen rules. A
+synthetic mixed-choice witness replays to the planted 29-unit count, showing
+that the diagnostic can accept a mixture missed by both fixed policies.
+
+This rejects the entire specified family, not a local head interpretation in
+isolation. It shares the previous parser and marker-origin assumptions, and
+supplies no independent physical coordinate, predictor or value mapping.
+Allowing selectors fitted to the entire file was deliberately more generous
+than a deployable decoder; even that freedom does not suffice on these inputs.
+The next candidate must change another named clause, rather than only choose
+between these head readings. A different head syntax/extent remains outside
+this result.
+
+All input hashes matched retained CC0 provenance. PA identities use
+`samples/om3-flat-338-provenance.json`, PB identities use
+`samples/om-system-pen-om-3-om-5-mark-ii-zenodo-provenance.json`, and the
+controlled OM-1 Mark II identities use
+`samples/om1ii-high-res-bit-depth-24859879-provenance.json`.
+All inputs are publicly available; none is private or unshared.
+
+| Public sample | SHA-256 |
+|---|---|
+| PA200010.ORF | b038504aa569ad1db70628617ebcc6aac56de58ce34a6b00ab39d9fe0e905ed4 |
+| PA200012.ORF | c30fc560831b1d9f1ece4cfd29020bf13ee523a50fa9b43dc05e562d2c6364c7 |
+| PA210010.ORF | d055b08cbb23d34cbfeacd9321d1cb9ba1f968c9e0252c8d69aa311946cabc1e |
+| PB040038.ORF | 6f1c8b303ab79f451b77794680d06c3fcb3fde8c4e653152e1e9383259cfdbdb |
+| PB040043.ORF | d9ce9fa84d04f9771b6bccd3f6e593184f7705d44db1d4fb88d1b4f9f039d5ea |
+| PB040043.ORI | 479e26df0901c13ee02543182db337015a2d7037f92aa0aa881f9477935fc24f |
+| 12bit-01.ORF | 7f4bc59cf7fccb6f501dea3602cbf1704be49354cc8531aa875cdcecb3931682 |
+| 12bit-01.ORI | 8763e1d134e84df981c9958d6f6487dd2e4261c2c712001f3992325ce976bd1a |
+| 14bit-02.ORF | a61cf3974abd57bff6db0b7053d4cb67aa333cec45ad97e808b6a9985eb6db95 |
+| 14bit-02.ORI | a570b303ce4274f3cd8e9ad00de23e61fee36ea684c99ccc72790a8e2f27f86c |
