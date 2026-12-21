@@ -68,10 +68,12 @@ F_DEP_CORR = "2026-10-22--radialmonster--token-dependence-independence-wording-c
 STATUS = {
     "packed-12": "verified (%s, independently verified by @mszyndel; pair order undecided)" % F_PACKED12,
     "packed-12.8": "verified (%s, independently verified by @mszyndel; pair order undecided)" % F_PACKED128,
-    # F_TOY and F_TOY_SCALE compare construction labels on the same three files.
+    # F_TOY and F_TOY_SCALE compare construction labels on the same three files
+    # (F_TOY_SCALE independently reproduced by @ruedbi in
+    # 2026-12-15--radialmonster--packed16-window-envelope-sensitivity-independent).
     "packed-16": (
         "verified (%s, independently verified by @mszyndel); toy envelope: %s (construction labels only)"
-        "; larger-window toy envelope: %s (same three files)"
+        "; larger-window toy envelope: %s (same three files, independently reproduced by @ruedbi)"
     ) % (F_PACKED16, F_TOY, F_TOY_SCALE),
 }
 # the order choices per packing; the first one wins a tie
@@ -961,7 +963,9 @@ def decode_file(path, order=None, layout=None):
         r["notes"].append("compressed payload (%s bits per pixel); no decoder or padding rule is specified yet; suffix associations do not specify values, see specs/V1.md S1.1-S1.2, S1.7-S1.57, S2.3, G2, specs/V2.md S1.1-S1.2 and ROADMAP.md" % sig["bpp"])
         return r
     packing = sc
-    # 2026-10-27--radialmonster--whole-frame-unit-order-reproduction (#538):
+    # 2026-10-27--radialmonster--whole-frame-unit-order-reproduction (#538,
+    # independently reproduced by @ruedbi across all five CC0 packed-12.8 files in
+    # 2026-12-15--radialmonster--whole-frame-unit-order-reproduction-independent):
     # a whole-frame smoothness comparison does not establish physical pixel order
     # or change unpacking (V0 G4).
     r.update(variant="V0", packing=packing, status=STATUS[packing])
