@@ -515,9 +515,12 @@ def decode_file(path, order=None, layout=None):
         # 2026-11-17--radialmonster--common-candidate-row-phase:
         # conditional phase intersections reject two files, retain a necessary
         # condition on one, and leave escape windows undefined; no physical rows.
-        # 2026-11-17--radialmonster--global-residual-origin-windows:
-        # a conditional integer-origin survivor on defined windows does not
-        # specify physical framing, a predictor or decode (V1 G2).
+        # 2026-11-17--radialmonster--global-residual-origin-windows (#788,
+        # independently reproduced by @ruedbi in
+        # 2026-12-15--radialmonster--global-residual-origin-windows-independent):
+        # all 1,536/1,536 original cells match, and escape-free E-M5 Mark III
+        # 3588 rejects the sole surviving B16 signed_digit d2 c=3 candidate,
+        # emptying joint POSSIBLE across all eight declared families (V1 G2).
         # 2026-11-17--radialmonster--free-anchor-second-order-windows:
         # conditional free-anchor counts and escape-undefined windows do not
         # specify physical framing, a predictor or decode (V1 G2).
@@ -702,8 +705,11 @@ def decode_file(path, order=None, layout=None):
         # 2026-11-25--radialmonster--white-all-edges-reproduction (#988):
         # shared white-file motif edges favor the tested k=5 count, with no
         # completed capped escapes. Physical anchors remain open (V1 S1.23/G3).
-        # 2026-11-25--radialmonster--candidate-byte-phase-reproduction (#1039):
-        # conditional byte-phase association does not fix physical starts.
+        # 2026-11-25--radialmonster--candidate-byte-phase-reproduction (#1039,
+        # independently reproduced by @ruedbi in
+        # 2026-12-15--radialmonster--candidate-byte-phase-reproduction-independent):
+        # conditional byte-phase association does not fix physical starts;
+        # four added 5240-wide bodies give 0/12 double-window rotation beats.
         # 2026-11-25--radialmonster--om3-alternate-phase-reproduction (#1035):
         # fit-selected alternate phases partially recover literal motif hits.
         # Physical boundaries remain open (V1 S1.23/G3).
@@ -727,9 +733,13 @@ def decode_file(path, order=None, layout=None):
         # 2026-11-26--radialmonster--em5-motif-escape-independent-reproduction.
         # P1010017 and added P1010018 have no supported interior or grammar
         # denominator. Physical anchors remain open (V1 G11).
-        # 2026-11-25--radialmonster--motif-escape-support-reproduction (#990):
-        # two fixed motif windows lack qualifying zero-run support. No escape
-        # rule comparison or physical framing follows (V1 S1.23/G11).
+        # 2026-11-25--radialmonster--motif-escape-support-reproduction (#990,
+        # independently reproduced by @ruedbi in
+        # 2026-12-15--radialmonster--motif-escape-support-reproduction-independent):
+        # the two original windows lack qualifying zero-run support; four added
+        # 5240-wide bodies supply 41 run-bearing edges on OM-5 6343 and OM-5
+        # Mark II 8549 with 0/41 reaching endpoint and 5234 words under literal
+        # or capped k=5. No escape rule or physical framing follows (V1 S1.23/G11).
         # 2026-11-25--radialmonster--dark-h-bridge-reproduction (#1019):
         # fixed H bridge scores show mixed control comparisons. V and physical
         # reconstruction remain open (V1 S1.23/G3).
