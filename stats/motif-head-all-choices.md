@@ -2,6 +2,8 @@
 
 Research by @mszyndel, 2026-12-21 UTC. Builds on #197, #1297,
 #1369, #1370, #1372 and #1373. Unverified research, not a finding.
+Published as measured leads #1375 (six-output head choices) and #1376
+(minimum-body bound over all head choices); tool PR #1374.
 
 ## Frozen decision before camera replay
 
