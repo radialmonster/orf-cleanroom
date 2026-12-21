@@ -1,5 +1,16 @@
 # tools
 
+**`motif_head_file_contract.py`** tests two explicit whole-strip count contracts:
+ordinary capped k5 and six-literal-field priority at matching current cursors.
+It compares the Nth candidate-unit endpoint with the declared strip end under
+an explicit one-unit-per-stored-site assumption, allowing up to seven arbitrary
+fill bits. Failures reject the whole stated contract, not an isolated head rule.
+`--no-batch` repeats the walk one ordinary word at a time. Public hash-gated
+inputs and aggregate output only; see `stats/motif-head-file-contract.md`.
+
+    python -I -B tools/motif_head_file_contract.py PROVENANCE --sample NAME FILE
+    python -I -B tools/test_motif_head_file_contract.py
+
 **`motif_tail_boundary_probe.py`** compares literal and capped k=4/5 words
 in the tail after the fixed #1051 W*H candidate-word walk. The two endpoints
 are the declared strip end and the start of its maximal terminal-one run.

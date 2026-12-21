@@ -80,6 +80,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("provenance", type=Path)
     parser.add_argument("--sample", nargs=2, action="append", required=True, metavar=("NAME", "FILE"))
+    parser.add_argument("--no-batch", action="store_true", help="verify by walking every ordinary word separately")
     args = parser.parse_args()
     records = {r["name"]: r for r in json.loads(args.provenance.read_text(encoding="utf-8"))}
     for name, filename in args.sample:
@@ -99,7 +100,8 @@ def main():
                           "width": geometry["width"], "height": geometry["height"],
                           "declared_sites": sites, "origin": zeros + 1,
                           "payload_bits": 8 * len(payload),
-                          **measure(payload, zeros + 1, sites)}, sort_keys=True), flush=True)
+                          "batched": not args.no_batch,
+                          **measure(payload, zeros + 1, sites, fast=not args.no_batch)}, sort_keys=True), flush=True)
     return 0
 
 
