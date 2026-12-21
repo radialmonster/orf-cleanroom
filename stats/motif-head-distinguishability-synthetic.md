@@ -52,11 +52,14 @@ concrete reachable witness, not merely the discrepancy count.
 
 The nonzero certificate uses head octets
 `10000000 10000000 10000000 10000001 10000100 10010000`, then prelude `0`.
-It reaches state (ordinary boundary, literal unary count 1). The 37-bit cycle
+It reaches state (ordinary boundary, literal unary count 1). The 39-bit cycle
 `000000000001000000000101000100001100000` returns to that state without any
 common boundary and adds one to the count difference. Repeating it n times
 and appending `100000` reaches the first common boundary with count
 difference n+1. Thus even eventual coalescence admits unbounded count offsets.
+The first common boundary is 7+39n bits after the head. The literal cycle
+bits and graph were frozen at 57ea239; a prose length label in that note was
+corrected from 37 to 39 without changing the model, certificate or replay rule.
 
 A separate zero-weight certificate reaches (ordinary boundary, literal raw
 bits remaining 7). Repeating 24 zeros preserves that offset indefinitely.

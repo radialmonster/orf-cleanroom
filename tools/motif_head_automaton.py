@@ -235,6 +235,7 @@ def witness_record(head, prelude, cycle, weight):
             raise AssertionError("cycle contains a common boundary")
     assert pair == root and observed == weight and cycle
     return {"head": head, "prelude": prelude, "cycle": cycle,
+            "cycle_bits": len(cycle),
             "cycle_count_difference": weight, "cycle_state": list(root)}
 
 

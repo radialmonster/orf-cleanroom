@@ -44,6 +44,7 @@ class MotifHeadClassificationReplayTests(unittest.TestCase):
             result = joint_outcome(exited, 0, {})
             self.assertEqual(result, whole_word_outcome(exited, 0))
             self.assertEqual(result[1], copies + 1)
+            self.assertEqual(result[0] - 48, 7 + copies * 39)
 
 
 if __name__ == "__main__":
