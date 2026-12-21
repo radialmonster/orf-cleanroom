@@ -63,6 +63,42 @@ For example, starting with previous correction zero, errors `(-3,-1,0,1,3)` give
 
 The described example also derives k from the preceding absolute corrected error and two run-length thresholds, resetting the runs at line boundaries. The publication discusses sign and low-bit data separately from the Golomb-Rice magnitude; the reviewed passages do not establish their ORF byte/bit placement, an ORF initial k, or physical line boundaries. The source offers alternative predictors and mappings. A reproducible ORF hypothesis would need independently justified side-stream placement, startup and row/reset behavior and held-out controls; it must not splice this publication to US7259698B2 merely because both use Golomb-Rice terminology. No sample was newly measured in this source review.
 
+#### Implementation coverage and the next contract gate
+
+Audit by @mszyndel, 2026-12-21 UTC, against the publication's Figures 1–2,
+7–11 and Formula 16, and the original tools below. This is a source/code
+coverage review, not a new camera measurement or a verified finding.
+
+| Existing tool and last source commit | What it implements | What it does not test |
+|---|---|---|
+| `tools/two_stage_residual_probe.py` at `aaf77e5` | Signed-error filtering, low-bit separation and stateful inverse on supplied synthetic errors | Entropy serialization, adaptive k, camera framing or predictor identification |
+| `tools/patent_adaptive_state_probe.py` at `7c0aef4` | Previous-magnitude bit length and two flatness counters on supplied synthetic magnitudes | The error filter, sign/low-bit serialization, camera startup or physical reset lines; k=5 and line lengths 64/32 are test conventions |
+| `tools/previous_value_contract.py` at `a60117c` | A frozen camera hypothesis, next k=max(5,bit_length(M)-1), with twelve-zero escapes | Formula 16's flatness-dependent lower bound or identification of M as the patent's corrected-error magnitude |
+| `tools/block_serialization_probe.py` at `357830b` | Fixed-k5 interleaved versus 32-value separated quotient/suffix hypotheses | The adaptive state, error filter or the sign/low-bit channels |
+
+The patent's next-k calculation uses the previous magnitude and flatness
+counters. With that magnitude supplied, computing k does not require the
+physical predictor or inverse filter. Conversely, recovering signed errors
+requires sign/mapping, the retained low bit and correction history. Separating
+these layers avoids requiring a predictor before testing magnitude framing,
+or mistaking a magnitude-only reparse for recovered sensor values.
+
+The failed previous-value contract is therefore not a test of the complete
+patent pipeline. A useful next experiment should compose the existing filter
+and adaptive-state layers on original synthetic data with explicitly separate
+magnitude, sign and low-bit channels. Freeze initialization, zero-magnitude
+handling, line/reset order and signed mapping as test conventions, compare an
+independent reader with generator truth, and include wrong-state and missing-
+channel controls. This validates a diagnostic, not camera syntax.
+
+Before replaying any combined model on ORFs, specify the channel layout,
+initial state, reset/lane schedule, code/escape syntax and termination. Each
+choice needs a source, a finding or an explicit bounded hypothesis fixed before
+outcomes; unknown placement stays unknown. The source does not identify those
+ORF clauses, and the ordinary/literal count failures in leads #1375/#1376
+(unverified) do not select replacements. A synthetic round trip alone supplies
+neither an ORF layout nor a physical sample constraint.
+
 ### JP2006345321A: adaptive category-table example
 
 [Publication text](https://patents.google.com/patent/JP2006345321A/en), Olympus Imaging and inventor Takashi Ishikawa; application JP2005170123A, published 2006. This is a distinct method, not an established ORF format or a component of the other patents above.
