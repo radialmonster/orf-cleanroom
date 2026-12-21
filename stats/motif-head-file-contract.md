@@ -57,6 +57,45 @@ exactly. All six synthetic tests pass. No camera rendering or external decoder
 output is used. Known ordinary-only counts are controls; the literal-priority
 policy and its explicit whole-contract rejection are the additional test.
 
+## Generous bound after discarding every head's output
+
+As an exploratory arithmetic follow-up to the frozen measurement, allow any
+nonnegative number of output units per selected literal head, including zero,
+while retaining its 48-bit extent, the frozen cursor policy and one output
+per ordinary body word. The number of non-head body words is
+complete_units minus six times literal_heads_selected. Because an ordinary
+word is at least six bits, at most one complete body word can be arbitrary
+0–7-bit terminal fill. Thus body_words minus N minus one is a generous lower
+bound on unexplained body outputs, independent of all head-output counts.
+
+| Public sample | Non-head ordinary body words | Excess beyond N after allowing one padding word |
+|---|---:|---:|
+| PB040043.ORI | 20433341 | 12700 |
+| 12bit-01.ORI | 20438037 | 17396 |
+| 14bit-02.ORF | 83691021 | 2763308 |
+| 14bit-02.ORI | 20437865 | 17224 |
+
+Only these four files have a strictly positive bound. The other six are not
+ruled out by this weaker bound; that is not a pass of a complete contract.
+On these four, changing only how many outputs the selected literal heads emit
+cannot reconcile N. At least one other clause, such as body framing, body
+output meaning, startup or termination, must change. This does not exclude
+different head-selection/cursor policies or establish which change the camera
+uses. It makes the missing prerequisite more specific than a choice of head
+output semantics.
+
+The bound is a one-off count over existing aggregate reports:
+
+~~~python
+import json
+for line in open("contract-results.jsonl", encoding="utf-8"):
+    r = json.loads(line)
+    v = r["literal_priority"]
+    body = v["complete_units"] - 6 * v["literal_heads_selected"]
+    excess = body - r["declared_sites"] - 1
+    print(r["sample"], body, excess, excess > 0)
+~~~
+
 The result does not establish that the camera uses neither local head
 interpretation. It rejects each stated combination of start, grammar, global
 head-selection policy, one-unit count, omitted side information and fill.
