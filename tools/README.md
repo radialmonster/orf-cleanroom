@@ -2548,3 +2548,14 @@ nominal band while keeping the starting row and columns fixed.
 
     python -I -B tools/horizontal_predictor_control.py samples/om3-flat-338-provenance.json --sample PA210010.ORF FILE
     python -I -B tools/test_horizontal_predictor_control.py
+
+**`motif_head_choice_contract.py`** tests exact whole-strip count reachability
+over every ordinary/literal choice at a reached six-octet motif. It retains
+count-set holes, checks every 0–7-bit fill endpoint, and also minimizes ordinary
+body outputs while assigning zero outputs to selected heads. A surviving count
+is an existential candidate, not an independently justified selector or codec.
+Resource exhaustion is reported as inconclusive. The frozen public panel,
+synthetic controls and scope are in `stats/motif-head-all-choices.md`.
+
+    python -I -B tools/motif_head_choice_contract.py PROVENANCE --sample NAME FILE
+    python -I -B tools/test_motif_head_choice_contract.py
