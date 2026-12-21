@@ -306,6 +306,8 @@ def decode_file(path, order=None, layout=None):
         # preview-luma correlates; they specify neither sensor values nor a
         # predictor or round-trip decode.
         # 2026-11-20--radialmonster--frozen-suffix-table-cross-body-transfer
+        # (independently reproduced by @ruedbi in
+        # 2026-12-15--radialmonster--frozen-suffix-table-cross-body-transfer-independent)
         # finds different preview associations across files at nominal alignment (V1 S1.11).
         # 2026-11-20--radialmonster--frozen-suffix-table-highres-vertical-shifts
         # compares vertical specificity of the same fixed table (V1 S1.11).
@@ -315,16 +317,23 @@ def decode_file(path, order=None, layout=None):
         # 2026-11-20--radialmonster--suffix-cross-preview-residual-specificity
         # finds that two positive residuals above their shuffle controls score
         # higher against another file's preview in the expanded matrix (V1 S1.11).
-        # 2026-11-20--radialmonster--em1-ii-literal-active-area-tags
+        # 2026-11-20--radialmonster--em1-ii-literal-active-area-tags (independently
+        # reproduced by @ruedbi in 2026-12-15--radialmonster--em1-ii-literal-active-area-tags-independent)
         # reports repeatable MakerNote values while the coordinate convention
         # and physical crop origin remain open (V1 G3/G4).
         # 2026-11-20--radialmonster--preview-outer-tiff-declaration-audit
+        # (independently reproduced by @ruedbi in
+        # 2026-12-15--radialmonster--preview-outer-tiff-declaration-audit-independent)
         # inventories current scanner extents on six files. The outer TIFF
         # graphs lack 513/514, and preview-to-raw registration remains open.
         # 2026-11-20--radialmonster--preview-maker-note-length-correspondence
+        # (independently reproduced by @ruedbi in
+        # 2026-12-15--radialmonster--preview-maker-note-length-correspondence-independent)
         # shows the 0x2020/0x0102 literals match six JPEG lengths. The start
         # convention and physical registration remain open (V1 G3/G4).
         # 2026-11-21--radialmonster--maker-note-relative-jpeg-locator
+        # (independently reproduced by @ruedbi in
+        # 2026-12-15--radialmonster--maker-note-relative-jpeg-locator-independent)
         # derives four exact scanner extents from 0x0101 and 0x0102. OM System
         # inputs are unresolved under that historical header lookup (V1 G3/G4).
         # 2026-11-21--radialmonster--metadata-first-jpeg-locator
@@ -342,9 +351,11 @@ def decode_file(path, order=None, layout=None):
         # scalar intervals beyond their MakerNote envelopes and one contained
         # control. The visited outer graph has zero positive 513/514 pairs.
         # The selected strips are disjoint. Physical geometry remains open.
-        # 2026-11-21--mszyndel--om-system-maker-note-jpeg-locator (#938)
+        # 2026-11-21--mszyndel--om-system-maker-note-jpeg-locator (#938,
+        # independently reproduced by @ruedbi in
+        # 2026-12-15--mszyndel--om-system-maker-note-jpeg-locator-independent)
         # derives exact contained previews on five public OM System inputs
-        # using a separate fixed leading-header rule.
+        # (and ten additional OM System extensions) using a separate fixed leading-header rule.
         # 2026-11-22--mszyndel--combined-preview-locator-cohort (#946)
         # extends the unchanged rules to 89 exact matches of 104 inputs,
         # retaining three envelope contradictions and twelve unknowns.
@@ -598,10 +609,13 @@ def decode_file(path, order=None, layout=None):
         # method and independent boundary/state evidence remain open (V1 G11).
         # 2026-10-29--radialmonster--literal-long-zero-runs: literal run
         # counts and byte-shuffle controls do not identify marker syntax.
-        # 2026-11-17--radialmonster--matched-boundary-coalescence:
+        # 2026-11-17--radialmonster--matched-boundary-coalescence (independently
+        # reproduced by @ruedbi in 2026-12-15--radialmonster--matched-boundary-coalescence-independent):
         # bounded candidate shared boundaries do not establish physical
         # escape syntax or framing (V1 G3).
-        # 2026-11-20--radialmonster--paired-common-end-candidate-coalescence:
+        # 2026-11-20--radialmonster--paired-common-end-candidate-coalescence
+        # (independently reproduced by @ruedbi in
+        # 2026-12-15--radialmonster--paired-common-end-candidate-coalescence-independent):
         # short common ends can leave a meeting without a complete shared word.
         # 2026-10-28--radialmonster--matched-escape-anchor-controls: matched
         # candidate skip comparisons do not establish escape syntax or framing.
