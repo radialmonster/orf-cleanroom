@@ -30,19 +30,15 @@ Report: https://github.com/storytold/lightcraft/pull/360#issuecomment-6072823092
 - **Implementation:** the deriving session's log shows no call that opened or fetched it. Earlier sessions and training data are not covered.
 - **Output:** the log mentions LightCraft only where repository documents name it as a user of this work. No LightCraft output appears in it. Whether anything from @radialmonster's test reached the repository earlier, for example through leads or prompts written before this session, the agent cannot tell.
 
-## What @radialmonster said
-The owner was asked two questions on 2026-12-22: whether they read the implementation in LightCraft #360, and whether any of its output informed this repository's hypotheses, code or tests.
-
-They answered neither with yes or no. They said that they are not a coder, that they would not understand anything they read, that it would therefore not matter whether they had read it, and they left the matter to the agent.
-
-**Both questions remain open.** Not being a coder makes it less likely that anything was carried over by hand, but it does not prove it, and passing on a program's output needs no reading.
+## The owner's answer
+@radialmonster was asked on 2026-12-22 whether they read the implementation in LightCraft #360, and whether any of its output informed this repository's hypotheses, code or tests. They answered neither with yes or no and left the handling to the agent. **Both questions remain open.** The public test report above is under their account, but it does not establish who read the code.
 
 ## What @radialmonster's LightCraft session reports
 On 2026-12-22 a separate AI session that worked on LightCraft, for the same owner, was asked what reached this repository. It was asked to leave out all decoder details, and @radialmonster passed its answer on. The points below are its report; the agent that keeps this file has not opened its records.
 
 - **Exposure in LightCraft work:** its session logs from 2026-11-17 onwards show no fetch or read of LightCraft #360's code, description or changes. Draft files dated 2026-10-09 and 2026-10-10 show that an earlier LightCraft session drafted a pull request using material from #360, and a comment for it. Logs from then no longer exist, so how the material was obtained is not on record. Whether the drafts were posted was not checked.
 - **Running it:** it found no record of #360 being run on photos. This does not match the public report linked above; it could not search the period before 2026-11-17 from logs.
-- **Carried into this repository:** no record. The drafts are older than this repository (created 2026-10-18). Its files, commits, issues and pull requests contain no reference to LightCraft #360. The owner's two other local sessions on this project (2026-12-21 and 2026-12-22) never mention it and touched no LightCraft path.
+- **Carried into this repository:** no record. The drafts are older than this repository (created 2026-10-18). It found no record of #360 material being used to develop this decoder: apart from this file, which links to #360, it saw no reference to it in the files, commits, issues or pull requests. The owner's two other local sessions on this project (2026-12-21 and 2026-12-22) never mention it and touched no LightCraft path.
 - **Not covered:** prompts given to cloud sessions, cloud session logs, and whether LibRaw, rawspeed or dcraw were ever read by LightCraft sessions.
 
 So no transfer is on record, but the exposure was real in the owner's earlier work and part of the period has no logs. The status above does not change.
