@@ -14,9 +14,9 @@ partial verification of lead #77); general layout selection remains unverified.
 Compressed payloads are detected and reported as "not yet specified" unless --compressed is
 given; that decodes them under the self-verified finding F_COMPRESSED (no independent reference).
 
-Output is aggregate numbers only. This program has no file output at all: the
-decoded values exist in memory one row at a time and are never written, so no
-pixel data can end up in the repository or anywhere else.
+Output on stdout is aggregate numbers only. Nothing is written to disk unless
+--output is given: it writes the values of one uncompressed file to a new 16-bit
+PGM, for the user's own use. Never commit such a file.
 
 The "output hash" is the SHA-256 of all decoded values as little-endian uint16,
 row-major, rows 0..height-1 and columns 0..width-1, with the values exactly as
@@ -303,8 +303,19 @@ def compressed_aggregates(feed):
     return lo, hi, digest.hexdigest()
 
 
-def decode_file(path, order=None, layout=None, compressed=False):
+def pgm_row(row):
+    """One row of values as binary PGM stores them: 16-bit, most significant byte first."""
+    out = array("H", row)
+    if sys.byteorder == "little":
+        out.byteswap()
+    return out.tobytes()
+
+
+def decode_file(path, order=None, layout=None, compressed=False, output=None):
     """Decode one file (streaming). Returns a dict of aggregates; no pixel data is kept.
+
+    With `output`, the values of an uncompressed file are also written there as a 16-bit
+    PGM. An existing file is never overwritten.
 
     Always present: file, sha256, model, header, status, variant, packing, width, height,
     payload_offset, payload_bytes, strips, strip_gaps, notes. When a layout applies also: order, order_margin,
@@ -319,6 +330,8 @@ def decode_file(path, order=None, layout=None, compressed=False):
          "strips": len(p.strips), "strip_gaps": p.gaps,
          "packing": "", "order": "", "notes": []}
     if sc == "variable":
+        if output is not None:
+            raise NotSpecified("file output covers uncompressed files only")
         # F_FIG8 (Partial for #196) tests the literal Figure 8 category+extend
         # table; it stops at the unused code on E-M1 Mark II High Res files and
         # specifies no decoder step or value mapping.
@@ -1089,6 +1102,9 @@ def decode_file(path, order=None, layout=None, compressed=False):
         layout_margin = None
         if layout is None:
             layout, layout_margin = detect_layout(f, p, packing, order, w, h, rb)
+        sink = None if output is None else open(output, "xb")
+        if sink:
+            sink.write(b"P5\n%d %d\n65535\n" % (w, h))
         for y in range(h):
             row, pd = unpack_row(packing, order, p.read(f, stored_row(y, h, layout) * rb, rb), w)
             pad += pd
@@ -1098,9 +1114,13 @@ def decode_file(path, order=None, layout=None, compressed=False):
             else:
                 bad += sum(map((4095).__lt__, row))
             smooth_n += sum(map(abs, map(operator.sub, row[2:], row[:-2])))   # same-colour neighbour two columns left
+            if sink:
+                sink.write(pgm_row(row))
             if sys.byteorder == "big":
                 row.byteswap()
             digest.update(row.tobytes())           # little-endian uint16, row-major
+        if sink:
+            sink.close()
     consumed = rb * h
     r.update(order=order, order_margin=margin, row_layout=layout, layout_margin=layout_margin, consumed_bytes=consumed, consumed_bits=consumed * 8,
              exact_end=(consumed == p.nbytes), min=lo, max=hi, out_of_range=bad,
@@ -1123,18 +1143,23 @@ def decode_file(path, order=None, layout=None, compressed=False):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
-                                 epilog="Aggregates on stdout only; nothing is ever written to disk.")
+                                 epilog="Aggregates on stdout. Nothing is written to disk unless --output is given.")
     ap.add_argument("files", nargs="+")
     ap.add_argument("--compressed", action="store_true",
-                    help="decode compressed payloads (self-verified rules; minutes and gigabytes per large file)")
+                    help="decode compressed payloads (self-verified rules; up to minutes per large file)")
     ap.add_argument("--order", help="force the order instead of detecting it: packed-12 plain|word4-reversed, "
                                     "packed-16 le|be (packed-12.8 has one)")
     ap.add_argument("--layout", choices=LAYOUTS, help="force the row layout instead of detecting it")
+    ap.add_argument("--output", metavar="FILE.pgm",
+                    help="also write the values of one uncompressed file as a 16-bit PGM (raw sensor values: "
+                         "no black level, colour or demosaic); an existing file is not overwritten")
     a = ap.parse_args(argv)
+    if a.output and len(a.files) != 1:
+        ap.error("--output takes exactly one input file")
     code = 0
     for path in a.files:
         try:
-            r = decode_file(path, a.order, a.layout, a.compressed)
+            r = decode_file(path, a.order, a.layout, a.compressed, a.output)
         except (NotSpecified, ValueError, struct.error, OSError) as exc:
             print("== %s\nerror: %s" % (os.path.basename(path), exc))
             code = 1
