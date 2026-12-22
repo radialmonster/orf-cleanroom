@@ -2624,6 +2624,7 @@ aggregates and writes no files.
     python -I -B tools/test_level_probe.py
 
 **`value_rule_harness.py`** gives the words of the verified two-lane framing
+- `compressed_decode.py`: decodes compressed payloads under the rules of lead #1414 (unverified); prints aggregate numbers only.
 (#1378) as `(side, m, long_form)` rows and scores a contributor's candidate
 values (range share, same-colour roughness against random pairing). It proposes
 no value rule, and passing its screens does not confirm one (#1388, #1381).
