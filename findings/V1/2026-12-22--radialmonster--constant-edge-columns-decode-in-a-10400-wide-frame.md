@@ -10,6 +10,9 @@ Partial: bit-exactness evidence from the last 10 columns of one 10400 wide frame
 ## Claim
 On raw.pixls.us sample 3573 (E-M5 Mark III, 10400 x 7792, no zero margin) the last 10 columns decode to 4095 on 77870 of 77920 values (99.94%) with the recorded rules. With the difference limit 33 instead of 32 this is 685 values (0.88%). On the first 400 rows, none of the twelve alternative rules in `tools/compressed_rule_variants.py` exceeds 16.75%.
 
+## Original evidence
+The lead comment on #1414 (https://github.com/radialmonster/orf-cleanroom/issues/1414#issuecomment-7953212886) reports, for the first 400 rows of sample 3573, 99.92% of the last 10 columns equal to 4095 with the recorded rules and at most 16.75% with any of the twelve alternatives.
+
 ## Method
 Frame the payload with `value_rule_harness.frame_words`, reconstruct with each rule in `compressed_rule_variants.VARIANTS`, and count values equal to 4095 in the last 10 columns. A constant at the far right of a row depends on every earlier word of that row.
 
