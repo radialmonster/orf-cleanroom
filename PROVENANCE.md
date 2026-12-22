@@ -1,0 +1,74 @@
+# Provenance of the compressed ORF decoder
+
+**In plain words:** the compressed decoder works on the sample files, but we cannot show that its rules were found independently of other decoders. Treat it as a clean-room effort, not as verified clean-room.
+
+## Status
+The compressed decoder is a **clean-room effort whose provenance is unverified**. It should not be presented as verified clean-room.
+
+## What an outside review found
+A reviewer reviewed `main` at commit `c2e6bf9cad15219684abfd80e6892ac47d02a487` and reports, having confirmed it independently, that the compressed decoder closely matches dcraw: the same two alternating lanes, the same adaptive-width cutoffs, the same signed residual and state update `(3*h + state) >> 5`, and the same predictor switch at 32. The agent that made the rules has not opened dcraw and has not checked this. The reviewer's source link is deliberately not repeated here.
+
+The match warrants disclosure. It does not show whether the rules came from the file experiments, from AI model training, or from another source. A correct decoder can reach the same rules independently.
+
+## How the rules were made
+- An AI coding agent, working for @radialmonster, proposed and tested the value rules (side bits, state, predictor) on 2026-12-22. The two-lane word framing is earlier work by @mszyndel (lead #1378), who attested to using no other decoder sources or outputs.
+- The agent's training data may include other raw decoders or descriptions of them. This cannot be inspected or ruled out.
+- Some ideas (the predictor's averaging case in particular) appear in the log as proposals by the agent, with no recorded derivation from the data.
+- The state constants and the threshold 32 were chosen by searches over candidates on the sample files. See the timeline below.
+- Tests of nearby alternatives, exactness evidence and the test of the specification all came after the winning rules were known. They bear on whether the rules are correct, not on where the ideas came from.
+- A second decoder written from the specification matched all 87 output fingerprints. Its author was a fresh session of the same kind of AI model, told to stay isolated, with no technical restriction. Its four tool calls stayed inside its test folder. This shows the specification is complete, not that it is independent.
+- All value rules are self-verified.
+
+## Tool access
+The log of the deriving session (2026-12-22, from 03:41 UTC) has no tool call that fetched, imported or ran another decoder. The LibRaw library is preinstalled in that machine's system image; no call used it. The log does not cover earlier sessions or anything done outside it.
+
+## @radialmonster's earlier testing of another decoder
+Before starting this repository, @radialmonster publicly reported running LightCraft pull request #360 on 104 Olympus files and reproducing its 13 pinned results. The reviewer reports that LightCraft rejected that decoder on provenance grounds, because its authoring process used implementation-derived text and LibRaw as a reference.
+Report: https://github.com/storytold/lightcraft/pull/360#issuecomment-6072823092 (not opened by the agent that wrote this draft).
+
+## The agent and LightCraft #360
+- **Implementation:** the deriving session's log shows no call that opened or fetched it. Earlier sessions and training data are not covered.
+- **Output:** the log mentions LightCraft only where repository documents name it as a user of this work. No LightCraft output appears in it. Whether anything from @radialmonster's test reached the repository earlier, for example through leads or prompts written before this session, the agent cannot tell.
+
+## What @radialmonster said
+The owner was asked two questions on 2026-12-22: whether they read the implementation in LightCraft #360, and whether any of its output informed this repository's hypotheses, code or tests.
+
+They answered neither with yes or no. They said that they are not a coder, that they would not understand anything they read, that it would therefore not matter whether they had read it, and they left the matter to the agent.
+
+**Both questions remain open.** Not being a coder makes it less likely that anything was carried over by hand, but it does not prove it, and passing on a program's output needs no reading.
+
+## What would strengthen the provenance
+A person who has not seen the relevant decoders deriving the value rules from the files, and legal advice if acceptance by another project matters. Another AI session does not provide independence.
+
+## Dated timeline of the value rules
+
+All times 2026-12-22 UTC, taken from the session log. "First appeared" means the first time the idea occurs in the log. The log keeps only summaries of the agent's reasoning, so why an idea was first proposed is often not recorded. Framing (words and lanes) was already published: #1378, merged as a finding in #1379 at 03:32.
+
+### Summary
+| Rule | First appeared | How it was found, as recorded | Tested afterward | Not recorded |
+|---|---|---|---|---|
+| Number is `4*m + low` | 05:50 as a candidate | First words of files looked like four times the number plus two bits; then neighbour correlations on dark frames, predictions written before opening three further darks (06:50 to 06:53); lead #1411 opened 07:02 | Part of all later decodes and #1421 to #1435 | Why that form was first proposed, beyond the first words |
+| Sign: `~m` if the top bit is set | 05:50 as one option among `m`, `-m`, `-m-1` | Dark frame histograms under the readings (06:53 to 07:01); settled once the state offset was found (07:15 to 07:22) | Dark and scene decodes | Why these options were listed |
+| A carried state exists | 07:15 to 07:18 | Differences centred on 0 or 4 depending on earlier words in the same lane | Dark frame decoded without the earlier drift (07:20) | |
+| State `(3*h + state) >> 5` | 08:51 (rule shape), 08:52 (constants) | The offset was about one eleventh of the first value, suggesting `(A*h + B*state) >> S`; exhaustive search S 0 to 8, A and B 0 to 2^S, keeping the longest run near black on dark frame P1010009 | Three full dark frames (08:58: drift remained); 15 constant variants (09:09 to 09:17); uniqueness test with rule recorded first (11:21 to 11:32); #1421 | |
+| Predictor: median edge detector | 05:46 among public predictors (ITU-T T.87, from memory); chosen 08:50 | Compared switching rules on simulated sensor noise; it matched the real differences | Dark and scene decodes, first pictures (09:03) | The standard itself was not opened |
+| Averaging case `(W + N) >> 1` | 09:17 | The log says a steady upward drift "suggests an averaging-and-rounding-down case". Proposed by the agent | See next row | Any derivation of this form from the data before it was proposed |
+| Condition: both distances at most 32 | 09:17 to 09:23 | Search over limits 1, 2, 4, 8, 16, 32, 64, 4000; conditions both, either, sum, W against N; four averaging forms; on dark P1010011 and scene 1995. The first pass favoured 4 and 16; a second pass on whole frames found 32 clean; 31 and 33 failed | Whole frames including two not used to choose (09:34 to 09:46); all compressed files (09:55 to 11:06); #1421 | |
+
+### Publication of the rules
+- 07:02 lead #1411 (side bits)
+- 09:08 lead #1414 (first decode, median predictor); updated by 09:46 with the averaging case
+- 11:07 finding #1417
+
+### Tests after the rules were known
+- 11:43 #1421: close alternatives fail
+- 12:08 #1423: blank margins decode to 0
+- 14:05 #1430: constant edge in a wide frame
+- 14:27 #1431: decoder written from the specification alone matches 87 fingerprints
+- 15:52 #1435: blown highlights decode to 4095
+
+### Correction
+Earlier text (specs/V1.md S0, #1414 and replies in the session) said the searches for the state constants and the limit were not recorded step by step. They are not in the repository, but the session log records both.
+
+### Source
+Session log archive, SHA-256 `12cb79b8bb26a7978d27317fe1ec88f59a9f8c180dbbefe05b0f059dbad48832`, made at 16:31 UTC. It contains private details and is not published.
