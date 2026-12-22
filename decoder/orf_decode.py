@@ -950,6 +950,8 @@ def decode_file(path, order=None, layout=None, compressed=False, output=None):
         # #339): bounded hit counts reproduce on controlled files and 1993;
         # signature counts are descriptive, not codec evidence (V1 S1.8).
         # 2026-10-27--radialmonster--rice-boundary-reproduction (#574):
+        # 2026-12-22--radialmonster--rice-boundaries-independent:
+        # all 12 cases reproduced, plus two further OM-3 darks at both lengths.
         # literal shared endpoints do not establish a code or framing (V1 S1.8).
         # 2026-12-14--mtakemoto--public-k4-k5-rice-boundary-comparison (Partial
         # for #339): uncapped 3 MB k=4 vs k=5 prefix boundary comparisons on ten
@@ -1065,6 +1067,7 @@ def decode_file(path, order=None, layout=None, compressed=False, output=None):
             'independently reproduced #844 synthetic width controls'
             ' and #848 nominal 2W gains and #852 two-suffix phrase phases and #856 bridge scale ratios and #860 common-end coalescence and independently reproduced #864 white literal repeat description and '
             'independently reproduced #868 synthetic width ambiguity'
+            ' and independently reproduced #574 literal Rice boundary counts on OM-3 prefixes'
             ' and independently reproduced #1130 bit-64 counts with ORI count/end counterexample'
             ' and independently reproduced #1118 stored-order level-tag arithmetic'
             ' and independently reproduced #1179 single-width repair counts and E-M5 II extension'
