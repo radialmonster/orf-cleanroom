@@ -9,10 +9,12 @@ themselves. The results are available to any project under CC0, including
 
 **Current status:** the reference decoder handles V0 fixed-size packing on the
 published conformance samples. With `--compressed` it also decodes compressed
-files under self-verified rules: values stay in range on all 87 compressed files
-tried (rules and their sources: [#1414](https://github.com/radialmonster/orf-cleanroom/issues/1414)), zero margin columns in six large frames decode exactly
-([finding](findings/V1/2026-12-22--radialmonster--zero-margin-columns-decode-exactly.md)), there is no
-independent reference, and no second person has reproduced it yet ([finding](findings/V1/2026-12-22--radialmonster--state-and-switching-predictor-decode-compressed-files.md)). See [ROADMAP.md](ROADMAP.md) for evidence,
+files using the rules in [#1414](https://github.com/radialmonster/orf-cleanroom/issues/1414).
+The [original range check](findings/V1/2026-12-22--radialmonster--state-and-switching-predictor-decode-compressed-files.md)
+covered 87 compressed files. A second contributor [reproduced the nine original measurements and checked three further files](findings/V1/2026-12-22--radialmonster--compressed-frame-range-reproduction.md).
+The [zero margin columns in six large frames](findings/V1/2026-12-22--radialmonster--zero-margin-columns-decode-exactly.md)
+decode exactly. No independent reference exists for the camera values.
+See [ROADMAP.md](ROADMAP.md) for evidence,
 limitations and next steps.
 
 Read [RULES.md](RULES.md) before contributing. Other raw decoders' code, outputs

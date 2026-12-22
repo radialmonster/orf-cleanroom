@@ -12,7 +12,8 @@ Handles the exact fixed-size payloads of VARIANTS.md V0:
 Two-field row-layout evidence is verified on the measured cohort (F_ROWLAYOUT,
 partial verification of lead #77); general layout selection remains unverified.
 Compressed payloads are detected and reported as "not yet specified" unless --compressed is
-given; that decodes them under the self-verified finding F_COMPRESSED (no independent reference).
+given. The range check for F_COMPRESSED was reproduced on 12 files (F_RANGE).
+No independent reference exists.
 
 Output on stdout is aggregate numbers only. Nothing is written to disk unless
 --output is given: it writes the values of one uncompressed file to a new 16-bit
@@ -52,6 +53,7 @@ F_PACKED16 = "2026-11-20--radialmonster--packed16-independent-reproduction"
 F_TOY = "2026-10-26--radialmonster--packed16-toy-envelope-reproduction"
 F_TOY_SCALE = "2026-11-20--radialmonster--packed16-window-envelope-sensitivity"
 F_COMPRESSED = "2026-12-22--radialmonster--state-and-switching-predictor-decode-compressed-files"
+F_RANGE = "2026-12-22--radialmonster--compressed-frame-range-reproduction"
 F_EXACT_MARGIN = "2026-12-22--radialmonster--zero-margin-columns-decode-exactly"
 F_TWO_LANE = "2026-12-22--mszyndel--two-lane-adaptive-framing-word-count"
 F_FIXED = "2026-10-19--radialmonster--fixed-size-payloads-exact-else-compressed"
@@ -277,7 +279,7 @@ def detect_layout(f, p, packing, order, w, h, rb):
 
 def compressed_aggregates(feed):
     """Aggregates of the rows of a compressed payload, read with two-lane words (F_TWO_LANE) under F_COMPRESSED
-    (self-verified, Partial for #1414: values stay in range; F_EXACT_MARGIN: zero margin
+    (F_RANGE reproduces whole-frame ranges on 12 files, part of #1414. F_EXACT_MARGIN: zero margin
     columns of six large frames decode exactly; no independent reference exists).
     Sources: framing https://github.com/radialmonster/orf-cleanroom/issues/1378 (@mszyndel); low side bits
     https://github.com/radialmonster/orf-cleanroom/issues/1411; rules https://github.com/radialmonster/orf-cleanroom/issues/1414
@@ -1055,8 +1057,8 @@ def decode_file(path, order=None, layout=None, compressed=False, output=None):
             with open(path, "rb") as f:
                 payload = p.read(f, 0, p.nbytes)
             lo, hi, digest = compressed_aggregates(lambda on_row: decode_rows(payload, w, h, on_row))
-            r.update(variant="compressed", status="self-verified rules (#1414); no independent reference", min=lo, max=hi, output_sha256=digest)
-            r["notes"].append("compressed decode by %s and %s; no independent reference exists" % (F_TWO_LANE, F_COMPRESSED))
+            r.update(variant="compressed", status="range check reproduced on 12 files (#1414), no independent reference", min=lo, max=hi, output_sha256=digest)
+            r["notes"].append("compressed decode by %s and %s. Range check: %s" % (F_TWO_LANE, F_COMPRESSED, F_RANGE))
             return r
         r.update(variant="compressed", status=(
             'not yet specified (framing and value assembly remain open; verified #1378 two-lane W x H word count; unassigned #338/#561 dark offsets, independently reproduced #734 fixed-period control and #757 local suffix balance and #765 conditional ordering and #777 free-anchor constraints and #781 matched boundaries and #788 origin sensitivity and #792 common phase and independently reproduced #799 whole-strip contracts and #803 table shifts and '
@@ -1146,7 +1148,7 @@ def main(argv=None):
                                  epilog="Aggregates on stdout. Nothing is written to disk unless --output is given.")
     ap.add_argument("files", nargs="+")
     ap.add_argument("--compressed", action="store_true",
-                    help="decode compressed payloads (self-verified rules; up to minutes per large file)")
+                    help="decode compressed payloads (range check reproduced, up to minutes per large file)")
     ap.add_argument("--order", help="force the order instead of detecting it: packed-12 plain|word4-reversed, "
                                     "packed-16 le|be (packed-12.8 has one)")
     ap.add_argument("--layout", choices=LAYOUTS, help="force the row layout instead of detecting it")
