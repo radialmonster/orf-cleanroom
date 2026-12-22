@@ -2594,3 +2594,14 @@ It prints aggregates and writes no files.
 
     python -I -B tools/range_gate_power.py FILE [FILE ...]
     python -I -B tools/test_range_gate_power.py
+
+**`motif_head_choice_contract.py`** tests exact whole-strip count reachability
+over every ordinary/literal choice at a reached six-octet motif. It retains
+count-set holes, checks every 0–7-bit fill endpoint, and also minimizes ordinary
+body outputs while assigning zero outputs to selected heads. A surviving count
+is an existential candidate, not an independently justified selector or codec.
+Resource exhaustion is reported as inconclusive. The frozen public panel,
+synthetic controls and scope are in `stats/motif-head-all-choices.md`.
+
+    python -I -B tools/motif_head_choice_contract.py PROVENANCE --sample NAME FILE
+    python -I -B tools/test_motif_head_choice_contract.py
