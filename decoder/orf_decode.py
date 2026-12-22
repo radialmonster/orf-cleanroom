@@ -11,7 +11,8 @@ Handles the exact fixed-size payloads of VARIANTS.md V0:
   packed-16    verified (findings/V0/2026-11-20--radialmonster--packed16-independent-reproduction)
 Two-field row-layout evidence is verified on the measured cohort (F_ROWLAYOUT,
 partial verification of lead #77); general layout selection remains unverified.
-Compressed payloads (V1, V2, ...) are detected and reported as "not yet specified".
+Compressed payloads are detected and reported as "not yet specified" unless --compressed is
+given; that decodes them under the self-verified finding F_COMPRESSED (bit-exactness unverified).
 
 Output is aggregate numbers only. This program has no file output at all: the
 decoded values exist in memory one row at a time and are never written, so no
@@ -50,6 +51,8 @@ F_PACKED128 = "2026-11-20--radialmonster--packed128-independent-reproduction"
 F_PACKED16 = "2026-11-20--radialmonster--packed16-independent-reproduction"
 F_TOY = "2026-10-26--radialmonster--packed16-toy-envelope-reproduction"
 F_TOY_SCALE = "2026-11-20--radialmonster--packed16-window-envelope-sensitivity"
+F_COMPRESSED = "2026-12-22--radialmonster--state-and-switching-predictor-decode-compressed-files"
+F_TWO_LANE = "2026-12-22--mszyndel--two-lane-adaptive-framing-word-count"
 F_FIXED = "2026-10-19--radialmonster--fixed-size-payloads-exact-else-compressed"
 F_ROWLAYOUT = "2026-10-21--radialmonster--two-field-row-layout-reproduction"
 # Whole-width continuity on the same six IIRS files, Partial #77.
@@ -271,7 +274,25 @@ def detect_layout(f, p, packing, order, w, h, rb):
     return "natural", d1 / (d2 or 1)
 
 
-def decode_file(path, order=None, layout=None):
+def compressed_aggregates(words):
+    """Values of a compressed payload from its two-lane words (F_TWO_LANE), under F_COMPRESSED
+    (self-verified, Partial for #1414: values stay in range; bit-exactness is not verified).
+    Returns (min, max, SHA-256 of the values as little-endian uint16)."""
+    from compressed_decode import reconstruct
+    rows = reconstruct(words)
+    lo, hi = min(map(min, rows)), max(map(max, rows))
+    if lo < 0 or hi > 0xffff:
+        raise NotSpecified("compressed values leave the 16-bit range (%d..%d); the rules of %s do not cover this file" % (lo, hi, F_COMPRESSED))
+    digest = hashlib.sha256()
+    for row in rows:
+        values = array("H", row)
+        if sys.byteorder == "big":
+            values.byteswap()
+        digest.update(values.tobytes())
+    return lo, hi, digest.hexdigest()
+
+
+def decode_file(path, order=None, layout=None, compressed=False):
     """Decode one file (streaming). Returns a dict of aggregates; no pixel data is kept.
 
     Always present: file, sha256, model, header, status, variant, packing, width, height,
@@ -1004,6 +1025,15 @@ def decode_file(path, order=None, layout=None):
         # 2026-12-22--mszyndel--two-lane-adaptive-framing-word-count (#1378):
         # a two-lane adaptive grammar consumes exactly W x H words on 142 public
         # files. Framing only; side bits, values and predictor remain open.
+        if compressed:
+            # F_TWO_LANE: word framing. F_COMPRESSED: difference, state and predictor.
+            from value_rule_harness import frame_words
+            with open(path, "rb") as f:
+                payload = p.read(f, 0, p.nbytes)
+            lo, hi, digest = compressed_aggregates(frame_words(payload, w, h))
+            r.update(variant="compressed", status="self-verified rules (#1414); bit-exactness unverified", min=lo, max=hi, output_sha256=digest)
+            r["notes"].append("compressed decode by %s and %s; no independent reference exists" % (F_TWO_LANE, F_COMPRESSED))
+            return r
         r.update(variant="compressed", status=(
             'not yet specified (framing and value assembly remain open; verified #1378 two-lane W x H word count; unassigned #338/#561 dark offsets, independently reproduced #734 fixed-period control and #757 local suffix balance and #765 conditional ordering and #777 free-anchor constraints and #781 matched boundaries and #788 origin sensitivity and #792 common phase and independently reproduced #799 whole-strip contracts and #803 table shifts and '
             '#807 A15 candidate and #1079 previous-coded-value contract'
@@ -1084,6 +1114,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
                                  epilog="Aggregates on stdout only; nothing is ever written to disk.")
     ap.add_argument("files", nargs="+")
+    ap.add_argument("--compressed", action="store_true",
+                    help="decode compressed payloads (self-verified rules; minutes and gigabytes per large file)")
     ap.add_argument("--order", help="force the order instead of detecting it: packed-12 plain|word4-reversed, "
                                     "packed-16 le|be (packed-12.8 has one)")
     ap.add_argument("--layout", choices=LAYOUTS, help="force the row layout instead of detecting it")
@@ -1091,7 +1123,7 @@ def main(argv=None):
     code = 0
     for path in a.files:
         try:
-            r = decode_file(path, a.order, a.layout)
+            r = decode_file(path, a.order, a.layout, a.compressed)
         except (NotSpecified, ValueError, struct.error, OSError) as exc:
             print("== %s\nerror: %s" % (os.path.basename(path), exc))
             code = 1

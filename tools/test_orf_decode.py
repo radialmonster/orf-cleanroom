@@ -1,5 +1,6 @@
 """Round-trip checks for decoder/orf_decode.py on synthetic bytes (no sample files)."""
 
+import hashlib
 import os
 import random
 import sys
@@ -122,6 +123,20 @@ class RowLayout(unittest.TestCase):
                     k = d.stored_row(y, h, got)
                     rows.append(list(d.unpack_row("packed-12", "plain", data[k * rb:(k + 1) * rb], self.W)[0]))
                 self.assertEqual(rows, img)
+
+
+class Compressed(unittest.TestCase):
+    def test_values_from_words(self):
+        # 63 with low bits 2 is 254; the next word of the lane has t = ~5, high part -1.
+        first, negative = (2, 63, False), (6, 5, False)
+        lo, hi, digest = d.compressed_aggregates([[first, first, negative, negative]])
+        self.assertEqual((lo, hi), (252, 254))
+        expected = b"".join(v.to_bytes(2, "little") for v in (254, 254, 252, 252))
+        self.assertEqual(digest, hashlib.sha256(expected).hexdigest())
+
+    def test_values_outside_range_are_refused(self):
+        with self.assertRaises(d.NotSpecified):
+            d.compressed_aggregates([[(4, 5, False)]])
 
 
 class OrderDetect(unittest.TestCase):
