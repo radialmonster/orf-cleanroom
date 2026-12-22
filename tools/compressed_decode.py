@@ -4,6 +4,7 @@
 Prints aggregate numbers only and writes no file.
 Usage: python -I -B tools/compressed_decode.py FILE [FILE ...]
 """
+import argparse
 import sys
 from array import array
 
@@ -49,10 +50,10 @@ def summary(rows):
             'negative': sum(v < 0 for v in values), 'above_4095': sum(v > 4095 for v in values)}
 
 
-def main(paths):
-    if not paths:
-        print(__doc__, file=sys.stderr)
-        return 2
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('files', nargs='+', help='compressed ORF files')
+    paths = parser.parse_args(argv).files
     status = 0
     for index, path in enumerate(paths, 1):
         try:
@@ -66,4 +67,4 @@ def main(paths):
 
 
 if __name__ == '__main__':
-    sys.exit(main(sys.argv[1:]))
+    sys.exit(main())
