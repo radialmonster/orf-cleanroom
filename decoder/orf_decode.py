@@ -279,6 +279,9 @@ def compressed_aggregates(words):
     """Values of a compressed payload from its two-lane words (F_TWO_LANE), under F_COMPRESSED
     (self-verified, Partial for #1414: values stay in range; F_EXACT_MARGIN: zero margin
     columns of six large frames decode exactly; no independent reference exists).
+    Sources: framing https://github.com/radialmonster/orf-cleanroom/issues/1378 (@mszyndel); low side bits
+    https://github.com/radialmonster/orf-cleanroom/issues/1411; rules https://github.com/radialmonster/orf-cleanroom/issues/1414
+    and https://github.com/radialmonster/orf-cleanroom/pull/1417.
     Returns (min, max, SHA-256 of the values as little-endian uint16)."""
     from compressed_decode import reconstruct
     rows = reconstruct(words)
