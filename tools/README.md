@@ -2548,3 +2548,13 @@ nominal band while keeping the starting row and columns fixed.
 
     python -I -B tools/horizontal_predictor_control.py samples/om3-flat-338-provenance.json --sample PA210010.ORF FILE
     python -I -B tools/test_horizontal_predictor_control.py
+
+**`preview_value_gate.py`** tests whether numeric correlation with the
+embedded preview can reject a wrong raw value recovery, using V0 files whose
+values the reference decoder knows. It scores per preview DC cell means
+(ranked, row-centred), picks one crop margin on development files and
+compares deliberately wrong decodes on held-out files under the rule recorded
+on #301. It prints aggregate correlations and writes no files.
+
+    python -I -B tools/preview_value_gate.py FILE [FILE ...]
+    python -I -B tools/test_preview_value_gate.py
