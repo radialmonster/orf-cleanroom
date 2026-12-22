@@ -2614,3 +2614,11 @@ prints aggregates and writes no files.
 
     python -I -B tools/cfa_order_probe.py FILE [FILE ...]
     python -I -B tools/test_cfa_order_probe.py
+
+**`level_probe.py`** reports, per 2x2 cell position of decoded V0 files, the
+largest 12-bit value, whether it forms a clipping spike, and low percentiles
+that only bound the black level from above (specs/V0.md G7). It prints
+aggregates and writes no files.
+
+    python -I -B tools/level_probe.py FILE [FILE ...]
+    python -I -B tools/test_level_probe.py
