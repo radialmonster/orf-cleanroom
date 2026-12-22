@@ -11,6 +11,7 @@ from array import array
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from strip_start_audit import independent_strips  # noqa: E402
+from adaptive_framing_probe import measure  # noqa: E402
 from value_rule_harness import frame_words  # noqa: E402
 
 
@@ -25,23 +26,44 @@ def predict(w, n, nw):
     return w + n - nw
 
 
+def row_values(row, up):
+    """One row of (side, m, long_form) words to values; `up` is the row two above, or None."""
+    line, state = array('i'), [0, 0]
+    for x, (side, m, _) in enumerate(row):
+        lane = x & 1
+        high = state[lane] + (~m if side & 4 else m)
+        state[lane] = (3 * high + state[lane]) >> 5
+        if x >= 2:
+            base = predict(line[x - 2], up[x], up[x - 2]) if up else line[x - 2]
+        else:
+            base = up[x] if up else 0
+        line.append(base + 4 * high + (side & 3))
+    return line
+
+
 def reconstruct(words):
     """Rows of (side, m, long_form) words to rows of values."""
     out = []
     for y, row in enumerate(words):
-        up = out[y - 2] if y >= 2 else None
-        line, state = array('i'), [0, 0]
-        for x, (side, m, _) in enumerate(row):
-            lane = x & 1
-            high = state[lane] + (~m if side & 4 else m)
-            state[lane] = (3 * high + state[lane]) >> 5
-            if x >= 2:
-                base = predict(line[x - 2], up[x], up[x - 2]) if up else line[x - 2]
-            else:
-                base = up[x] if up else 0
-            line.append(base + 4 * high + (side & 3))
-        out.append(line)
+        out.append(row_values(row, out[y - 2] if y >= 2 else None))
     return out
+
+
+def decode_rows(payload, width, height, on_row):
+    """Call on_row(values) for each row in order, holding only the last two rows."""
+    words, above = [], [None, None]
+
+    def take(y, x, side, m, long_form):
+        words.append((side, m, long_form))
+        if x == width - 1:
+            line = row_values(words, above[0])
+            words.clear()
+            above[0], above[1] = above[1], line
+            on_row(line)
+
+    result = measure(payload, width, height, on_word=take)
+    if result['status'] != 'pass':
+        raise ValueError('framing_' + result['status'])
 
 
 def summary(rows):

@@ -8,6 +8,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "decoder"))
 import orf_decode as d  # noqa: E402
+from compressed_decode import row_values  # noqa: E402
 
 
 def pack12(vals):          # finding: MSB first, two values per three bytes
@@ -129,14 +130,15 @@ class Compressed(unittest.TestCase):
     def test_values_from_words(self):
         # 63 with low bits 2 is 254; the next word of the lane has t = ~5, high part -1.
         first, negative = (2, 63, False), (6, 5, False)
-        lo, hi, digest = d.compressed_aggregates([[first, first, negative, negative]])
+        row = row_values([first, first, negative, negative], None)
+        lo, hi, digest = d.compressed_aggregates(lambda on_row: on_row(row))
         self.assertEqual((lo, hi), (252, 254))
         expected = b"".join(v.to_bytes(2, "little") for v in (254, 254, 252, 252))
         self.assertEqual(digest, hashlib.sha256(expected).hexdigest())
 
     def test_values_outside_range_are_refused(self):
         with self.assertRaises(d.NotSpecified):
-            d.compressed_aggregates([[(4, 5, False)]])
+            d.compressed_aggregates(lambda on_row: on_row(row_values([(4, 5, False)], None)))
 
 
 class OrderDetect(unittest.TestCase):
