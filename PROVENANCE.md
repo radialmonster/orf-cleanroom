@@ -37,6 +37,16 @@ They answered neither with yes or no. They said that they are not a coder, that 
 
 **Both questions remain open.** Not being a coder makes it less likely that anything was carried over by hand, but it does not prove it, and passing on a program's output needs no reading.
 
+## What @radialmonster's LightCraft session reports
+On 2026-12-22 a separate AI session that worked on LightCraft, for the same owner, was asked what reached this repository. It was asked to leave out all decoder details, and @radialmonster passed its answer on. The points below are its report; the agent that keeps this file has not opened its records.
+
+- **Exposure in LightCraft work:** its session logs from 2026-11-17 onwards show no fetch or read of LightCraft #360's code, description or changes. Draft files dated 2026-10-09 and 2026-10-10 show that an earlier LightCraft session drafted a pull request using material from #360, and a comment for it. Logs from then no longer exist, so how the material was obtained is not on record. Whether the drafts were posted was not checked.
+- **Running it:** it found no record of #360 being run on photos. This does not match the public report linked above; it could not search the period before 2026-11-17 from logs.
+- **Carried into this repository:** no record. The drafts are older than this repository (created 2026-10-18). Its files, commits, issues and pull requests contain no reference to LightCraft #360. The owner's two other local sessions on this project (2026-12-21 and 2026-12-22) never mention it and touched no LightCraft path.
+- **Not covered:** prompts given to cloud sessions, cloud session logs, and whether LibRaw, rawspeed or dcraw were ever read by LightCraft sessions.
+
+So no transfer is on record, but the exposure was real in the owner's earlier work and part of the period has no logs. The status above does not change.
+
 ## What would strengthen the provenance
 A person who has not seen the relevant decoders deriving the value rules from the files, and legal advice if acceptance by another project matters. Another AI session does not provide independence.
 
