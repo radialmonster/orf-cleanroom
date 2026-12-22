@@ -12,7 +12,7 @@ Handles the exact fixed-size payloads of VARIANTS.md V0:
 Two-field row-layout evidence is verified on the measured cohort (F_ROWLAYOUT,
 partial verification of lead #77); general layout selection remains unverified.
 Compressed payloads are detected and reported as "not yet specified" unless --compressed is
-given; that decodes them under the self-verified finding F_COMPRESSED (bit-exactness unverified).
+given; that decodes them under the self-verified finding F_COMPRESSED (no independent reference).
 
 Output is aggregate numbers only. This program has no file output at all: the
 decoded values exist in memory one row at a time and are never written, so no
@@ -52,6 +52,7 @@ F_PACKED16 = "2026-11-20--radialmonster--packed16-independent-reproduction"
 F_TOY = "2026-10-26--radialmonster--packed16-toy-envelope-reproduction"
 F_TOY_SCALE = "2026-11-20--radialmonster--packed16-window-envelope-sensitivity"
 F_COMPRESSED = "2026-12-22--radialmonster--state-and-switching-predictor-decode-compressed-files"
+F_EXACT_MARGIN = "2026-12-22--radialmonster--zero-margin-columns-decode-exactly"
 F_TWO_LANE = "2026-12-22--mszyndel--two-lane-adaptive-framing-word-count"
 F_FIXED = "2026-10-19--radialmonster--fixed-size-payloads-exact-else-compressed"
 F_ROWLAYOUT = "2026-10-21--radialmonster--two-field-row-layout-reproduction"
@@ -276,7 +277,8 @@ def detect_layout(f, p, packing, order, w, h, rb):
 
 def compressed_aggregates(words):
     """Values of a compressed payload from its two-lane words (F_TWO_LANE), under F_COMPRESSED
-    (self-verified, Partial for #1414: values stay in range; bit-exactness is not verified).
+    (self-verified, Partial for #1414: values stay in range; F_EXACT_MARGIN: zero margin
+    columns of six large frames decode exactly; no independent reference exists).
     Returns (min, max, SHA-256 of the values as little-endian uint16)."""
     from compressed_decode import reconstruct
     rows = reconstruct(words)
@@ -1031,7 +1033,7 @@ def decode_file(path, order=None, layout=None, compressed=False):
             with open(path, "rb") as f:
                 payload = p.read(f, 0, p.nbytes)
             lo, hi, digest = compressed_aggregates(frame_words(payload, w, h))
-            r.update(variant="compressed", status="self-verified rules (#1414); bit-exactness unverified", min=lo, max=hi, output_sha256=digest)
+            r.update(variant="compressed", status="self-verified rules (#1414); no independent reference", min=lo, max=hi, output_sha256=digest)
             r["notes"].append("compressed decode by %s and %s; no independent reference exists" % (F_TWO_LANE, F_COMPRESSED))
             return r
         r.update(variant="compressed", status=(
