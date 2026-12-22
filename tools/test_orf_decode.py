@@ -141,6 +141,11 @@ class Compressed(unittest.TestCase):
             d.compressed_aggregates(lambda on_row: on_row(row_values([(4, 5, False)], None)))
 
 
+class Output(unittest.TestCase):
+    def test_pgm_rows_are_big_endian(self):
+        self.assertEqual(d.pgm_row([1, 4095, 65535]), b"\x00\x01\x0f\xff\xff\xff")
+
+
 class OrderDetect(unittest.TestCase):
     def test_packed12_row_bytes_not_multiple_of_4(self):
         # w=20: 30 row bytes; word4-reversed does not apply, so plain is chosen
