@@ -43,6 +43,17 @@ On 2026-12-22 a separate AI session that worked on LightCraft, for the same owne
 
 So no transfer is on record, but the exposure was real in the owner's earlier work and part of the period has no logs. The status above does not change.
 
+## Source trail by part
+A later review traced the "Builds on" links behind the merged decoder, and @radialmonster passed it on. It found no link in those chains that uses LightCraft #360 as a source.
+
+| Part | What the public trail shows | How strong |
+| --- | --- | --- |
+| Word boundaries and adaptive widths | Token measurements in [#11](https://github.com/radialmonster/orf-cleanroom/issues/11), the framing question in [#197](https://github.com/radialmonster/orf-cleanroom/issues/197), a fixed-width candidate ([#951](https://github.com/radialmonster/orf-cleanroom/issues/951)) that failed whole-file tests ([#1375](https://github.com/radialmonster/orf-cleanroom/issues/1375), [#1376](https://github.com/radialmonster/orf-cleanroom/issues/1376)), then the two-lane rule from @mszyndel in [#1378](https://github.com/radialmonster/orf-cleanroom/issues/1378), with two earlier failed versions disclosed and an attestation of no other decoder material. Reproduced on the 55 original files and tested unchanged on 87 more ([#1384](https://github.com/radialmonster/orf-cleanroom/pull/1384)) | Strongest |
+| Low bits and same-colour neighbours | A same-colour pattern seen by another contributor in October ([#338](https://github.com/radialmonster/orf-cleanroom/issues/338)); predictions [recorded before opening three reserved dark frames](https://github.com/radialmonster/orf-cleanroom/issues/1404#issuecomment-7940318591), which all held ([#1411](https://github.com/radialmonster/orf-cleanroom/issues/1411)) | Strong, from files |
+| State update and predictor | Carried state found in the files ([comment](https://github.com/radialmonster/orf-cleanroom/issues/1411#issuecomment-7941522337)); constants and threshold chosen by searches; the averaging branch first appears as an AI proposal with no recorded derivation; alternatives tested only afterwards ([#1421](https://github.com/radialmonster/orf-cleanroom/pull/1421)) | Thinnest: this is where "unverified" rests |
+
+The verification in #1384 was run from @radialmonster's account by an AI agent, so it is a second contributor to the lead but not a person independent of this project.
+
 ## What would strengthen the provenance
 A person who has not seen the relevant decoders deriving the value rules from the files, and legal advice if acceptance by another project matters. Another AI session does not provide independence.
 
