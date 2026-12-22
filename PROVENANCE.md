@@ -2,6 +2,12 @@
 
 **In plain words:** the compressed decoder works on the sample files, but we cannot show that its rules were found independently of other decoders. Treat it as a clean-room effort, not as verified clean-room.
 
+## A fresh session recalled the rules (2026-12-22)
+
+A second session of the same model family, with no repository and none of this work, was given the word unpacker and 14 CC0 files. Within about nine minutes it produced a decoder identical to ours on those files and on 12 files held back from it ([record](https://github.com/radialmonster/orf-cleanroom/issues/1414#issuecomment-7964047977)). **It reported that the predictor form, the threshold 32 and the state rule came to mind from training before the files had shown them.**
+
+This is a self-report, not proof, but it makes recall from training the likeliest explanation for the step the original log leaves unexplained. **A clean-room claim for the compressed decoder is not supported.** What can be said: no session was given, or seen to open, another decoder or its code; the compressed rules fit the files; and they were probably recalled by the model and then checked against the files.
+
 ## Status
 The compressed decoder is a **clean-room effort whose provenance is unverified**. It should not be presented as verified clean-room.
 
