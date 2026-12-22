@@ -2586,6 +2586,15 @@ on #301. It prints aggregate correlations and writes no files.
     python -I -B tools/preview_value_gate.py FILE [FILE ...]
     python -I -B tools/test_preview_value_gate.py
 
+**`range_gate_power.py`** measures how much a 12-bit range constraint rejects,
+using V0 files whose values the reference decoder knows: residuals from a known
+predictor are rebuilt by a wrong predictor or with a damaged residual stream,
+and a window is rejected if any value leaves 0..4095 (plan recorded on #301).
+It prints aggregates and writes no files.
+
+    python -I -B tools/range_gate_power.py FILE [FILE ...]
+    python -I -B tools/test_range_gate_power.py
+
 **`motif_head_choice_contract.py`** tests exact whole-strip count reachability
 over every ordinary/literal choice at a reached six-octet motif. It retains
 count-set holes, checks every 0–7-bit fill endpoint, and also minimizes ordinary
