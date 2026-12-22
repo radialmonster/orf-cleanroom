@@ -275,25 +275,31 @@ def detect_layout(f, p, packing, order, w, h, rb):
     return "natural", d1 / (d2 or 1)
 
 
-def compressed_aggregates(words):
-    """Values of a compressed payload from its two-lane words (F_TWO_LANE), under F_COMPRESSED
+def compressed_aggregates(feed):
+    """Aggregates of the rows of a compressed payload, read with two-lane words (F_TWO_LANE) under F_COMPRESSED
     (self-verified, Partial for #1414: values stay in range; F_EXACT_MARGIN: zero margin
     columns of six large frames decode exactly; no independent reference exists).
     Sources: framing https://github.com/radialmonster/orf-cleanroom/issues/1378 (@mszyndel); low side bits
     https://github.com/radialmonster/orf-cleanroom/issues/1411; rules https://github.com/radialmonster/orf-cleanroom/issues/1414
     and https://github.com/radialmonster/orf-cleanroom/pull/1417.
+    feed(on_row) calls on_row once per row of values, in order; no frame is held.
     Returns (min, max, SHA-256 of the values as little-endian uint16)."""
-    from compressed_decode import reconstruct
-    rows = reconstruct(words)
-    lo, hi = min(map(min, rows)), max(map(max, rows))
+    digest = hashlib.sha256()
+    bounds = [0x10000, -1]
+
+    def on_row(row):
+        low, high = min(row), max(row)
+        bounds[0], bounds[1] = min(bounds[0], low), max(bounds[1], high)
+        if low >= 0 and high <= 0xffff:
+            values = array("H", row)
+            if sys.byteorder == "big":
+                values.byteswap()
+            digest.update(values.tobytes())
+
+    feed(on_row)
+    lo, hi = bounds
     if lo < 0 or hi > 0xffff:
         raise NotSpecified("compressed values leave the 16-bit range (%d..%d); the rules of %s do not cover this file" % (lo, hi, F_COMPRESSED))
-    digest = hashlib.sha256()
-    for row in rows:
-        values = array("H", row)
-        if sys.byteorder == "big":
-            values.byteswap()
-        digest.update(values.tobytes())
     return lo, hi, digest.hexdigest()
 
 
@@ -1032,10 +1038,10 @@ def decode_file(path, order=None, layout=None, compressed=False):
         # files. Framing only; side bits, values and predictor remain open.
         if compressed:
             # F_TWO_LANE: word framing. F_COMPRESSED: difference, state and predictor.
-            from value_rule_harness import frame_words
+            from compressed_decode import decode_rows
             with open(path, "rb") as f:
                 payload = p.read(f, 0, p.nbytes)
-            lo, hi, digest = compressed_aggregates(frame_words(payload, w, h))
+            lo, hi, digest = compressed_aggregates(lambda on_row: decode_rows(payload, w, h, on_row))
             r.update(variant="compressed", status="self-verified rules (#1414); no independent reference", min=lo, max=hi, output_sha256=digest)
             r["notes"].append("compressed decode by %s and %s; no independent reference exists" % (F_TWO_LANE, F_COMPRESSED))
             return r
