@@ -809,8 +809,9 @@ def decode_file(path, order=None, layout=None):
         # 43 variable-size public inputs match 8*IP[0x0653]-1 initial zeros.
         # Literal metadata associations specify no tag meanings, framing,
         # value assembly or variant assignment (V2 S1.7/G4).
-        # 2026-12-05--mszyndel--controlled-highres-k6-budget (#1060,
-        # self-verified): twelve controlled raws lack the minimum seven bits
+        # 2026-12-05--mszyndel--controlled-highres-k6-budget (#1060, verified
+        # by ...-controlled-highres-k6-budget-independent, which also finds the
+        # budget positive on public 7267 and 7801): twelve controlled raws lack the minimum seven bits
         # per reported site for fixed k6, one-word-per-site coding with
         # twelve-zero escapes carrying 12/14 raw bits. The conditional bound
         # specifies neither actual k, adaptation, physical mapping nor a codec
