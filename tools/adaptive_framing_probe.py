@@ -40,8 +40,13 @@ def provenance():
     return records
 
 
-def measure(payload, width, height, lanes=2, fast=True):
-    """Track physical side-field positions, MSB first. Never resynchronize."""
+def measure(payload, width, height, lanes=2, fast=True, on_word=None):
+    """Track physical side-field positions, MSB first. Never resynchronize.
+
+    on_word(row, column, side, m, long_form), if given, receives every word in
+    order; side is the three side bits as 0..7, uninterpreted.
+    """
+    fast = fast and on_word is None
     zeros = startup_zeros(payload)
     if zeros is None:
         raise ValueError("no_start_bit")
@@ -88,6 +93,7 @@ def measure(payload, width, height, lanes=2, fast=True):
             if k > 12:
                 return stop("width_outside_probe", y, x)
             unary = p + 3
+            long_form = False
             one = bits.find("1", unary, unary + 12)
             if one < 0:
                 if p + 31 > len(bits):
@@ -104,6 +110,7 @@ def measure(payload, width, height, lanes=2, fast=True):
                 escapes += 1
                 r = field & ((1 << k) - 1)
                 large += ((q << k) | r) >= 1024
+                long_form = True
                 pos += 31
             else:
                 q = one - unary
@@ -114,6 +121,8 @@ def measure(payload, width, height, lanes=2, fast=True):
                 pos = base + end
 
             m = (q << k) | r
+            if on_word is not None:
+                on_word(y, x, int(bits[p:p + 3], 2), m, long_form)
             runs[lane] = runs[lane] + 1 if m <= 16 else 0
             if runs[lane] >= 3:
                 widths[lane] = max(2, m.bit_length())
