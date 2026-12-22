@@ -99,6 +99,10 @@ ORF clauses, and the ordinary/literal count failures in leads #1375/#1376
 (unverified) do not select replacements. A synthetic round trip alone supplies
 neither an ORF layout nor a physical sample constraint.
 
+### JP4427003B2 (JP2006332790A) / US7333035B2: predictors and flatness thresholds 15 and 31
+
+[US7333035B2](https://patentimages.storage.googleapis.com/6b/b4/8d/022f2a5826dcae/US7333035.pdf) and [JP4427003B2](https://patentimages.storage.googleapis.com/e0/76/bf/1ca89a4b3c0c8d/JP4427003B2.pdf), read 2026-12-22. Formula 8 predicts the average of the left and upper pixels, suggested for flat areas; predictors may be combined. FIG. 13 sets th1 = 15 and th2 = 31, compared with preceding prediction error sizes to choose k (FIG. 14). These are public patent methods, not established ORF syntax. See [PROVENANCE.md](PROVENANCE.md).
+
 ### JP2006345321A: adaptive category-table example
 
 [Publication text](https://patents.google.com/patent/JP2006345321A/en), Olympus Imaging and inventor Takashi Ishikawa; application JP2005170123A, published 2006. This is a distinct method, not an established ORF format or a component of the other patents above.
