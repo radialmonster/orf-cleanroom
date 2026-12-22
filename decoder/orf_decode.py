@@ -831,6 +831,9 @@ def decode_file(path, order=None, layout=None):
         # public raw.pixls.us files in the pinned cohort (V2 G4).
         # 2026-12-11--Hrt-Htk--public-imageprocessing-vector (Partial #949):
         # the fixed literal ImageProcessing vector matches on all 87.
+        # 2026-12-22--Hrt-Htk--makernote-block-and-prefix-public-cohort (closes #949):
+        # on all 104 public raw.pixls.us files the block and prefix relations hold
+        # on 87/87 variable-size payloads. Literal associations only (V2 S1.7/G4).
         # 2026-11-25--radialmonster--legacy-exterior-declarations-reproduction
         # (#984, independently reproduced by @ruedbi in
         # 2026-12-15--radialmonster--legacy-exterior-declarations-reproduction-independent):
