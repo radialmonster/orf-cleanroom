@@ -1000,8 +1000,11 @@ def decode_file(path, order=None, layout=None):
         # all original endpoints, q counts and tails match; longer repeats
         # and two new byte strings extend the same synthetic examples.
         # Camera framing and the historical row measure remain open.
+        # 2026-12-22--mszyndel--two-lane-adaptive-framing-word-count (#1378):
+        # a two-lane adaptive grammar consumes exactly W x H words on 142 public
+        # files. Framing only; side bits, values and predictor remain open.
         r.update(variant="compressed", status=(
-            'not yet specified (framing and value assembly remain open; unassigned #338/#561 dark offsets, independently reproduced #734 fixed-period control and #757 local suffix balance and #765 conditional ordering and #777 free-anchor constraints and #781 matched boundaries and #788 origin sensitivity and #792 common phase and independently reproduced #799 whole-strip contracts and #803 table shifts and '
+            'not yet specified (framing and value assembly remain open; verified #1378 two-lane W x H word count; unassigned #338/#561 dark offsets, independently reproduced #734 fixed-period control and #757 local suffix balance and #765 conditional ordering and #777 free-anchor constraints and #781 matched boundaries and #788 origin sensitivity and #792 common phase and independently reproduced #799 whole-strip contracts and #803 table shifts and '
             '#807 A15 candidate and #1079 previous-coded-value contract'
             ' and independently reproduced #829 declared-strip audit and #840 horizontal shifts and '
             'independently reproduced #844 synthetic width controls'
