@@ -326,8 +326,8 @@ No automerge change is needed. If per-decoder badges are wanted later, that woul
 
 The current plan, rewritten as results arrive: finished items are removed and partly finished ones say what is left. Besides this list, the gap lists in `specs/` and the open leads are open work.
 
-1. **Explain the non-zero last 10 columns of 10400 wide frames** ([#1414](https://github.com/radialmonster/orf-cleanroom/issues/1414)). Effort: medium. Value: medium.
-2. **Exactness evidence for compressed frame layouts without a zero margin** (margin evidence so far: [#1423](https://github.com/radialmonster/orf-cleanroom/pull/1423)). Effort: large. Value: high.
+1. **Explain the last 10 columns of 10400 wide frames** ([#1414](https://github.com/radialmonster/orf-cleanroom/issues/1414)). Done: one file is a constant 4095. Left: the other files, where no row period repeats. Effort: medium. Value: medium.
+2. **Exactness evidence for more compressed frame layouts.** Done: zero margins in six frames ([#1423](https://github.com/radialmonster/orf-cleanroom/pull/1423)) and a constant edge in one 10400 wide frame ([finding](findings/V1/2026-12-22--radialmonster--constant-edge-columns-decode-in-a-10400-wide-frame.md)). Left: the 5240 and 5220 wide layouts and the other 10400 wide files. Effort: large. Value: high.
 3. **Specifications complete enough to implement from alone** (`specs/V1.md`, `specs/V2.md`), tested with a second implementation against `samples/conformance-compressed.csv` ([#1425](https://github.com/radialmonster/orf-cleanroom/pull/1425)). Effort: medium. Value: high.
 4. **Faster decoder with identical fingerprints**, standard library only ([#1418](https://github.com/radialmonster/orf-cleanroom/pull/1418)). Effort: medium. Value: medium.
 5. **List what a viewable picture still needs** (black level, white balance, colour, output file). Adding file output is the owner's decision. Effort: small. Value: medium.
