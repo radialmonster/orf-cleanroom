@@ -5,11 +5,13 @@ Prints aggregate numbers only and writes no file.
 Usage: python -I -B tools/compressed_decode.py FILE [FILE ...]
 """
 import argparse
+import os
 import sys
 from array import array
 
-from strip_start_audit import independent_strips
-from value_rule_harness import frame_words
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from strip_start_audit import independent_strips  # noqa: E402
+from value_rule_harness import frame_words  # noqa: E402
 
 
 def predict(w, n, nw):
