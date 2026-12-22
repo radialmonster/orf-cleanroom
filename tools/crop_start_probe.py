@@ -9,6 +9,7 @@ files are read with the unverified decoder. A control pairs the preview with the
 values of the previous file. Prints aggregates only and writes no file.
 Usage: python -I -B tools/crop_start_probe.py FILE FILE [FILE ...]
 """
+import argparse
 import hashlib
 import os
 import sys
@@ -137,7 +138,9 @@ def declared(data):
 
 
 def main(argv=None):
-    paths = sys.argv[1:] if argv is None else argv
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('files', nargs='+')
+    paths = parser.parse_args(argv).files
     previous = None
     for path in paths:
         with open(path, 'rb') as f:
