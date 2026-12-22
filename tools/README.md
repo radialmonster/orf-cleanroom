@@ -2605,3 +2605,12 @@ synthetic controls and scope are in `stats/motif-head-all-choices.md`.
 
     python -I -B tools/motif_head_choice_contract.py PROVENANCE --sample NAME FILE
     python -I -B tools/test_motif_head_choice_contract.py
+
+**`cfa_order_probe.py`** checks decoded column parity on V0 files against the
+declared Exif CFAPattern (0xa302): the two green sites of a cell share the
+diagonal with the smaller mean difference, and swapping the pixels of a packed
+unit moves it to the other diagonal (specs/V0.md G4; plan recorded on #75). It
+prints aggregates and writes no files.
+
+    python -I -B tools/cfa_order_probe.py FILE [FILE ...]
+    python -I -B tools/test_cfa_order_probe.py
