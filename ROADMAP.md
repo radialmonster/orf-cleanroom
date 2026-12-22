@@ -6,7 +6,7 @@ The point of this repo is a decoder anyone can use, built only from facts that w
 
 1. **Findings** (`findings/`): verified facts, one file each, never edited. Unverified results are leads (GitHub issues).
 2. **SPEC** (`specs/V<n>.md`): one section per variant, assembled only from findings. Each statement cites its finding ID. A statement resting on a lead cites `lead #n` and is marked unverified. A missing piece is listed as a gap, and a gap is a lead.
-3. **Reference decoder** (`decoder/orf_decode.py`): small, stdlib only, each layout step commented with the finding or lead it relies on. It prints aggregates only and writes no files. Compressed variants are reported as "not yet specified".
+3. **Reference decoder** (`decoder/orf_decode.py`): small, stdlib only, each layout step commented with the finding or lead it relies on. It prints aggregates only and writes no files. Compressed payloads are decoded only with `--compressed` (self-verified, bit-exactness unverified; `2026-12-22--radialmonster--state-and-switching-predictor-decode-compressed-files`); otherwise they are reported as "not yet specified".
 4. **Conformance** (`tools/conformance.py`, `samples/conformance-V0.csv`): per file, an output hash (SHA-256 of the decoded values as little-endian uint16, row-major, unshifted). A decoder conforms when its hashes match on the CC0 files.
 
 Nothing enters a later stage without the earlier one: no decoder step without a spec line, no spec line without a finding or a lead cited.
