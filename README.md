@@ -5,6 +5,8 @@ raw files from public specifications, patents and measurements of the files
 themselves. The results are available to any project under CC0, including
 [LightCraft](https://github.com/storytold/lightcraft).
 
+**Provenance of the compressed decoder: unverified.** An outside review found that it closely matches another decoder. Read [PROVENANCE.md](PROVENANCE.md) before relying on it as clean-room.
+
 **Current status:** the reference decoder handles V0 fixed-size packing on the
 published conformance samples. With `--compressed` it also decodes compressed
 files under self-verified rules: values stay in range on all 87 compressed files
