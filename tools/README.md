@@ -1,5 +1,21 @@
 # tools
 
+**`motif_head_automaton.py`** enumerates the frozen #1297 synthetic head
+family and weighted joint parser graph. It emits equal/unequal first-boundary
+witnesses, persistent-disagreement cycles and a nonzero-count cycle certificate.
+Finite unresolved input is separate from infinite behavior. The graph and
+pre-camera design are described in `stats/motif-head-distinguishability-synthetic.md`.
+**`motif_head_classification_replay.py`** applies that classification to every
+complete overlapping literal start of a hash-verified public CC0 strip, without
+receiver selection or a word-count cutoff. It compares joint-bit and whole-word
+boundary readers and prints aggregate coverage only. Neither tool identifies
+physical rows, sample values or the camera codec.
+
+    python -I -B tools/motif_head_automaton.py --analyze
+    python -I -B tools/test_motif_head_automaton.py
+    python -I -B tools/motif_head_classification_replay.py PROVENANCE --sample NAME FILE
+    python -I -B tools/test_motif_head_classification_replay.py
+
 **`motif_tail_boundary_probe.py`** compares literal and capped k=4/5 words
 in the tail after the fixed #1051 W*H candidate-word walk. The two endpoints
 are the declared strip end and the start of its maximal terminal-one run.
