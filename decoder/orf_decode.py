@@ -816,8 +816,8 @@ def decode_file(path, order=None, layout=None):
         # twelve-zero escapes carrying 12/14 raw bits. The conditional bound
         # specifies neither actual k, adaptation, physical mapping nor a codec
         # (V2 S1.8/G1/G3/G4; V1 G6).
-        # 2026-12-05--mszyndel--controlled-field-0654-variation (#1065,
-        # self-verified): literal 0x0654 varies within each recorded bit-depth
+        # 2026-12-05--mszyndel--controlled-field-0654-variation (#1065, verified
+        # by the ...-variation-independent finding): literal 0x0654 varies within each recorded bit-depth
         # group; all twelve ORF/ORI values differ. Its role and causation
         # remain unknown (V2 S1.7/G4).
         # 2026-12-05--Hrt-Htk--controlled-highres-bit-depth-prefix (Partial #949):
