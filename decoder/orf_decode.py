@@ -68,16 +68,19 @@ F_BALANCE_EM1 = "2026-10-21--radialmonster--em1-prefix-and-whole-suffix-balance"
 F_DEP = "2026-10-21--radialmonster--token-dependence-new-bodies"
 F_DEP_CORR = "2026-10-22--radialmonster--token-dependence-independence-wording-correction"
 
+# 2026-12-23--radialmonster--v0-clipping-reproduction (V0 G7)
+# Seven full frames show clipping spikes. The scene percentiles do not set a black level.
 # what the evidence is for each layout
 STATUS = {
-    "packed-12": "verified (%s, independently verified by @mszyndel; pair order undecided)" % F_PACKED12,
-    "packed-12.8": "verified (%s, independently verified by @mszyndel; pair order undecided)" % F_PACKED128,
+    "packed-12": "verified (%s, independently verified by @mszyndel; pair order undecided), black level undetermined (#1398)" % F_PACKED12,
+    "packed-12.8": "verified (%s, independently verified by @mszyndel; pair order undecided), black level undetermined (#1398)" % F_PACKED128,
     # F_TOY and F_TOY_SCALE compare construction labels on the same three files
     # (F_TOY_SCALE independently reproduced by @ruedbi in
     # 2026-12-15--radialmonster--packed16-window-envelope-sensitivity-independent).
     "packed-16": (
         "verified (%s, independently verified by @mszyndel); toy envelope: %s (construction labels only)"
         "; larger-window toy envelope: %s (same three files, independently reproduced by @ruedbi)"
+        ", black level undetermined (#1398)"
     ) % (F_PACKED16, F_TOY, F_TOY_SCALE),
 }
 # the order choices per packing; the first one wins a tie
