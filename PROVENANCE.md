@@ -8,6 +8,12 @@ A second session running the **same model and version** as the one that derived 
 
 This is a self-report, not proof, but it makes recall from training the likeliest explanation for the step the original log leaves unexplained. **A clean-room claim for the compressed decoder is not supported.** What can be said: no session was given, or seen to open, another decoder or its code; the compressed rules fit the files; and they were probably recalled by the model and then checked against the files.
 
+## A search program found the same rules (2026-12-23)
+
+A further session of the same model and version wrote a program that searches for the rules in the files. What it printed gives identical values to our decoder on 26 compressed files, 12 of them held back from it, including the threshold of 32 ([record](https://github.com/radialmonster/orf-cleanroom/issues/1414#issuecomment-7979885115)).
+
+No final rule is typed into the program, as far as the parts read show. **The AI that wrote it chose what could be searched, and it logged a memory of this format before searching.** The result shows the rules follow from the files by a procedure that can be rerun; it does not show that nobody remembered them, so it is not a clean-room proof. The program has not yet been rerun by anyone else and is not in this repository.
+
 ## Status
 The compressed decoder is a **clean-room effort whose provenance is unverified**. It should not be presented as verified clean-room.
 
