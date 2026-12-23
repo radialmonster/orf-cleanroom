@@ -53,6 +53,8 @@ F_TOY = "2026-10-26--radialmonster--packed16-toy-envelope-reproduction"
 F_TOY_SCALE = "2026-11-20--radialmonster--packed16-window-envelope-sensitivity"
 F_COMPRESSED = "2026-12-22--radialmonster--state-and-switching-predictor-decode-compressed-files"
 F_EXACT_MARGIN = "2026-12-22--radialmonster--zero-margin-columns-decode-exactly"
+# 2026-12-23--radialmonster--zero-margin-reproduction verifies all six margins.
+# The 12 fixed alternatives were checked on prefixes of 5284 and 7263 only.
 F_TWO_LANE = "2026-12-22--mszyndel--two-lane-adaptive-framing-word-count"
 F_FIXED = "2026-10-19--radialmonster--fixed-size-payloads-exact-else-compressed"
 F_ROWLAYOUT = "2026-10-21--radialmonster--two-field-row-layout-reproduction"
@@ -1067,6 +1069,7 @@ def decode_file(path, order=None, layout=None, compressed=False, output=None):
             'independently reproduced #868 synthetic width ambiguity'
             ' and independently reproduced #1130 bit-64 counts with ORI count/end counterexample'
             ' and independently reproduced #1118 stored-order level-tag arithmetic'
+            ' and reproduced #1414 zero margins on six frames (two prefix controls per file on 5284 and 7263)'
             ' and independently reproduced #1179 single-width repair counts and E-M5 II extension'
             ' and independently reproduced #1237 closure recurrence and anchor sensitivity'
             ' and independently reproduced #1242 overlap boundary support with disjoint ORI controls'
