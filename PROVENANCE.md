@@ -14,6 +14,10 @@ A further session of the same model and version wrote a program that searches fo
 
 No final rule is typed into the program, as far as the parts read show. **The AI that wrote it chose what could be searched, and it logged a memory of this format before searching.** The result shows the rules follow from the files by a procedure that can be rerun; it does not show that nobody remembered them, so it is not a clean-room proof. The program has not yet been rerun by anyone else and is not in this repository.
 
+## A different vendor's model did not find them (2026-12-23)
+
+A low-tier OpenAI model, run through Codex with no decoding hints, worked through one night and produced no decoder ([record](https://github.com/radialmonster/orf-cleanroom/issues/1414#issuecomment-7993767951)). It did not record its ideas early enough to meet the pass rule. One weak model failing says little either way.
+
 ## Status
 The compressed decoder is a **clean-room effort whose provenance is unverified**. It should not be presented as verified clean-room.
 
