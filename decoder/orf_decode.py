@@ -1083,7 +1083,12 @@ def decode_file(path, order=None, layout=None, compressed=False, output=None):
     # 2026-12-15--radialmonster--whole-frame-unit-order-reproduction-independent):
     # a whole-frame smoothness comparison does not establish physical pixel order
     # or change unpacking (V0 G4).
-    r.update(variant="V0", packing=packing, status=STATUS[packing])
+    # 2026-12-23--radialmonster--preview-score-reproduction (V0 S8)
+    # On two of four held-out files the wrong order scored within 0.05 of the correct one.
+    # 2026-12-23--radialmonster--range-screen-reproduction (V0 S8)
+    # Simulated errors can stay in range. Neither check is used to choose the layout.
+    r.update(variant="V0", packing=packing,
+             status=STATUS[packing] + ", neither preview correlation nor range alone verifies values (#1381, #1388)")
     rb = row_bytes(packing, w)
     if not p.in_file:
         raise NotSpecified("a strip lies outside the file")
