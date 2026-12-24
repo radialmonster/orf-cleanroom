@@ -10,7 +10,7 @@ As relayed by the owner: another agent compared our Python directly with the pub
 
 A stronger OpenAI model was given the compressed data as an abstract number puzzle. It stated from memory that it looked like the Olympus coding in dcraw (GPL), and its output is **identical to our decoder** on all 8 files compared ([record](https://github.com/radialmonster/orf-cleanroom/issues/1414#issuecomment-8016207215)). No dcraw code was opened here, so the attribution rests on that model's statement and on the earlier outside review.
 
-**Treat our compressed decoder as computing the same thing as that GPL decoder.** No code was copied, and the search program shows the rules can be re-derived from the files, but neither makes this a clean-room result. Anyone who needs certainty about using it, especially outside GPL terms, should get legal advice.
+Identical output is what any correct decoder of one format must give, so the match itself is not evidence of copying; it supports that the values are right. The concern is how the rules were obtained: at least one model can recall them from that GPL code. **Treat our compressed decoder as computing the same thing as that GPL decoder.** No code was copied, and the search program shows the rules can be re-derived from the files, but neither makes this a clean-room result. Anyone who needs certainty about using it, especially outside GPL terms, should get legal advice.
 
 ## A fresh session recalled the rules (2026-12-22)
 
