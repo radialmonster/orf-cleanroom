@@ -2,6 +2,12 @@
 
 **In plain words:** the compressed decoder works on the sample files, but we cannot show that its rules were found independently of other decoders. Treat it as a clean-room effort, not as verified clean-room.
 
+## Another model recalled these rules as dcraw's (2026-12-24)
+
+A stronger OpenAI model was given the compressed data as an abstract number puzzle. It stated from memory that it looked like the Olympus coding in dcraw (GPL), and its output is **identical to our decoder** on all 8 files compared ([record](https://github.com/radialmonster/orf-cleanroom/issues/1414#issuecomment-8016207215)). No dcraw code was opened here, so the attribution rests on that model's statement and on the earlier outside review.
+
+**Treat our compressed decoder as computing the same thing as that GPL decoder.** No code was copied, and the search program shows the rules can be re-derived from the files, but neither makes this a clean-room result. Anyone who needs certainty about using it, especially outside GPL terms, should get legal advice.
+
 ## A fresh session recalled the rules (2026-12-22)
 
 A second session running the **same model and version** as the one that derived the rules (so not an independent mind), with no repository and none of this work, was given the word unpacker and 14 CC0 files. Within about nine minutes it produced a decoder identical to ours on those files and on 12 files held back from it ([record](https://github.com/radialmonster/orf-cleanroom/issues/1414#issuecomment-7964047977)). **It reported that the predictor form, the threshold 32 and the state rule came to mind from training before the files had shown them.**
