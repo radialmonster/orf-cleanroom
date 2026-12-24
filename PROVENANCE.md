@@ -2,6 +2,10 @@
 
 **In plain words:** the compressed decoder works on the sample files, but we cannot show that its rules were found independently of other decoders. Treat it as a clean-room effort, not as verified clean-room.
 
+## An outside comparison found no verbatim copying (2026-12-24)
+
+As relayed by the owner: another agent compared our Python directly with the published dcraw source and found **no verbatim copying in the sections it reviewed**. It found the core equations and some branch logic closely corresponding, and the surrounding implementation different. It does not show how the rules were learned. Its author has read dcraw and must not write or change this decoder.
+
 ## Another model recalled these rules as dcraw's (2026-12-24)
 
 A stronger OpenAI model was given the compressed data as an abstract number puzzle. It stated from memory that it looked like the Olympus coding in dcraw (GPL), and its output is **identical to our decoder** on all 8 files compared ([record](https://github.com/radialmonster/orf-cleanroom/issues/1414#issuecomment-8016207215)). No dcraw code was opened here, so the attribution rests on that model's statement and on the earlier outside review.
@@ -18,7 +22,7 @@ This is a self-report, not proof, but it makes recall from training the likelies
 
 A further session of the same model and version wrote a program that searches for the rules in the files. What it printed gives identical values to our decoder on 26 compressed files, 12 of them held back from it, including the threshold of 32 ([record](https://github.com/radialmonster/orf-cleanroom/issues/1414#issuecomment-7979885115)).
 
-No final rule is typed into the program, as far as the parts read show. **The AI that wrote it chose what could be searched, and it logged a memory of this format before searching.** The result shows the rules follow from the files by a procedure that can be rerun; it does not show that nobody remembered them, so it is not a clean-room proof. The program has not yet been rerun by anyone else and is not in this repository.
+No final rule is typed into the program, as far as the parts read show. **The AI that wrote it chose what could be searched, and it logged a memory of this format before searching.** The result shows the rules follow from the files by a procedure that can be rerun; it does not show that nobody remembered them, so it is not a clean-room proof. The program is in [research/program-search](research/program-search/README.md) and has not yet been rerun by anyone else.
 
 ## A different vendor's model did not find them (2026-12-23)
 
