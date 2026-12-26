@@ -4,7 +4,7 @@
 
 ## A second run by the other vendor's model did not find them either (2026-12-25)
 
-DeepSeek, isolated and told nothing about images or formats, was given a fingerprint of one correct grid so it could not claim a false success. It did **not** solve the puzzle in about two days ([record](https://github.com/radialmonster/orf-cleanroom/issues/1414#issuecomment-8081019819)). This shows the rules are not easy to find from the numbers alone. It says nothing about how our own rules were learned.
+DeepSeek, isolated and told nothing about images or formats, was given a fingerprint of one correct grid so it could not claim a false success. It did **not** solve the puzzle in about two days ([record](https://github.com/radialmonster/orf-cleanroom/issues/1414#issuecomment-8081019819)). It is one open-weights model, so it does not show how hard the rules are to find: a more capable one might. It says nothing about how our own rules were learned.
 
 ## An outside comparison found no verbatim copying (2026-12-24)
 
