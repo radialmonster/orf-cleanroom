@@ -2,6 +2,10 @@
 
 **In plain words:** the compressed decoder works on the sample files, but we cannot show that its rules were found independently of other decoders. Treat it as a clean-room effort, not as verified clean-room.
 
+## A second run by the other vendor's model did not find them either (2026-12-25)
+
+DeepSeek, isolated and told nothing about images or formats, was given a fingerprint of one correct grid so it could not claim a false success. It did **not** solve the puzzle in about two days ([record](https://github.com/radialmonster/orf-cleanroom/issues/1414#issuecomment-8081019819)). This shows the rules are not easy to find from the numbers alone. It says nothing about how our own rules were learned.
+
 ## An outside comparison found no verbatim copying (2026-12-24)
 
 As relayed by the owner: another agent compared our Python directly with the published dcraw source and found **no verbatim copying in the sections it reviewed**. It found the core equations and some branch logic closely corresponding, and the surrounding implementation different. It does not show how the rules were learned. Its author has read dcraw and must not write or change this decoder.
